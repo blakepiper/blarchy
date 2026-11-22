@@ -1,4 +1,4 @@
-# A subdued Tokyo Night prompt for Ghostty's Terminus font.
+# A subdued Tokyo Night prompt for Ghostty's JetBrains Mono Nerd Font.
 # Keep one shared dark fill and use balanced padding around the Arch glyph.
 add_newline = true
 command_timeout = 200

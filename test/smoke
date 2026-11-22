@@ -71,7 +71,7 @@ check "Ghostty in official package list" grep -qx 'ghostty' "$repo_path/install/
 check "Neovim in official package list" grep -qx 'neovim' "$repo_path/install/packages"
 check "Codex uses the official package" grep -qx 'openai-codex' "$repo_path/install/packages"
 check "Fastfetch replaces Neofetch" grep -qx 'fastfetch' "$repo_path/install/packages"
-check "Nerd Font symbols remain available without a Nerd text face" grep -qx 'ttf-nerd-fonts-symbols-mono' "$repo_path/install/packages"
+check "Dedicated Nerd Font symbols remain available" grep -qx 'ttf-nerd-fonts-symbols-mono' "$repo_path/install/packages"
 check "Firefox is installed from pacman without duplicate extension packages" python3 -c '
 from pathlib import Path
 packages = [line.split("#", 1)[0].strip() for line in Path("install/packages").read_text().splitlines()]
@@ -84,7 +84,7 @@ check "only approved AUR exceptions are listed" python3 -c '
 from pathlib import Path
 packages = [line.split("#", 1)[0].strip() for line in Path("install/packages-aur").read_text().splitlines()]
 packages = [line for line in packages if line]
-assert packages == ["blesh-git", "tamsyn-font", "terminus-font-ttf"], packages
+assert packages == ["blesh-git"], packages
 '
 check "yay checks development updates by default" grep -qx 'yay -Y --devel --save' "$repo_path/install.sh"
 
@@ -106,9 +106,10 @@ check_fail "no removed desktop packages" grep -qxE 'niri|kitty|waybar|fuzzel|pre
 check_fail "Codex is not installed from the AUR binary package" grep -qx 'openai-codex-bin' \
   "$repo_path/install/packages" "$repo_path/install/packages-aur"
 
-check "Ghostty config uses the Terminus TTF font" grep -q '^font-family = "Terminus (TTF)"$' "$repo_path/config/ghostty/config"
-check_fail "JetBrains Mono Nerd Font is no longer a default" rg -n 'JetBrainsMono Nerd Font|ttf-jetbrains-mono-nerd' \
-  "$repo_path/config" "$repo_path/install/packages" "$repo_path/install/packages-aur"
+check "JetBrains Mono Nerd Font is in the official package list" grep -qx 'ttf-jetbrains-mono-nerd' "$repo_path/install/packages"
+check "Ghostty config uses JetBrains Mono Nerd Font Mono" grep -Fqx 'font-family = "JetBrainsMono Nerd Font Mono"' "$repo_path/config/ghostty/config"
+check_fail "old fonts are absent from the package lists" rg -n 'tamsyn-font|terminus-font-ttf' \
+  "$repo_path/install/packages" "$repo_path/install/packages-aur"
 check "Ghostty uses its configured background" grep -qx 'background = #1a1b26' "$repo_path/config/ghostty/config"
 check_fail "Quickshell omits the AI usage indicator" grep -q 'ai-usage.*--json' "$repo_path/config/quickshell/shell.qml"
 check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/shell.qml"
@@ -116,7 +117,7 @@ check "Super+Space uses the application launcher" grep -q 'SUPER + Space.*exec(l
 check "application launcher uses Wofi" grep -q 'local launcher = "wofi ' "$repo_path/config/hypr/hyprland.lua"
 check "Super+Shift+Space opens the control menu" grep -q 'SUPER + SHIFT + Space.*control-menu' "$repo_path/config/hypr/hyprland.lua"
 check "Super+S opens Desktop Settings" grep -q 'SUPER + S.*desktop-settings' "$repo_path/config/hypr/hyprland.lua"
-check "Hyprland loads session services on start" grep -q 'hypridle.service hyprsunset.service' "$repo_path/config/hypr/hyprland.lua"
+check "Hyprland loads session services on start" grep -q 'desktop-settings-idle.service hyprsunset.service' "$repo_path/config/hypr/hyprland.lua"
 check "desktop processes stop with the graphical session" grep -q '^PartOf=graphical-session.target$' \
   "$repo_path/config/systemd/user/desktop-session.service"
 check "desktop session launcher is installed" grep -q 'desktop-session' "$repo_path/install/user.sh"

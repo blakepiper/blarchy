@@ -168,7 +168,12 @@ installer_nvidia_packages '2684 10de 1234'
 
   def test_nightlight_level_cycles_in_user_state(self):
     state_home = self.root / "state"
-    env = {"XDG_STATE_HOME": str(state_home), "WAYLAND_DISPLAY": ""}
+    env = {
+      "HOME": str(self.root),
+      "XDG_CONFIG_HOME": str(self.root / "config"),
+      "XDG_STATE_HOME": str(state_home),
+      "WAYLAND_DISPLAY": "",
+    }
     command = ["bash", str(REPO / "bin/session-controls"), "nightlight-cycle"]
     expected = ("50", "100", "0")
     for level in expected:

@@ -3,5 +3,3 @@
 # One package per line. Trailing "# comment" is allowed.
 
 blesh-git # Bash autosuggestions and syntax highlighting
-tamsyn-font # Bitmap interface font
-terminus-font-ttf # Scalable terminal font

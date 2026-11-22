@@ -1,4 +1,6 @@
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
 gtk-theme='Adwaita-dark'
-font-name='Tamsyn Bold 10'
+font-name='JetBrainsMono Nerd Font 10'
+document-font-name='JetBrainsMono Nerd Font 12'
+monospace-font-name='JetBrainsMono Nerd Font Mono 11'

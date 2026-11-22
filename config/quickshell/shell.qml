@@ -312,7 +312,7 @@ Scope {
                 anchors.centerIn: parent
                 text: workspaceButton.workspaceName
                 color: workspaceButton.workspaceId === panel.currentWorkspaceId ? "#ffffff" : workspaceMouse.containsMouse ? "#c0caf5" : "#77819d"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 16
                 Behavior on color { ColorAnimation { duration: 180 } }
@@ -370,7 +370,7 @@ Scope {
             property string currentTime: Qt.formatDateTime(new Date(), "HH:mm")
             text: currentTime
             color: "#c0caf5"
-            font.family: "Terminus (TTF)"
+            font.family: "JetBrainsMono Nerd Font"
             font.bold: true
             font.pixelSize: 16
 
@@ -404,7 +404,7 @@ Scope {
                   anchors.centerIn: parent
                   text: "‹"
                   color: "#c0caf5"
-                  font.family: "Terminus (TTF)"
+                  font.family: "JetBrainsMono Nerd Font"
                   font.pixelSize: 20
                 }
                 MouseArea {
@@ -419,7 +419,7 @@ Scope {
                 height: 26
                 text: Qt.formatDateTime(calendarPopup.displayedMonth, "MMMM yyyy")
                 color: "#c0caf5"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
@@ -435,7 +435,7 @@ Scope {
                   anchors.centerIn: parent
                   text: "›"
                   color: "#c0caf5"
-                  font.family: "Terminus (TTF)"
+                  font.family: "JetBrainsMono Nerd Font"
                   font.pixelSize: 20
                 }
                 MouseArea {
@@ -462,7 +462,7 @@ Scope {
                     anchors.fill: parent
                     text: modelData
                     color: "#8291b3"
-                    font.family: "Terminus (TTF)"
+                    font.family: "JetBrainsMono Nerd Font"
                     font.bold: true
                     font.pixelSize: 11
                     horizontalAlignment: Text.AlignHCenter
@@ -502,7 +502,7 @@ Scope {
                     anchors.fill: parent
                     text: parent.inDisplayedMonth ? parent.dayNumber : ""
                     color: parent.isToday ? "#d7ffe8" : "#c0caf5"
-                    font.family: "Terminus (TTF)"
+                    font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 13
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -830,7 +830,7 @@ Scope {
               Text {
                 text: "SYSTEM"
                 color: "#f7768e"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
               }
@@ -855,7 +855,7 @@ Scope {
                         text: modelData.label
                         elide: Text.ElideRight
                         color: "#a9b1d6"
-                        font.family: "Terminus (TTF)"
+                        font.family: "JetBrainsMono Nerd Font"
                         font.bold: true
                         style: Text.Outline
                         styleColor: "#47a9b1d6"
@@ -866,7 +866,7 @@ Scope {
                         text: modelData.value
                         horizontalAlignment: Text.AlignRight
                         color: "#c0caf5"
-                        font.family: "Terminus (TTF)"
+                        font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                       }
                     }
@@ -875,7 +875,7 @@ Scope {
                     visible: panel.systemStats.rows.length === 0
                     text: "Reading sensors…"
                     color: "#a9b1d6"
-                    font.family: "Terminus (TTF)"
+                    font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                   }
                 }
@@ -890,7 +890,7 @@ Scope {
               Text {
                 text: "BATTERY"
                 color: "#a6da95"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
               }
@@ -898,7 +898,7 @@ Scope {
                 anchors.right: parent.right
                 text: root.battery + "%"
                 color: "#c0caf5"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
               }
@@ -920,7 +920,7 @@ Scope {
                 width: parent.width
                 text: root.batteryEta
                 color: "#a9b1d6"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
                 elide: Text.ElideRight
               }
@@ -945,7 +945,7 @@ Scope {
                       anchors.verticalCenter: parent.verticalCenter
                       text: modelData.label
                       color: root.powerMode === modelData.value ? "#d7ffe8" : "#a9b1d6"
-                      font.family: "Terminus (TTF)"
+                      font.family: "JetBrainsMono Nerd Font"
                       font.bold: true
                       font.pixelSize: 12
                     }
@@ -967,7 +967,7 @@ Scope {
               Text {
                 text: "VOLUME"
                 color: "#8aadf4"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
               }
@@ -976,7 +976,7 @@ Scope {
                 anchors.rightMargin: 7
                 text: volumeControl.audio ? Math.round(volumeControl.audio.volume * 100) + "%" : "--"
                 color: "#c0caf5"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
               }
@@ -992,7 +992,7 @@ Scope {
                   anchors.centerIn: parent
                   text: volumeControl.audio && volumeControl.audio.muted ? "MUTED" : "MUTE"
                   color: volumeControl.audio && volumeControl.audio.muted ? "#f7768e" : "#a9b1d6"
-                  font.family: "Terminus (TTF)"
+                  font.family: "JetBrainsMono Nerd Font"
                   font.bold: true
                   font.pixelSize: 11
                 }
@@ -1046,7 +1046,7 @@ Scope {
                 visible: root.brightness !== ""
                 text: "BRIGHTNESS"
                 color: "#eed49f"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
               }
@@ -1055,7 +1055,7 @@ Scope {
                 anchors.right: parent.right
                 text: root.brightness + "%"
                 color: "#c0caf5"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
               }
@@ -1103,7 +1103,7 @@ Scope {
                 y: root.brightness !== "" ? 66 : 0
                 text: "NIGHT LIGHT"
                 color: "#e0af68"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
               }
@@ -1113,7 +1113,7 @@ Scope {
                 anchors.right: parent.right
                 text: root.nightlightLevel === 0 ? "OFF" : root.nightlightLevel + "%"
                 color: "#c0caf5"
-                font.family: "Terminus (TTF)"
+                font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
               }

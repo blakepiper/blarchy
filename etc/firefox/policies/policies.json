@@ -51,6 +51,10 @@
       "privacy.globalprivacycontrol.enabled": {
         "Status": "user",
         "Value": true
+      },
+      "browser.display.use_document_fonts": {
+        "Status": "default",
+        "Value": 0
       }
     }
   }

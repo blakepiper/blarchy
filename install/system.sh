@@ -33,6 +33,9 @@ install -Dm 0755 "$repo/etc/lib/battery-charge-limit" \
 install -Dm 0644 "$repo/etc/firefox/policies/policies.json" \
   /etc/firefox/policies/policies.json
 
+install -Dm 0644 "$repo/etc/fonts/conf.d/59-jetbrains-mono-nerd.conf" \
+  /etc/fonts/conf.d/59-jetbrains-mono-nerd.conf
+
 # System dark defaults remain overridable by each user's dconf settings.
 install -Dm 0644 "$repo/etc/dconf/db/desktop.d/00-interface" \
   /etc/dconf/db/desktop.d/00-interface

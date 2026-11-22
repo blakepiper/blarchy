@@ -38,9 +38,9 @@ The installer targets fresh Arch systems, not desktop conversions.
 ## Packages and updates
 
 Official Arch packages are installed and updated with pacman. Codex is
-installed from the official repositories. The AUR list is limited to
-`blesh-git`, `tamsyn-font`, and `terminus-font-ttf`; yay is bootstrapped only
-to manage those exceptions.
+installed from the official repositories, as is `ttf-jetbrains-mono-nerd`,
+the desktop and terminal font. The AUR list contains only `blesh-git`;
+yay is bootstrapped to manage it.
 
 ```bash
 sudo pacman -Syu

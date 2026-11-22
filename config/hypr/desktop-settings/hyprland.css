@@ -5,7 +5,7 @@ window.settings-glass {
 }
 .settings-glass, .settings-glass button, .settings-glass entry,
 .settings-glass combobox, .settings-glass spinbutton {
-  font-family: "Terminus (TTF)", monospace;
+  font-family: "JetBrainsMono Nerd Font", monospace;
   font-size: 14px;
 }
 .settings-glass scrolledwindow, .settings-glass viewport { background: transparent; }

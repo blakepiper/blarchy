@@ -68,10 +68,11 @@ elif [[ $- == *i* ]]; then
       __desktop_text=${__desktop_line//$'\e'\[+([0-9\;])m/}
       if [[ -n $__desktop_text && $__desktop_text != *[[:cntrl:]]* ]] &&
           (( ${#__desktop_text} * 2 < ${COLUMNS:-80} )); then
-        # Queue early input without echoing it twice when ble.sh redraws.
+        # Queue keystrokes in line-editor mode. Canonical no-echo input
+        # would make Ghostty show its password indicator during startup.
         __desktop_tty=$(stty -g)
         if [[ -n $__desktop_tty ]]; then
-          stty -echo
+          stty -icanon -echo min 1 time 0
         fi
         printf '%s' "$__desktop_preview" >&2
         __desktop_rewind=$'\r\e[K'

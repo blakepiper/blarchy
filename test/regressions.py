@@ -146,6 +146,7 @@ esac
     subprocess.run(["bash", "-n", str(self.root / ".bashrc")], check=True)
     self.assertLess(bashrc.index('printf \'%s\' "$__desktop_preview"'), bashrc.index("source /usr/share/blesh"))
     self.assertLess(bashrc.index("source /usr/share/blesh"), bashrc.index("starship init bash"))
+    self.assertIn("stty -icanon -echo", bashrc)
     console = subprocess.run(
       ["bash", "--noprofile", "--rcfile", str(self.root / ".bashrc"), "-ic",
        'printf "%s" "$PS1${BLE_VERSION-}"'],

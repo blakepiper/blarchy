@@ -21,11 +21,6 @@ if (( EUID != 0 )); then
   exit 1
 fi
 
-install -Dm 0644 "$repo/etc/udev/hwdb.d/90-external-keyboard.hwdb" \
-  /etc/udev/hwdb.d/90-external-keyboard.hwdb
-systemd-hwdb update
-udevadm trigger --subsystem-match=input --action=change
-
 install -Dm 0644 "$repo/etc/systemd/system/battery-charge-limit.service" \
   /etc/systemd/system/battery-charge-limit.service
 install -Dm 0755 "$repo/etc/lib/battery-charge-limit" \

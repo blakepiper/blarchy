@@ -57,9 +57,8 @@ Hyprland configuration lives in `config/hypr/`; the compositor loads and
 reports its own configuration errors. Quickshell lives in
 `config/quickshell/`. Keep the Super-based bindings documented in README.md.
 
-The external keyboard remap is a udev hwdb rule matching only its USB vendor
-and product. Do not globally swap modifiers or affect built-in or Bluetooth
-keyboards. Monitor handling must not hardcode an individual machine's driver or
+Hyprland swaps left Alt with left Super across all keyboards. Leave right
+modifiers alone. Monitor handling must not hardcode an individual machine’s driver or
 connector name; preserve dynamic dock hotplug behavior.
 
 User defaults seed from `config/` into `~/.config` without overwriting.

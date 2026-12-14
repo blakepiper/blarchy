@@ -1,3 +1,7 @@
+working-directory = home
+window-inherit-working-directory = false
+tab-inherit-working-directory = false
+split-inherit-working-directory = false
 command = /usr/bin/bash
 shell-integration = bash
 shell-integration-features = no-cursor

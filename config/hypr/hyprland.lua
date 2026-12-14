@@ -92,6 +92,7 @@ hl.config({
   },
   dwindle = { force_split = 2 },
   input = {
+    kb_options = "altwin:swap_lalt_lwin",
     natural_scroll = true,
     touchpad = { natural_scroll = true },
     repeat_delay = 250,

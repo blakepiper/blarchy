@@ -746,46 +746,59 @@ class Window(Gtk.ApplicationWindow):
                 preview.clear()
 
         def save(source):
-            if source:
-                image = GdkPixbuf.Pixbuf.new_from_file(source).apply_embedded_orientation()
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with tempfile.TemporaryDirectory(dir=path.parent) as folder:
-                    temporary = Path(folder) / "image.png"
-                    image.savev(str(temporary), "png", ["compression"], ["2"])
-                    temporary.replace(path)
-            else:
-                path.unlink(missing_ok=True)
+            image = GdkPixbuf.Pixbuf.new_from_file(source).apply_embedded_orientation()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+                temporary = Path(folder) / "image.png"
+                image.savev(str(temporary), "png", ["compression"], ["2"])
+                temporary.replace(path)
             self.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
 
-        def apply(source=None):
+        def apply(source):
             if self.demo:
                 show_image(source)
                 return
             card.set_sensitive(False)
             def finished(_):
                 card.set_sensitive(True)
-                show_image(path if source else None)
+                show_image(path)
             def failed(error):
                 card.set_sensitive(True)
                 self.notify(str(error), True)
             self.run(lambda: save(source), finished, failed)
 
         def choose():
-            dialog = Gtk.FileChooserNative.new("Choose wallpaper", self, Gtk.FileChooserAction.OPEN, "Apply", "Cancel")
+            dialog = Gtk.Dialog(title="Choose wallpaper", transient_for=self, modal=True)
+            dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+            dialog.add_button("Apply", Gtk.ResponseType.ACCEPT)
+            dialog.set_default_response(Gtk.ResponseType.ACCEPT)
+            monitor = self.get_display().get_monitor_at_window(self.get_window())
+            area = monitor.get_workarea()
+            dialog.set_default_size(min(760, int(area.width * .85)), min(480, int(area.height * .75)))
+            # Contain the chooser's large minimum size on scaled laptop panels.
+            scroll = Gtk.ScrolledWindow()
+            chooser = Gtk.FileChooserWidget(action=Gtk.FileChooserAction.OPEN)
             images = Gtk.FileFilter()
             images.set_name("Images")
             images.add_pixbuf_formats()
-            dialog.add_filter(images)
-            dialog.set_current_folder(str(Path.home() / "Pictures"))
-            if dialog.run() == Gtk.ResponseType.ACCEPT:
-                self.attempt(lambda: apply(dialog.get_filename()))
-            dialog.destroy()
+            chooser.add_filter(images)
+            chooser.set_current_folder(str(Path.home() / "Pictures"))
+            chooser.connect("file-activated", lambda *_: dialog.response(Gtk.ResponseType.ACCEPT))
+            scroll.add(chooser)
+            dialog.get_content_area().pack_start(scroll, True, True, 0)
+            dialog.show_all()
+            try:
+                if dialog.run() == Gtk.ResponseType.ACCEPT:
+                    filename = chooser.get_filename()
+                    if filename and Path(filename).is_file():
+                        self.attempt(lambda: apply(filename))
+            finally:
+                dialog.destroy()
 
         if not self.demo and path.is_file():
             self.attempt(lambda: show_image(path))
         self.row(card, "Fill all displays", button("Choose image…", choose, True),
                  "The image is copied and cropped to fill each screen.")
-        self.row(card, "Solid midnight blue", button("Reset", lambda: self.attempt(apply)))
 
     def build_display(self, available):
         body = self.clear("display")

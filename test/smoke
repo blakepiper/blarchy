@@ -123,16 +123,7 @@ check "desktop processes stop with the graphical session" grep -q '^PartOf=graph
 check "desktop session launcher is installed" grep -q 'desktop-session' "$repo_path/install/user.sh"
 check "monitor rules handle dock events" grep -q 'monitor.added' "$repo_path/config/hypr/monitors.lua"
 check "dock mirror rules use 8-bit output" grep -q 'bitdepth = 8' "$repo_path/config/hypr/monitors.lua"
-check "external keyboard rule maps Cmd and Windows modifiers" python3 -c '
-from pathlib import Path
-text = Path("etc/udev/hwdb.d/90-external-keyboard.hwdb").read_text()
-assert "evdev:input:b0003v1FC9pE8C7*" in text
-for mapping in (
-  "KEYBOARD_KEY_700e2=leftmeta", "KEYBOARD_KEY_700e3=leftalt",
-  "KEYBOARD_KEY_700e6=rightmeta", "KEYBOARD_KEY_700e7=rightalt",
-):
-  assert mapping in text, mapping
-'
+check "left Alt acts as Super on every keyboard" grep -Fq "altwin:swap_lalt_lwin" "$repo_path/config/hypr/hyprland.lua"
 check_fail "no keyd configuration" test -e "$repo_path/etc/keyd"
 check "battery service has a generic name" test -f "$repo_path/etc/systemd/system/battery-charge-limit.service"
 check_fail "no branded runtime names" rg -qi 'blarchy|blix' "$repo_path/bin" "$repo_path/config" "$repo_path/etc" \

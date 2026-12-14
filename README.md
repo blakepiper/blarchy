@@ -67,6 +67,7 @@ No package versions are pinned, and there is no repository self-updater.
 | System information | fastfetch |
 
 The Ghostty defaults are in [`config/ghostty/config`](config/ghostty/config).
+New Ghostty windows, tabs, and splits start in your home directory.
 The Starship prompt is configured in [`config/starship.toml`](config/starship.toml).
 Neovim starts without a plugin manager or repository-provided settings.
 
@@ -101,8 +102,8 @@ opacity rules work without the plugin.
 | Super + V | Clipboard history |
 | Super + N | Cycle night-light strength |
 
-The external USB keyboard rule swaps its Command and Alt/Windows positions so
-Command acts as Super. Built-in and Bluetooth keyboards keep their own mappings.
+In Hyprland, left Alt acts as Super and left Super acts as Alt on every
+keyboard. Right-side modifiers are unchanged.
 
 ## Displays and dock behavior
 
@@ -118,7 +119,7 @@ resolution. Settings shows the maximum advertised rate for each resolution.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
 **Super + S → Wallpaper** copies the chosen image into the settings directory
-and fills all displays. Reset returns to the solid background.
+and fills all displays.
 
 The older XRandR-only dock workarounds are not installed into this Wayland
 session. They depended on XRandR mode setting and do not apply to Hyprland.

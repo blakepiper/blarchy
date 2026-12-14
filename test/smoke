@@ -112,6 +112,9 @@ check "Ghostty config uses JetBrains Mono Nerd Font Mono" grep -Fqx 'font-family
 check_fail "old fonts are absent from the package lists" rg -n 'tamsyn-font|terminus-font-ttf' \
   "$repo_path/install/packages" "$repo_path/install/packages-aur"
 check "Ghostty uses its configured background" grep -qx 'background = #1a1b26' "$repo_path/config/ghostty/config"
+check "Ghostty requests background blur" grep -qx "background-blur = true" "$repo_path/config/ghostty/config"
+check "Ghostty uses a translucent background" grep -Eq "^background-opacity = 0\.[0-9]*[1-9][0-9]*$" "$repo_path/config/ghostty/config"
+check "Glass rules match Ghostty" grep -Fq "com[.]mitchellh[.]ghostty" "$repo_path/config/hypr/hyprland.lua"
 check_fail "Quickshell omits the AI usage indicator" grep -q 'ai-usage.*--json' "$repo_path/config/quickshell/shell.qml"
 check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/shell.qml"
 check "Super+Space uses the application launcher" grep -q 'SUPER + Space.*exec(launcher)' "$repo_path/config/hypr/hyprland.lua"

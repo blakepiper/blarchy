@@ -62,10 +62,16 @@ hl.window_rule({
 })
 hl.window_rule({
   name = "ghostty-glass",
-  match = { class = "^org[.]local[.]GhosttyGlass$" },
+  match = { class = "^com[.]mitchellh[.]ghostty$" },
   tag = "+hyprglass_enabled",
   -- Ghostty supplies background alpha; preserve opaque, readable glyphs.
   opacity = "1.0 override 1.0 override 1.0 override",
+})
+
+hl.window_rule({
+  name = "ghostty-clear-material",
+  match = { class = "^com[.]mitchellh[.]ghostty$" },
+  tag = "+hyprglass_preset_desktop-bar-glass",
 })
 
 local home = os.getenv("HOME") or ""

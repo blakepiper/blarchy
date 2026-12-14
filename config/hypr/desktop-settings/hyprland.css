@@ -13,15 +13,11 @@ window.settings-glass {
 .settings-glass .sidebar {
   margin: 12px 0 12px 12px;
   padding: 8px 12px;
-  border: 1px solid rgba(255,255,255,0.20);
-  border-radius: 14px;
-  background: rgba(0,0,0,0.15);
-  box-shadow: inset 0 1px rgba(255,255,255,0.10);
 }
 .settings-glass .brand { margin: 8px 12px 0; }
 .settings-glass .brand-mark { color: #ffffff; }
 .settings-glass .brand-title { font-size: 20px; font-weight: bold; letter-spacing: 0; color: #ffffff; }
-.settings-glass .sidebar entry { margin: 0 0 6px; }
+.settings-glass .sidebar entry { margin: 0 0 6px; min-height: 24px; padding: 4px 10px; border-radius: 9px; }
 .settings-glass .sidebar row {
   margin: 2px 0;
   padding: 8px 12px;

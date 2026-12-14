@@ -11,10 +11,12 @@ PAGES = ("display", "wallpaper", "audio", "network", "bluetooth", "power", "inpu
 
 
 def run_action(args):
-    from hyprland import apply_hyprland_nightlight, apply_saved_display, apply_session_preferences, preview_display, set_nightlight, watch_session
+    from hyprland import lock_session, apply_hyprland_nightlight, apply_saved_display, apply_session_preferences, preview_display, set_nightlight, watch_session
     from idle import run_idle
 
-    if args.action == "display-preview":
+    if args.action in ("lock", "suspend"):
+        lock_session(suspend=args.action == "suspend")
+    elif args.action == "display-preview":
         preview_display(json.loads(sys.stdin.readline()))
     elif args.action == "display-hotplug":
         apply_saved_display()
@@ -50,7 +52,7 @@ def main():
     parser.add_argument("--runtime", action="store_true", help=argparse.SUPPRESS)
     if runtime:
         actions = parser.add_subparsers(dest="action", required=True)
-        for action in ("display-preview", "display-hotplug", "apply-session", "watch-session", "idle",
+        for action in ("lock", "suspend", "display-preview", "display-hotplug", "apply-session", "watch-session", "idle",
                        "apply-hyprland-nightlight", "power-profiles"):
             actions.add_parser(action)
         power = actions.add_parser("power-mode")
@@ -71,7 +73,7 @@ def main():
         return Application(demo=args.demo).run([sys.argv[0]] + ([args.page] if args.page else []))
     except (SettingsError, ValueError, OSError, ImportError) as error:
         print(error, file=sys.stderr)
-        notify = runtime and (args.action == "power-mode" and args.profile
+        notify = runtime and (args.action in ("lock", "suspend") or args.action == "power-mode" and args.profile
                               or args.action == "nightlight-level" and args.intensity is not None)
         if notify:
             try:

@@ -12,6 +12,15 @@ Scope {
   readonly property int barHeight: 36
   readonly property string settingsCommand: Quickshell.env("HOME") + "/.local/bin/desktop-settings-apply"
 
+  property var sessionActions: []
+  Process {
+    command: [Quickshell.env("HOME") + "/.local/bin/control-menu", "--list"]
+    running: true
+    stdout: StdioCollector {
+      onStreamFinished: root.sessionActions = text.trim().split("\n").map(line => line.split("\t"))
+    }
+  }
+
   property string battery: ""
   property string batteryStatus: ""
   property string batteryEta: ""
@@ -136,7 +145,9 @@ Scope {
           }
         }
       }
+      readonly property bool menuOpen: controlPopup.visible
       function toggleControl(name) {
+        if (name === "battery" && root.hasSettings) powerModeProcess.running = true;
         calendarPopup.visible = false;
         if (activeControl === name && controlPopup.visible) {
           controlPopup.visible = false;
@@ -559,6 +570,7 @@ Scope {
           height: 30 + controlsGlass.menuHeight * controlsGlass.expansion
           clip: true
           readonly property var selectedButton: panel.activeControl === "system" ? systemControl
+            : panel.activeControl === "power" ? powerControl
             : panel.activeControl === "battery" ? batteryControl
             : panel.activeControl === "brightness" ? brightnessControl : volumeControl
           readonly property real tabCenter: controlsRow.x + tabOffset
@@ -613,203 +625,65 @@ Scope {
             y: (30 - height) / 2
             spacing: 10
 
-            Item {
+            StatusButton {
+              owner: panel
               id: systemControl
-              width: 25
-              height: 25
-              Text {
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: -1.5
-                text: "\uf2db"
-                color: "#f7768e"
-                font.family: "Symbols Nerd Font Mono"
-                font.pixelSize: 20
-              }
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: panel.toggleControl("system")
-              }
+              action: "system"
+              hint: "System information"
+              outline: "M5 3H19Q22 3 22 6V15Q22 18 19 18H14V20H17V22H7V20H10V18H5Q2 18 2 15V6Q2 3 5 3Z"
+                + " M5 11H8L10 7L13 12L14 10H19V12H15L13 16L10 11L9 13H5Z"
             }
 
-            Item {
+            StatusButton {
+              owner: panel
               id: batteryControl
+              action: "battery"
               visible: root.battery !== ""
-              width: 25
-              height: 25
-              Rectangle {
-                anchors.fill: parent
-                radius: 10
-                color: "#00000000"
-                border.width: 0
-                border.color: panel.activeControl === "battery" ? "transparent" : "#20c0caf5"
-                opacity: panel.activeControl === "battery" ? 0 : controlsGlass.expansion
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-              }
-              Text {
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: -1.5
-                text: Number(root.battery) <= 10 ? "\uf244"
-                  : Number(root.battery) <= 35 ? "\uf243"
-                  : Number(root.battery) <= 60 ? "\uf242"
-                  : Number(root.battery) <= 85 ? "\uf241" : "\uf240"
-                color: Number(root.battery) <= 20 ? "#f7768e" : "#a6da95"
-                font.family: "Symbols Nerd Font Mono"
-                font.pixelSize: 21
-              }
-              Text {
-                visible: root.batteryStatus === "Charging"
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                text: "\uf0e7"
-                color: "#eed49f"
-                font.family: "Symbols Nerd Font Mono"
-                font.pixelSize: 11
-              }
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  if (root.hasSettings) powerModeProcess.running = true;
-                  panel.toggleControl("battery");
-                }
-              }
+              hint: root.battery + "% · " + root.batteryStatus
+              readonly property real level: 4 + 13 * Math.min(1, Math.max(0, Number(root.battery) / 100))
+              outline: "M4 5H17Q20 5 20 8V16Q20 19 17 19H4Q1 19 1 16V8Q1 5 4 5Z M21 9Q24 9 24 12Q24 15 21 15Z"
+                + (root.batteryStatus === "Charging" ? " M12 6L6 13H10L9 18L15 10H11Z"
+                   : ` M${level} 8H17V16H${level}Z`)
             }
 
-            Item {
+            StatusButton {
+              owner: panel
               id: volumeControl
-              width: 25
-              height: 25
+              action: "volume"
               readonly property var audio: Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio
                 ? Pipewire.defaultAudioSink.audio : null
-              onAudioChanged: if (volumeIcon) volumeIcon.requestPaint()
-              Rectangle {
-                anchors.fill: parent
-                radius: 10
-                color: "#00000000"
-                border.width: 0
-                border.color: panel.activeControl === "volume" ? "transparent" : "#20c0caf5"
-                opacity: panel.activeControl === "volume" ? 0 : controlsGlass.expansion
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-              }
-              Canvas {
-                id: volumeIcon
-                anchors.fill: parent
-                onPaint: {
-                  const ctx = getContext("2d");
-                  ctx.clearRect(0, 0, width, height);
-                  const cx = width / 2;
-                  const cy = height / 2;
-                  const audio = volumeControl.audio;
-                  const muted = !audio || audio.muted || audio.volume <= 0.001;
-                  ctx.fillStyle = "#8aadf4";
-                  ctx.strokeStyle = "#8aadf4";
-                  ctx.lineWidth = 2;
-                  ctx.lineCap = "round";
-                  ctx.lineJoin = "round";
-                  ctx.beginPath();
-                  ctx.moveTo(cx - 8, cy - 3.5);
-                  ctx.lineTo(cx - 4, cy - 3.5);
-                  ctx.lineTo(cx + 1, cy - 7);
-                  ctx.lineTo(cx + 1, cy + 7);
-                  ctx.lineTo(cx - 4, cy + 3.5);
-                  ctx.lineTo(cx - 8, cy + 3.5);
-                  ctx.closePath();
-                  ctx.fill();
-                  if (muted) {
-                    ctx.beginPath();
-                    ctx.moveTo(cx + 4, cy - 3);
-                    ctx.lineTo(cx + 9, cy + 3);
-                    ctx.moveTo(cx + 9, cy - 3);
-                    ctx.lineTo(cx + 4, cy + 3);
-                    ctx.stroke();
-                  } else {
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 5, -Math.PI / 3, Math.PI / 3);
-                    ctx.stroke();
-                    if (audio.volume >= 0.35) {
-                      ctx.beginPath();
-                      ctx.arc(cx, cy, 9, -Math.PI / 3, Math.PI / 3);
-                      ctx.stroke();
-                    }
-                    if (audio.volume >= 0.7) {
-                      ctx.beginPath();
-                      ctx.arc(cx, cy, 12, -Math.PI / 3, Math.PI / 3);
-                      ctx.stroke();
-                    }
-                  }
-                }
-              }
-              Connections {
-                target: volumeControl.audio
-                ignoreUnknownSignals: true
-                function onVolumeChanged() { volumeIcon.requestPaint(); }
-                function onMutedChanged() { volumeIcon.requestPaint(); }
-              }
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: panel.toggleControl("volume")
-                onWheel: wheel => {
-                  if (!volumeControl.audio) return;
-                  const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                  volumeControl.audio.volume = Math.max(0, Math.min(1, volumeControl.audio.volume + step));
-                }
+              hint: !audio || audio.muted ? "Muted" : "Volume " + Math.round(audio.volume * 100) + "%"
+              outline: "M2 8H6L11 4Q13 3 13 5V19Q13 21 11 20L6 16H2Q1 16 1 15V9Q1 8 2 8Z"
+                + (!audio || audio.muted || audio.volume === 0
+                   ? " M15 9L17 7L19 10L22 7L24 9L21 12L24 15L22 17L19 14L17 17L15 15L18 12Z"
+                   : " M15 9L17 7Q22 12 17 17L15 15Q18 12 15 9Z"
+                     + (audio.volume > 0.45 ? " M18 5L20 3Q28 12 20 21L18 19Q25 12 18 5Z" : ""))
+              onScrolled: delta => {
+                if (audio) audio.volume = Math.max(0, Math.min(1, audio.volume + (delta > 0 ? 0.05 : -0.05)));
               }
             }
 
-            Item {
+            StatusButton {
+              owner: panel
               id: brightnessControl
+              action: "brightness"
               visible: root.brightness !== "" || root.canSetNightlight
-              width: 25
-              height: 25
-              Rectangle {
-                anchors.fill: parent
-                radius: 10
-                color: "#00000000"
-                border.width: 0
-                border.color: panel.activeControl === "brightness" ? "transparent" : "#20c0caf5"
-                opacity: panel.activeControl === "brightness" ? 0 : controlsGlass.expansion
-                Behavior on opacity { NumberAnimation { duration: 160 } }
+              hint: root.brightness === "" ? "Night light" : "Brightness " + root.brightness + "%"
+              outline: "M12 0L14.4 4.6L19.7 2.3L19.3 8L24 9.8L20.4 14L22.5 19L17 19.2L15 24L12 20.6L9 24L7 19.2L1.5 19L3.6 14L0 9.8L4.7 8L4.3 2.3L9.6 4.6Z"
+                + " M12 5.5A6.5 6.5 0 1 0 12 18.5A6.5 6.5 0 1 0 12 5.5Z M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z"
+              onScrolled: delta => {
+                if (root.canSetBrightness && root.brightness !== "")
+                  brightnessProcess.exec(["brightnessctl", "--class=backlight", "set", delta > 0 ? "5%+" : "5%-"]);
               }
-              Canvas {
-                id: sunIcon
-                anchors.fill: parent
-                property real level: root.brightness === "" ? root.nightlightLevel : Number(root.brightness)
-                onLevelChanged: requestPaint()
-                onPaint: {
-                  const ctx = getContext("2d");
-                  ctx.clearRect(0, 0, width, height);
-                  ctx.strokeStyle = "#eed49f";
-                  ctx.fillStyle = "#eed49f";
-                  ctx.lineWidth = 2;
-                  ctx.lineCap = "round";
-                  ctx.globalAlpha = 0.5 + Math.min(100, level) / 200;
-                  const center = width / 2;
-                  ctx.beginPath();
-                  ctx.arc(center, center, 3.5, 0, Math.PI * 2);
-                  ctx.fill();
-                  const rays = level < 30 ? 4 : 8;
-                  const outer = level < 30 ? 9 : level < 70 ? 10.5 : 12;
-                  for (let i = 0; i < rays; i++) {
-                    const angle = i * 2 * Math.PI / rays;
-                    ctx.beginPath();
-                    ctx.moveTo(center + Math.cos(angle) * 7, center + Math.sin(angle) * 7);
-                    ctx.lineTo(center + Math.cos(angle) * outer, center + Math.sin(angle) * outer);
-                    ctx.stroke();
-                  }
-                }
-              }
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: panel.toggleControl("brightness")
-                onWheel: wheel => {
-                  if (!root.canSetBrightness || root.brightness === "") return;
-                  brightnessProcess.exec(["brightnessctl", "--class=backlight", "set",
-                    wheel.angleDelta.y > 0 ? "5%+" : "5%-"]);
-                }
-              }
+            }
+
+            StatusButton {
+              owner: panel
+              id: powerControl
+              action: "power"
+              hint: "Session and power"
+              outline: "M10.5 2A1.5 1.5 0 0 1 13.5 2V11A1.5 1.5 0 0 1 10.5 11Z"
+                + " M7.5 3.5A10 10 0 1 0 16.5 3.5L15 6.3A7 7 0 1 1 9 6.3Z"
             }
           }
 
@@ -822,6 +696,41 @@ Scope {
             visible: controlsGlass.expansion > 0
             enabled: controlPopup.visible
             spacing: 8
+
+            Column {
+              visible: panel.activeControl === "power"
+              width: parent.width
+              spacing: 3
+              Repeater {
+                model: root.sessionActions
+                delegate: Rectangle {
+                  required property var modelData
+                  width: cardColumn.width
+                  height: 35
+                  radius: 10
+                  color: actionMouse.containsMouse ? "#30ffffff" : "transparent"
+                  Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 12
+                    text: modelData[1]
+                    color: "white"
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 14
+                  }
+                  MouseArea {
+                    id: actionMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                      controlPopup.visible = false;
+                      const command = '"$HOME/.local/bin/control-menu" ' + modelData[0];
+                      Hyprland.dispatch("hl.dsp.exec_cmd(" + JSON.stringify(command) + ")");
+                    }
+                  }
+                }
+              }
+            }
 
             Item {
               visible: panel.activeControl === "system"

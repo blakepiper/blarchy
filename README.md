@@ -89,21 +89,27 @@ opacity rules work without the plugin.
 | --- | --- |
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
-| Super + Shift + Space | Lock, suspend, reboot, logout, monitor, and power controls |
+| Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + F / Super + B | File manager / Firefox |
-| Super + Q / Super + Shift + Q | Close window / exit Hyprland |
+| Super + Q / Super + Shift + Q | Close window / exit Hyprland to a text console |
 | Super + arrows | Focus windows |
 | Super + Shift + arrows | Move windows |
 | Super + Ctrl + Left/Right | Focus another monitor |
 | Super + 1–9 | Select workspace |
 | Super + Shift + 1–9 | Move window to workspace |
-| Super + L | Lock |
+| Super + L | Lock the display with hyprlock |
 | Super + Shift + S / Print | Select screenshot / capture all displays |
 | Super + = / − | Grow / shrink the focused window within the layout |
 | Super + Shift + = / − | Zoom in / out in apps supporting Ctrl + = / − |
 | Super + V | Clipboard history |
 | Super + N | Cycle night-light strength |
+
+The rightmost power icon opens the same actions as Super + Shift + Space.
+**Sign out** returns to SDDM. **TTY** ends the desktop session and switches
+to a text login on TTY2 (TTY3 if TTY2 is already active). Both ask for
+confirmation because they close your applications. Suspend waits for the
+screen lock before putting the computer to sleep.
 
 Use the unshifted +/= key for growth. Keypad + and − also work.
 A single tiled window already fills its workspace.

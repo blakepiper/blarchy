@@ -583,7 +583,7 @@ def lock_session(suspend=False):
     settings = defaults()
     locker = settings.get("lockCommand")
     if not locker:
-        locker = ["workstation-hyprland-lock"] if shutil.which("workstation-hyprland-lock") else ["loginctl", "lock-session"]
+        locker = ["hyprlock", "--grace", "0", "--immediate-render"]
     if not isinstance(locker, list) or not all(isinstance(arg, str) and arg for arg in locker):
         raise SettingsError("lockCommand in defaults.json must be a list of command arguments.")
     if not hypr_json("locked")["locked"]:

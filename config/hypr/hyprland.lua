@@ -24,7 +24,7 @@ if hl.plugin.hyprglass then
       adaptive_dim = 0.25,
     },
   })
-  -- Clearer material for the small topbar panes; keep popup glass richer.
+  -- Shared material for the bar, launchers and Settings.
   hg.preset("desktop-bar-glass", {
     inherits = "desktop-glass",
     blur_strength = 0.25,
@@ -40,18 +40,9 @@ if hl.plugin.hyprglass then
       adaptive_dim = 0.08,
     },
   })
-  for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass" }) do
+  for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "wofi" }) do
     hg.layer(namespace, {
       preset = "desktop-bar-glass",
-      mask_mode = "contour",
-      mask_threshold = 0.05,
-      mask_feather = 0.03,
-    })
-  end
-  -- Alpha masks follow rounded cards and exclude transparent layer margins.
-  for _, namespace in ipairs({ "wofi" }) do
-    hg.layer(namespace, {
-      preset = "desktop-glass",
       mask_mode = "contour",
       mask_threshold = 0.05,
       mask_feather = 0.03,
@@ -152,13 +143,13 @@ hl.bind("SUPER + F", exec("nautilus"))
 hl.bind("SUPER + B", exec("firefox"))
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + SHIFT + Q", hl.dsp.exit())
+hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Exit to TTY" })
 hl.bind("SUPER + P", hl.dsp.window.float())
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("SUPER + V", exec(home .. "/.local/bin/clipboard-history"))
 hl.bind("SUPER + N", exec(home .. "/.local/bin/session-controls nightlight-cycle"))
-hl.bind("SUPER + L", exec("loginctl lock-session"))
+hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"))
 hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"))
 hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"))
 

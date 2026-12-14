@@ -37,6 +37,48 @@ class RegressionTests(unittest.TestCase):
       capture_output=True,
     )
 
+  def test_power_menu_routes_and_cancellation(self):
+    menu = REPO / "bin/control-menu"
+    tools = self.root / ".local/bin"
+    tools.mkdir(parents=True)
+    # Only these stubs are on PATH. No real session or power command can run.
+    for name in ("wofi", "busctl", "loginctl", "systemctl", "hyprctl", "desktop-settings-apply", "sleep"):
+      stub = tools / name
+      stub.write_text("""#!/bin/bash
+case ${0##*/} in
+  wofi)
+    mapfile -t lines
+    if [[ ${lines[0]} == "Cancel" ]]; then
+      echo "${lines[CONFIRM]}"
+    else
+      echo "${lines[CHOICE]}"
+    fi ;;
+  loginctl)
+    if [[ $1 == "show-seat" ]]; then echo c1; else echo greeter; fi ;;
+  sleep) ;;
+  *) echo "${0##*/} $*" ;;
+esac
+""")
+      stub.chmod(0o755)
+
+    def run(*args, choice=0, confirm=1):
+      return subprocess.run([str(menu), *args], env={"HOME": str(self.root), "PATH": str(tools),
+                            "CHOICE": str(choice), "CONFIRM": str(confirm)},
+                            capture_output=True, check=True, text=True).stdout
+
+    actions = [line.split("\t")[0] for line in run("--list").splitlines()]
+    self.assertEqual(actions, ["lock", "signout", "tty", "suspend", "reboot", "shutdown"])
+    expected = ["desktop-settings-apply lock", "hyprctl dispatch hl.dsp.exit()", "SwitchTo u",
+                "desktop-settings-apply suspend", "systemctl reboot", "systemctl poweroff"]
+    for index, action in enumerate(actions):
+      direct = run(action)
+      self.assertIn(expected[index], direct)
+      self.assertEqual(direct, run(choice=index))
+      if action not in ("lock", "suspend"):
+        self.assertEqual(run(action, confirm=0), "")
+    self.assertEqual(run("tty").count("SwitchTo u"), 2)
+    self.assertNotIn("SwitchTo", run("signout"))
+
   def test_extended_display_from_integer_scale_mirror(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import hyprland

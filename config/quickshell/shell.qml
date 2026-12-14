@@ -371,8 +371,8 @@ Scope {
           height: 30 + 270 * clockGlass.expansion
           clip: true
           radius: 15
-          color: "#18101827"
-          border.color: "#40c0caf5"
+          color: "#18141414"
+          border.color: "#40ffffff"
           border.width: 1
           Text {
             id: centerClock
@@ -380,7 +380,7 @@ Scope {
             y: (30 - height) / 2
             property string currentTime: Qt.formatDateTime(new Date(), "HH:mm")
             text: currentTime
-            color: "#c0caf5"
+            color: "white"
             font.family: "JetBrainsMono Nerd Font"
             font.bold: true
             font.pixelSize: 16
@@ -410,11 +410,11 @@ Scope {
                 width: 26
                 height: 26
                 radius: 6
-                color: "#552a2e42"
+                color: "#15ffffff"
                 Text {
                   anchors.centerIn: parent
                   text: "‹"
-                  color: "#c0caf5"
+                  color: "white"
                   font.family: "JetBrainsMono Nerd Font"
                   font.pixelSize: 20
                 }
@@ -429,7 +429,7 @@ Scope {
                 width: parent.width - 68
                 height: 26
                 text: Qt.formatDateTime(calendarPopup.displayedMonth, "MMMM yyyy")
-                color: "#c0caf5"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
@@ -441,11 +441,11 @@ Scope {
                 width: 26
                 height: 26
                 radius: 6
-                color: "#552a2e42"
+                color: "#15ffffff"
                 Text {
                   anchors.centerIn: parent
                   text: "›"
-                  color: "#c0caf5"
+                  color: "white"
                   font.family: "JetBrainsMono Nerd Font"
                   font.pixelSize: 20
                 }
@@ -472,7 +472,7 @@ Scope {
                   Text {
                     anchors.fill: parent
                     text: modelData
-                    color: "#8291b3"
+                    color: "white"
                     font.family: "JetBrainsMono Nerd Font"
                     font.bold: true
                     font.pixelSize: 11
@@ -505,14 +505,14 @@ Scope {
                   width: (calendarGrid.width - 12) / 7
                   height: 28
                   radius: 6
-                  color: isToday ? "#55354d45" : "transparent"
-                  border.color: isToday ? "#77a6da95" : "transparent"
+                  color: isToday ? "#38ffffff" : "transparent"
+                  border.color: isToday ? "#aaffffff" : "transparent"
                   border.width: 1
 
                   Text {
                     anchors.fill: parent
                     text: parent.inDisplayedMonth ? parent.dayNumber : ""
-                    color: parent.isToday ? "#d7ffe8" : "#c0caf5"
+                    color: "white"
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 13
                     horizontalAlignment: Text.AlignHCenter
@@ -611,8 +611,8 @@ Scope {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-              fillColor: "#18101827"
-              strokeColor: "#40c0caf5"
+              fillColor: "#18141414"
+              strokeColor: "#40ffffff"
               strokeWidth: 1
               PathSvg { path: controlsCard.outline }
             }
@@ -738,7 +738,7 @@ Scope {
               height: Math.min(280, controlsGlass.height - 60)
               Text {
                 text: "SYSTEM"
-                color: "#f7768e"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
@@ -763,18 +763,18 @@ Scope {
                         width: parent.width * 0.46
                         text: modelData.label
                         elide: Text.ElideRight
-                        color: "#a9b1d6"
+                        color: "white"
                         font.family: "JetBrainsMono Nerd Font"
                         font.bold: true
                         style: Text.Outline
-                        styleColor: "#47a9b1d6"
+                        styleColor: "#47ffffff"
                         font.pixelSize: 12
                       }
                       Text {
                         width: parent.width * 0.54
                         text: modelData.value
                         horizontalAlignment: Text.AlignRight
-                        color: "#c0caf5"
+                        color: "white"
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 12
                       }
@@ -783,7 +783,7 @@ Scope {
                   Text {
                     visible: panel.systemStats.rows.length === 0
                     text: "Reading sensors…"
-                    color: "#a9b1d6"
+                    color: "white"
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                   }
@@ -798,7 +798,7 @@ Scope {
 
               Text {
                 text: "BATTERY"
-                color: "#a6da95"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
@@ -806,7 +806,7 @@ Scope {
               Text {
                 anchors.right: parent.right
                 text: root.battery + "%"
-                color: "#c0caf5"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
@@ -816,19 +816,19 @@ Scope {
                 width: parent.width
                 height: 6
                 radius: 3
-                color: "#34394e"
+                color: "#38ffffff"
                 Rectangle {
                   width: Math.max(0, Math.min(1, Number(root.battery) / 100)) * parent.width
                   height: parent.height
                   radius: 3
-                  color: Number(root.battery) <= 20 ? "#f7768e" : "#a6da95"
+                  color: "white"
                 }
               }
               Text {
                 y: 34
                 width: parent.width
                 text: root.batteryEta
-                color: "#a9b1d6"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 12
                 elide: Text.ElideRight
@@ -845,15 +845,15 @@ Scope {
                     width: modeColumn.width
                     height: 24
                     radius: 6
-                    color: root.powerMode === modelData.value ? "#55354d45" : "#552a2e42"
-                    border.color: root.powerMode === modelData.value ? "#77a6da95" : "#33454a62"
+                    color: root.powerMode === modelData.value ? "#38ffffff" : "#15ffffff"
+                    border.color: root.powerMode === modelData.value ? "#aaffffff" : "#33ffffff"
                     border.width: 1
                     Text {
                       anchors.left: parent.left
                       anchors.leftMargin: 8
                       anchors.verticalCenter: parent.verticalCenter
                       text: modelData.label
-                      color: root.powerMode === modelData.value ? "#d7ffe8" : "#a9b1d6"
+                      color: "white"
                       font.family: "JetBrainsMono Nerd Font"
                       font.bold: true
                       font.pixelSize: 12
@@ -875,7 +875,7 @@ Scope {
               height: 62
               Text {
                 text: "VOLUME"
-                color: "#8aadf4"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
@@ -884,7 +884,7 @@ Scope {
                 anchors.right: muteButton.left
                 anchors.rightMargin: 7
                 text: volumeControl.audio ? Math.round(volumeControl.audio.volume * 100) + "%" : "--"
-                color: "#c0caf5"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
@@ -896,11 +896,11 @@ Scope {
                 width: 46
                 height: 23
                 radius: 6
-                color: volumeControl.audio && volumeControl.audio.muted ? "#885a3445" : "#772a2e42"
+                color: volumeControl.audio && volumeControl.audio.muted ? "#42ffffff" : "#18ffffff"
                 Text {
                   anchors.centerIn: parent
                   text: volumeControl.audio && volumeControl.audio.muted ? "MUTED" : "MUTE"
-                  color: volumeControl.audio && volumeControl.audio.muted ? "#f7768e" : "#a9b1d6"
+                  color: "white"
                   font.family: "JetBrainsMono Nerd Font"
                   font.bold: true
                   font.pixelSize: 11
@@ -927,12 +927,12 @@ Scope {
                   width: volumeSlider.availableWidth
                   height: 6
                   radius: 3
-                  color: "#34394e"
+                  color: "#38ffffff"
                   Rectangle {
                     width: volumeSlider.visualPosition * parent.width
                     height: parent.height
                     radius: 3
-                    color: "#8aadf4"
+                    color: "white"
                   }
                 }
                 handle: Rectangle {
@@ -941,8 +941,8 @@ Scope {
                   width: 16
                   height: 16
                   radius: 8
-                  color: "#c0caf5"
-                  border.color: "#8aadf4"
+                  color: "white"
+                  border.color: "white"
                 }
               }
             }
@@ -954,7 +954,7 @@ Scope {
               Text {
                 visible: root.brightness !== ""
                 text: "BRIGHTNESS"
-                color: "#eed49f"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
@@ -963,7 +963,7 @@ Scope {
                 visible: root.brightness !== ""
                 anchors.right: parent.right
                 text: root.brightness + "%"
-                color: "#c0caf5"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
@@ -989,12 +989,12 @@ Scope {
                   width: brightnessSlider.availableWidth
                   height: 6
                   radius: 3
-                  color: "#34394e"
+                  color: "#38ffffff"
                   Rectangle {
                     width: brightnessSlider.visualPosition * parent.width
                     height: parent.height
                     radius: 3
-                    color: "#eed49f"
+                    color: "white"
                   }
                 }
                 handle: Rectangle {
@@ -1003,15 +1003,15 @@ Scope {
                   width: 16
                   height: 16
                   radius: 8
-                  color: "#c0caf5"
-                  border.color: "#eed49f"
+                  color: "white"
+                  border.color: "white"
                 }
               }
               Text {
                 visible: root.canSetNightlight
                 y: root.brightness !== "" ? 66 : 0
                 text: "NIGHT LIGHT"
-                color: "#e0af68"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 12
@@ -1021,7 +1021,7 @@ Scope {
                 y: root.brightness !== "" ? 66 : 0
                 anchors.right: parent.right
                 text: root.nightlightLevel === 0 ? "OFF" : root.nightlightLevel + "%"
-                color: "#c0caf5"
+                color: "white"
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 14
@@ -1045,12 +1045,12 @@ Scope {
                   width: nightlightSlider.availableWidth
                   height: 6
                   radius: 3
-                  color: "#34394e"
+                  color: "#38ffffff"
                   Rectangle {
                     width: nightlightSlider.visualPosition * parent.width
                     height: parent.height
                     radius: 3
-                    color: "#e0af68"
+                    color: "white"
                   }
                 }
                 handle: Rectangle {
@@ -1059,8 +1059,8 @@ Scope {
                   width: 16
                   height: 16
                   radius: 8
-                  color: "#c0caf5"
-                  border.color: "#e0af68"
+                  color: "white"
+                  border.color: "white"
                 }
               }
             }

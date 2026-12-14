@@ -70,24 +70,27 @@ def scan_native_codex_sessions():
   codex_home = Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex"))
   roots = [codex_home / "sessions", codex_home / "archived_sessions"]
   files = []
-  cutoff = time.time() - 30 * 24 * 60 * 60
+  cutoff = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
   for root in roots:
     if not root.exists():
       continue
     for path in root.rglob("*.jsonl"):
       try:
-        if path.stat().st_mtime >= cutoff:
-          files.append(path)
+        modified = path.stat().st_mtime
+        if modified >= cutoff:
+          files.append((path, modified))
       except OSError:
         pass
 
-  for path in files:
+  for path, modified in files:
     try:
       with path.open(errors="replace") as handle:
         for raw in handle:
           try:
             entry = json.loads(raw)
-          except Exception:
+          except json.JSONDecodeError:
+            continue
+          if not isinstance(entry, dict):
             continue
           payload = entry.get("payload") or entry
           if entry.get("type") == "response_item" and isinstance(payload, dict):
@@ -96,10 +99,14 @@ def scan_native_codex_sessions():
             continue
           if payload.get("type") != "token_count":
             continue
-          info = payload.get("info") or {}
+          info = payload.get("info")
+          if not isinstance(info, dict):
+            continue
           # total_token_usage is cumulative for the session. Adding every
           # snapshot makes usage grow quadratically, so count the last turn.
-          usage = info.get("last_token_usage") or {}
+          usage = info.get("last_token_usage")
+          if not isinstance(usage, dict):
+            continue
           cache_read = number(usage.get("cached_input_tokens"))
           cache_write = number(usage.get("cache_write_input_tokens"))
           # Cached tokens are included in input_tokens, and reasoning tokens
@@ -109,9 +116,12 @@ def scan_native_codex_sessions():
           output_tokens = number(usage.get("output_tokens"))
           if not (input_tokens or output_tokens or cache_read or cache_write):
             continue
-          day = local_day(entry.get("timestamp") or path.stat().st_mtime)
+          try:
+            day = local_day(entry.get("timestamp") or modified)
+          except (OverflowError, OSError, ValueError):
+            continue
           add_usage(day, input_tokens, output_tokens, cache_read, cache_write)
-    except Exception:
+    except OSError:
       continue
 
 

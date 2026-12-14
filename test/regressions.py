@@ -292,7 +292,8 @@ installer_nvidia_packages '2684 10de 1234'
         },
       },
     }
-    (sessions / "session.jsonl").write_text(json.dumps(entry) + "\n")
+    (sessions / "session.jsonl").write_text(
+      'null\n{"type":"token_count","info":1}\n' + json.dumps(entry) + "\n")
     with patch.dict(os.environ, {"CODEX_HOME": str(self.root)}):
       scanner["scan_native_codex_sessions"]()
     state = scanner["scan_native_codex_sessions"].__globals__

@@ -130,27 +130,17 @@ class AnimatedSwitch(Gtk.ToggleButton):
         cr.arc(x + radius, y + radius, radius, math.pi, 3 * math.pi / 2)
         cr.close_path()
 
-    @staticmethod
-    def _mix(start, end, amount):
-        return tuple(left + (right - left) * amount for left, right in zip(start, end))
-
     def do_draw(self, cr):
         allocation = self.get_allocation()
         track_width, track_height = min(48, allocation.width), min(24, allocation.height)
         x = (allocation.width - track_width) / 2
         y = (allocation.height - track_height) / 2
         position = self._position
-        if self.get_sensitive():
-            track_fill = self._mix((0.75, 0.79, 0.96, 0.14), (0.54, 0.68, 0.96, 0.50), position)
-            track_edge = self._mix((0.75, 0.79, 0.96, 0.20), (0.54, 0.68, 0.96, 0.75), position)
-            knob_color = (0.89, 0.91, 0.97, 1.0)
-            if self.get_state_flags() & Gtk.StateFlags.PRELIGHT:
-                track_fill = (track_fill[0], track_fill[1], track_fill[2], min(0.8, track_fill[3] + 0.08))
-                knob_color = (0.95, 0.96, 1.0, 1.0)
-        else:
-            track_fill = (0.45, 0.48, 0.59, 0.20 + 0.12 * position)
-            track_edge = (0.45, 0.48, 0.59, 0.35)
-            knob_color = (0.45, 0.48, 0.59, 1.0)
+        strength = 1.0 if self.get_sensitive() else 0.45
+        hover = 0.08 if self.get_state_flags() & Gtk.StateFlags.PRELIGHT else 0
+        track_fill = (1, 1, 1, strength * (0.10 + 0.32 * position + hover))
+        track_edge = (1, 1, 1, strength * (0.28 + 0.48 * position))
+        knob_color = (1, 1, 1, strength)
 
         self._rounded_rectangle(cr, x, y, track_width, track_height, track_height / 2)
         cr.set_source_rgba(*track_fill)
@@ -166,7 +156,7 @@ class AnimatedSwitch(Gtk.ToggleButton):
         center_x = left + (right - left) * position
         center_y = y + track_height / 2
         cr.arc(center_x, center_y + 1, knob_radius, 0, 2 * math.pi)
-        cr.set_source_rgba(0.06, 0.08, 0.13, 0.22)
+        cr.set_source_rgba(0, 0, 0, 0.30)
         cr.fill()
         cr.arc(center_x, center_y, knob_radius, 0, 2 * math.pi)
         cr.set_source_rgba(*knob_color)
@@ -175,7 +165,7 @@ class AnimatedSwitch(Gtk.ToggleButton):
         if self.has_focus():
             self._rounded_rectangle(cr, x - 2, y - 2, track_width + 4, track_height + 4, track_height / 2 + 2)
             cr.set_line_width(1)
-            cr.set_source_rgba(0.48, 0.64, 0.97, 0.8)
+            cr.set_source_rgba(1, 1, 1, 0.8)
             cr.stroke()
         return True
 

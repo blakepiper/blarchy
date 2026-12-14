@@ -175,66 +175,11 @@ Scope {
         }
       }
 
-      // Keep the adaptive list of numbered workspaces that currently exist.
-      // Read Hyprland's IPC directly because the Quickshell workspace ObjectModel can be stale.
-      ListModel { id: workspaceModel; dynamicRoles: true }
-      property int currentWorkspaceId: 1
-      function syncWorkspaces(entries) {
-        const workspaces = entries.filter(w => Number(w.id) > 0)
-          .sort((a, b) => Number(a.id) - Number(b.id));
-        const ids = workspaces.map(w => Number(w.id));
-        for (let i = workspaceModel.count - 1; i >= 0; --i)
-          if (ids.indexOf(workspaceModel.get(i).workspaceId) < 0)
-            workspaceModel.remove(i);
-        for (let i = 0; i < workspaces.length; ++i) {
-          const w = workspaces[i];
-          const workspaceId = Number(w.id);
-          const workspaceName = String(w.name || w.id);
-          if (i >= workspaceModel.count || workspaceModel.get(i).workspaceId !== workspaceId) {
-            workspaceModel.insert(i, { workspaceId, workspaceName });
-          } else if (workspaceModel.get(i).workspaceName !== workspaceName) {
-            workspaceModel.setProperty(i, "workspaceName", workspaceName);
-          }
-        }
-      }
-      Process {
-        id: workspaceQuery
-        command: ["hyprctl", "-j", "workspaces"]
-        stdout: StdioCollector {
-          onStreamFinished: {
-            try {
-              const entries = JSON.parse(this.text);
-              panel.syncWorkspaces(entries);
-            }
-            catch (error) { console.warn("Invalid workspace list:", error); }
-          }
-        }
-      }
-      Process {
-        id: activeWorkspaceQuery
-        command: ["hyprctl", "-j", "activeworkspace"]
-        stdout: StdioCollector {
-          onStreamFinished: {
-            const output = this.text.trim();
-            try {
-              const workspaceId = Number(JSON.parse(output).id);
-              panel.currentWorkspaceId = workspaceId;
-            }
-            catch (error) { console.warn("Invalid active workspace:", JSON.stringify(output), error); }
-          }
-        }
-      }
-      function refreshWorkspaceState() {
-        if (!workspaceQuery.running) workspaceQuery.running = true;
-        if (!activeWorkspaceQuery.running) activeWorkspaceQuery.running = true;
-      }
-      Component.onCompleted: refreshWorkspaceState()
-      Timer {
-        interval: 1000
-        repeat: true
-        running: true
-        onTriggered: panel.refreshWorkspaceState()
-      }
+      // Quickshell updates these bindings directly from Hyprland's event socket.
+      readonly property int currentWorkspaceId: Hyprland.focusedWorkspace?.id ?? 0
+      readonly property var numberedWorkspaces: Hyprland.workspaces.values
+        .filter(workspace => workspace.id > 0)
+        .sort((a, b) => a.id - b.id)
 
       PanelWindow {
         id: workspaceGlass
@@ -288,23 +233,12 @@ Scope {
             spacing: 3
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: workspaceModel
-            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            add: Transition {
-              NumberAnimation { properties: "opacity"; from: 0; to: 1; duration: 180 }
-              NumberAnimation { properties: "scale"; from: 0.7; to: 1; duration: 220; easing.type: Easing.OutCubic }
-            }
-            remove: Transition {
-              NumberAnimation { properties: "opacity"; to: 0; duration: 140 }
-              NumberAnimation { properties: "scale"; to: 0.7; duration: 140 }
-            }
-            displaced: Transition {
-              NumberAnimation { properties: "x"; duration: 220; easing.type: Easing.OutCubic }
-            }
+            model: panel.numberedWorkspaces
             delegate: Rectangle {
               id: workspaceButton
-              required property int workspaceId
-              required property string workspaceName
+              required property var modelData
+              readonly property int workspaceId: modelData.id
+              readonly property string workspaceName: modelData.name || String(workspaceId)
               required property int index
               function revealFocused() {
                 if (workspaceId === panel.currentWorkspaceId)
@@ -326,7 +260,6 @@ Scope {
                 font.family: "JetBrainsMono Nerd Font"
                 font.bold: true
                 font.pixelSize: 16
-                Behavior on color { ColorAnimation { duration: 180 } }
               }
               MouseArea {
                 id: workspaceMouse
@@ -336,9 +269,7 @@ Scope {
                 onClicked: {
                   controlPopup.visible = false;
                   calendarPopup.visible = false;
-                  Hyprland.dispatch(Hyprland.usingLua
-                    ? 'hl.dsp.focus({ workspace = "' + workspaceButton.workspaceName + '" })'
-                    : "workspace " + workspaceButton.workspaceName);
+                  workspaceButton.modelData.activate();
                 }
               }
             }

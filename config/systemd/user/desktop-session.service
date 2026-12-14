@@ -1,5 +1,6 @@
 [Unit]
 Description=Desktop session processes
+Wants=desktop-wallpaper.service
 PartOf=graphical-session.target
 After=graphical-session.target
 

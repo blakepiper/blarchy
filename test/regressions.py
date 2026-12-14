@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import runpy
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -36,6 +37,22 @@ class RegressionTests(unittest.TestCase):
       capture_output=True,
     )
 
+  def test_extended_display_from_integer_scale_mirror(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import hyprland
+    panel = dict(id=0, name="panel", width=1920, height=1080, refreshRate=60,
+                 scale=1, transform=0, x=0, y=0, mirrorOf="1")
+    dock = dict(panel, id=1, name="dock", mirrorOf="none", refreshRate=120,
+                availableModes=["1920x1080@120.00Hz", "3840x2160@30.00Hz"])
+    live = hyprland.parse_outputs([panel, dock])
+    self.assertEqual(str(live[1]["scale"]), "1.0")
+    self.assertEqual(hyprland.primary_output(live), "dock")
+    self.assertEqual(hyprland.choose_rate(live[1], "3840x2160"), "30.00")
+    plan = hyprland.saved_display(live, {"layout": "extend", "outputs": [dict(live[1], primary=True)]})
+    extended = hyprland.arranged_outputs(plan)
+    self.assertEqual(extended[0]["x"], 1920)
+    self.assertTrue(all(item["mirror"] is None for item in extended))
+
   def test_user_setup_retry_preserves_config_and_keeps_blank_nvim(self):
     command = ["bash", str(REPO / "install/user.sh")]
     env = {
@@ -63,6 +80,12 @@ class RegressionTests(unittest.TestCase):
     bashrc = (self.root / ".bashrc").read_text()
     self.assertEqual(bashrc.count("# >>> desktop setup >>>"), 1)
     self.assertEqual(bashrc.count("source /usr/share/blesh/ble.sh --attach=none"), 1)
+    console = subprocess.run(
+      ["bash", "--noprofile", "--rcfile", str(self.root / ".bashrc"), "-ic",
+       'printf "%s" "$PS1${BLE_VERSION-}"'],
+      env={"HOME": str(self.root), "TERM": "linux", "PATH": os.environ["PATH"]},
+      check=True, capture_output=True, text=True)
+    self.assertEqual(console.stdout, r"[\u@\h \W]\$ ")
     for helper in (
       "ai-usage", "clipboard-history", "control-menu", "desktop-session",
       "desktop-settings", "desktop-settings-apply", "desktop-status", "dev",

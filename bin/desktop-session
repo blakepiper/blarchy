@@ -2,6 +2,14 @@
 
 set -euo pipefail
 
+if [[ ${1-} == "--wallpaper" ]]; then
+  image="${XDG_CONFIG_HOME:-$HOME/.config}/desktop-settings/wallpaper.png"
+  if [[ -r $image ]]; then
+    exec swaybg -i "$image" -m fill
+  fi
+  exec swaybg -c "#1a1b26"
+fi
+
 children=()
 
 start_child() {
@@ -23,7 +31,6 @@ trap cleanup EXIT
 trap 'exit 0' INT TERM
 
 start_child mako
-start_child swaybg -c '#1a1b26'
 start_child wl-paste --type text --watch cliphist store
 start_child wl-paste --type image --watch cliphist store
 start_child udiskie --tray

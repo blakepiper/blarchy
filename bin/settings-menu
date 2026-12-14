@@ -30,7 +30,7 @@ case $choice in
     exec "$HOME/.local/bin/session-controls" power-mode "$profile"
     ;;
   'Display configuration')
-    exec ghostty +new-window -e /usr/bin/nvim "$HOME/.config/hypr/hyprland.lua"
+    exec "$HOME/.local/bin/desktop-settings" --page display
     ;;
   *) exit 0 ;;
 esac

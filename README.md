@@ -59,9 +59,9 @@ No package versions are pinned, and there is no repository self-updater.
 | Settings | GTK 3 Desktop Settings |
 | Notifications | mako |
 | Terminal | Ghostty |
-| Shell prompt | Starship |
+| Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
 | Lock and idle | hyprlock and hypridle |
-| Wallpaper | swaybg with a solid dark background |
+| Wallpaper | swaybg with a dark default or a custom image |
 | Editor | vanilla Neovim with an empty `init.lua` |
 | Project workspace | tmux through `dev` |
 | System information | fastfetch |
@@ -88,7 +88,7 @@ opacity rules work without the plugin.
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock, suspend, reboot, logout, monitor, and power controls |
-| Super + S | Display, audio, network, Bluetooth, power, input, and shortcut settings |
+| Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + F / Super + B | File manager / Firefox |
 | Super + Q / Super + Shift + Q | Close window / exit Hyprland |
 | Super + arrows | Focus windows |
@@ -106,13 +106,19 @@ Command acts as Super. Built-in and Bluetooth keyboards keep their own mappings.
 
 ## Displays and dock behavior
 
-Hyprland handles display hotplug. When an internal laptop panel and an external
-display are connected, the monitor config mirrors the panel to the first
-external output at 8-bit depth for dock compatibility. It debounces duplicate
-connector events and releases the mirror source before applying a new mirror
-direction. Systems without an internal panel keep Hyprland's normal display
-layout. `displays` reports active Hyprland outputs or connected DRM connectors
-from a TTY.
+Open **Super + S → Display** and choose **Extend** to place enabled screens
+side by side, starting with the main display. **Mirror** duplicates the main
+display. Apply and keep changes within 15 seconds to save them across reloads
+and dock reconnects. Restore defaults returns control to Hyprland.
+
+By default, the laptop mirrors the first external display at 8-bit depth.
+The external display uses Hyprland’s highest refresh mode, which may reduce
+resolution. Settings shows the maximum advertised rate for each resolution.
+**Fastest** selects the highest rate available on the current connection.
+`displays` reports active outputs in Hyprland or DRM connectors from a TTY.
+
+**Super + S → Wallpaper** copies the chosen image into the settings directory
+and fills all displays. Reset returns to the solid background.
 
 The older XRandR-only dock workarounds are not installed into this Wayland
 session. They depended on XRandR mode setting and do not apply to Hyprland.

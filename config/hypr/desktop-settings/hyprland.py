@@ -87,7 +87,7 @@ def parse_outputs(monitors):
         result.append({"name": item["name"], "connected": True, "enabled": enabled,
                        "mode": mode if rate else None, "rate": rate, "modes": modes, "mirror": mirror,
                        "rotation": next((name for name, value in ROTATIONS.items() if value == item["transform"]), "normal"),
-                       "scale": round(item["scale"], 4) or 1.0, "x": item["x"], "y": item["y"]})
+                       "scale": round(float(item["scale"]), 4) or 1.0, "x": item["x"], "y": item["y"]})
     return result
 
 

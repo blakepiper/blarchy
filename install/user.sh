@@ -54,7 +54,9 @@ case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
   *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
-if [[ $- == *i* ]]; then
+if [[ $- == *i* && ${TERM-} == "linux" ]]; then
+  PS1='[\u@\h \W]\$ '
+elif [[ $- == *i* ]]; then
   if [[ -z ${BLE_VERSION-} && -r /usr/share/blesh/ble.sh ]]; then
     source /usr/share/blesh/ble.sh --attach=none
   fi

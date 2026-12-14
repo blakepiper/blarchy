@@ -8,13 +8,14 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 import core
 import hyprland
@@ -24,7 +25,8 @@ from demo import Demo, DemoPreferences, DemoRadio
 
 
 PAGES = [
-    ("display", "Display", "video-display-symbolic", "Brightness, night light and monitor arrangement", "screen monitor resolution refresh rotation scale brightness night light nightlight warmth temperature"),
+    ("display", "Display", "video-display-symbolic", "Layout, resolution, refresh rate and lighting", "screen monitor resolution refresh rotation scale brightness night light nightlight warmth temperature"),
+    ("wallpaper", "Wallpaper", "preferences-desktop-wallpaper-symbolic", "Choose a background for all displays", "image photo background appearance"),
     ("audio", "Audio", "audio-volume-high-symbolic", "Speakers, headphones and microphones", "sound volume microphone mic input output mute"),
     ("bluetooth", "Bluetooth", "bluetooth-symbolic", "Pair and manage nearby devices", "wireless pair headset headphones keyboard device"),
     ("network", "Networking", "network-wireless-symbolic", "Wi-Fi, Ethernet and saved connections", "wifi wi-fi internet ethernet connection password vpn"),
@@ -298,6 +300,7 @@ class Window(Gtk.ApplicationWindow):
             else:
                 self.stack.add_named(scroll, name)
             self.pages[name] = body
+        self.build_wallpaper()
         self.build_audio()
         self.build_power()
         self.build_shortcuts([])
@@ -327,7 +330,7 @@ class Window(Gtk.ApplicationWindow):
         self.add(shell_scroll)
         main = box(False, 0)
         root.pack_start(main, True, True, 0)
-        sidebar = box(spacing=18)
+        sidebar = box(spacing=10)
         sidebar.set_size_request(220, -1)
         sidebar.get_style_context().add_class("sidebar")
         if self.glass_session:
@@ -341,7 +344,7 @@ class Window(Gtk.ApplicationWindow):
             brand.pack_start(titles, False, False, 0)
             sidebar.pack_start(brand, False, False, 0)
         self.search = Gtk.SearchEntry(placeholder_text="Find a setting…")
-        self.search.set_margin_top(18)
+        self.search.set_margin_top(4)
         self.search.set_margin_start(12)
         self.search.set_margin_end(12)
         self.search.connect("search-changed", self.search_changed)
@@ -357,6 +360,14 @@ class Window(Gtk.ApplicationWindow):
             content.pack_start(label(title), True, True, 0)
             row.add(content)
             self.sidebar.add(row)
+        def section(row, previous):
+            if previous is None or self.search.get_text().strip():
+                row.set_header(None)
+            elif row.page_name in ("bluetooth", "power"):
+                row.set_header(Gtk.Separator())
+            else:
+                row.set_header(None)
+        self.sidebar.set_header_func(section)
         self.sidebar.connect("row-selected", self.page_selected)
         sidebar.pack_start(self.sidebar, False, False, 0)
         self.search_empty = label("No matching settings.\nTry display, sound or Wi-Fi.", "dim", True)
@@ -370,6 +381,7 @@ class Window(Gtk.ApplicationWindow):
         sidebar.pack_end(footer, False, False, 0)
         main.pack_start(sidebar, False, False, 0)
         self.stack = Gtk.Stack()
+        self.stack.set_homogeneous(False)
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE if self.glass_session else Gtk.StackTransitionType.NONE)
         self.stack.set_transition_duration(160)
         main.pack_start(self.stack, True, True, 0)
@@ -529,6 +541,7 @@ class Window(Gtk.ApplicationWindow):
             row.set_visible(visible)
             if visible:
                 matches.append(row)
+        self.sidebar.invalidate_headers()
         self.search_empty.set_visible(bool(query) and not matches)
         if matches and self.sidebar.get_selected_row() not in matches:
             preferred = next((row for row in matches if row.page_name == self.page), matches[0])
@@ -675,6 +688,10 @@ class Window(Gtk.ApplicationWindow):
         return True
 
     def update_display(self, state, versions=None):
+        if self.dirty_display and not self.applying_display:
+            if {item["name"] for item in state["outputs"]} != {item["name"] for item in self.available_outputs}:
+                self.dirty_display = False
+                self.notify("Displays changed. Unapplied edits were cleared.")
         if not self.dirty_display and not self.applying_display and not self.saving_nightlight and self.nightlight_pending is None and self.nightlight_timer is None and not self.slider_busy("brightness", versions):
             self.build_devices("display", state["outputs"])
         if hasattr(self, "brightness_slider") and not self.slider_busy("brightness", versions):
@@ -713,21 +730,68 @@ class Window(Gtk.ApplicationWindow):
         else:
             self.build_input(value["devices"], value["keyboard"])
 
+    def build_wallpaper(self):
+        body = self.clear("wallpaper")
+        card = self.card(body, "Desktop background")
+        path = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "desktop-settings/wallpaper.png"
+        preview = Gtk.Image()
+        preview.set_size_request(-1, 220)
+        preview.get_style_context().add_class("wall-preview")
+        card.pack_start(preview, False, False, 0)
+
+        def show_image(source):
+            if source:
+                preview.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source), 440, 240, True))
+            else:
+                preview.clear()
+
+        def save(source):
+            if source:
+                image = GdkPixbuf.Pixbuf.new_from_file(source).apply_embedded_orientation()
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+                    temporary = Path(folder) / "image.png"
+                    image.savev(str(temporary), "png", ["compression"], ["2"])
+                    temporary.replace(path)
+            else:
+                path.unlink(missing_ok=True)
+            self.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
+
+        def apply(source=None):
+            if self.demo:
+                show_image(source)
+                return
+            card.set_sensitive(False)
+            def finished(_):
+                card.set_sensitive(True)
+                show_image(path if source else None)
+            def failed(error):
+                card.set_sensitive(True)
+                self.notify(str(error), True)
+            self.run(lambda: save(source), finished, failed)
+
+        def choose():
+            dialog = Gtk.FileChooserNative.new("Choose wallpaper", self, Gtk.FileChooserAction.OPEN, "Apply", "Cancel")
+            images = Gtk.FileFilter()
+            images.set_name("Images")
+            images.add_pixbuf_formats()
+            dialog.add_filter(images)
+            dialog.set_current_folder(str(Path.home() / "Pictures"))
+            if dialog.run() == Gtk.ResponseType.ACCEPT:
+                self.attempt(lambda: apply(dialog.get_filename()))
+            dialog.destroy()
+
+        if not self.demo and path.is_file():
+            self.attempt(lambda: show_image(path))
+        self.row(card, "Fill all displays", button("Choose image…", choose, True),
+                 "The image is copied and cropped to fill each screen.")
+        self.row(card, "Solid midnight blue", button("Reset", lambda: self.attempt(apply)))
+
     def build_display(self, available):
         body = self.clear("display")
         for child in self.display_footer.get_children():
             self.display_footer.remove(child)
         self.available_outputs = available
-        if self.has_backlight:
-            card = self.card(body, "Panel brightness")
-            scale = self.brightness_slider = slider(1, 100, percent=True)
-            scale.set_sensitive(False)
-            scale.set_draw_value(False)
-            self.track_slider(scale, "brightness")
-            self.row(card, "Brightness", scale)
-            self.connect_control(scale, "value-changed", lambda widget: self.defer_slider("brightness", lambda value=round(widget.get_value()): self.command(
-                "brightnessctl", "--class=backlight", "--min-value=1", "set", f"{value}%")))
-        self.build_nightlight(body)
         connected = [item for item in available if item["connected"] and item["modes"]]
         if not connected:
             body.pack_start(label("No connected displays were found."), False, False, 0)
@@ -735,38 +799,50 @@ class Window(Gtk.ApplicationWindow):
             return
         overview = box(False, 12)
         for item in connected:
-            monitor = label(item["name"] + (" · Main" if item["primary"] else "") + "\n" + (item["mode"] or "Disabled"), "monitor")
+            monitor = label(item["name"] + (" · Main" if item["primary"] else "") + "\n" + (f"{item['mode']} · {item['rate']} Hz" if item["mode"] else "Disabled"), "monitor")
             overview.pack_start(monitor, True, True, 0)
         body.pack_start(overview, False, False, 0)
         settings = self.card(body, "Display arrangement")
         enabled = [item for item in connected if item["enabled"]]
         current_layout = "mirror" if any(item.get("mirror") for item in enabled) else "extend"
         self.display_layout = combo([("extend", "Extend"), ("mirror", "Mirror")], current_layout)
-        self.connect_control(self.display_layout, "changed", lambda *_: self.display_changed())
+        self.connect_control(self.display_layout, "changed", lambda *_: self.layout_changed())
         self.row(settings, "Layout", self.display_layout, "Mirroring shows the main display on other enabled outputs.")
         primary = next((item["name"] for item in connected if item["primary"]), connected[0]["name"])
         self.display_primary = combo([(item["name"], item["name"]) for item in connected], primary)
         self.connect_control(self.display_primary, "changed", lambda *_: self.display_changed())
         self.row(settings, "Main display", self.display_primary, "Sets the source when mirroring.")
         self.display_controls = {}
-        for item in connected:
+        self.position_widgets = []
+        for item in sorted(connected, key=lambda item: not item["primary"]):
             card = self.card(body, item["name"])
             enabled = self.make_switch(active=item["enabled"])
             self.row(card, "Enabled", enabled)
             mode = item["mode"] or hyprland.preferred_mode(item)
-            resolution = combo([(value, value.replace("x", " × ")) for value in item["modes"]], mode)
+            resolution = combo([(value, f"{value} · {max(map(float, rates)):g} Hz max") for value, rates in item["modes"].items()], mode)
             rates = item["modes"][mode]
             rate = combo([(value, f"{value} Hz") for value in rates], item["rate"] or max(rates, key=float))
             rotation = combo([(value, value.replace("-", " ").capitalize()) for value in hyprland.ROTATIONS], item["rotation"])
             scales = sorted({0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, item["scale"]})
             scale = combo([(str(value), f"{value * 100:g}%") for value in scales], str(item["scale"]))
             grid = Gtk.Grid(column_spacing=16, row_spacing=10)
-            for index, (title, widget) in enumerate((("Resolution", resolution), ("Refresh rate", rate), ("Rotation", rotation), ("Output scale", scale))):
+            self.row(card, "Resolution", resolution)
+            fastest = max(item["modes"], key=lambda mode: (max(map(float, item["modes"][mode])), hyprland.mode_size(mode)))
+            def use_fastest(mode=fastest, resolution=resolution, rate=rate, item=item):
+                resolution.set_active_id(mode)
+                rate.set_active_id(hyprland.choose_rate(item, mode))
+            rates_row = box(False, 8)
+            rates_row.pack_start(rate, False, False, 0)
+            rates_row.pack_start(button("Fastest", use_fastest), False, False, 0)
+            peak = float(hyprland.choose_rate(item, fastest))
+            self.row(card, "Refresh rate", rates_row, f"Fastest available on this connection is {peak:g} Hz at {fastest}.")
+            for index, (title, widget) in enumerate((("Rotation", rotation), ("Output scale", scale))):
                 column, row = (index % 2) * 2, index // 2
                 grid.attach(label(title, "dim"), column, row, 1, 1)
                 grid.attach(widget, column + 1, row, 1, 1)
             card.pack_start(grid, False, False, 0)
             positions = box(False, 10)
+            self.position_widgets.append(positions)
             x, y = spin(item["x"], -16384, 16384), spin(item["y"], -16384, 16384)
             positions.pack_start(label("Position", "dim"), True, True, 0)
             axes = box(False, 6)
@@ -782,15 +858,27 @@ class Window(Gtk.ApplicationWindow):
                 selected = resolution.get_active_id()
                 values = item["modes"][selected]
                 update_combo(rate, [(value, f"{value} Hz") for value in values], max(values, key=float))
-                self.display_changed()
+                self.layout_changed()
             self.connect_control(resolution, "changed", mode_changed)
             for key, widget in controls.items():
                 if key == "mode":
                     continue
                 self.connect_control(widget, "notify::active" if key == "enabled" else "value-changed" if key in ("x", "y") else "changed",
-                                     lambda *_: self.display_changed())
+                                     lambda *_, key=key: self.layout_changed() if key in ("enabled", "rotation", "scale") else self.display_changed())
+        if self.has_backlight:
+            card = self.card(body, "Panel brightness")
+            scale = self.brightness_slider = slider(1, 100, percent=True)
+            scale.set_sensitive(False)
+            scale.set_draw_value(False)
+            self.track_slider(scale, "brightness")
+            self.row(card, "Brightness", scale)
+            self.connect_control(scale, "value-changed", lambda widget: self.defer_slider("brightness", lambda value=round(widget.get_value()): self.command(
+                "brightnessctl", "--class=backlight", "--min-value=1", "set", f"{value}%")))
+        self.build_nightlight(body)
         actions = box(False, 10)
-        actions.pack_start(button("Arrange left to right", self.arrange_displays), False, False, 0)
+        self.arrange_button = button("Arrange left to right", self.arrange_displays)
+        actions.pack_start(self.arrange_button, False, False, 0)
+        self.update_positions()
         self.display_apply = button("Apply display changes…", lambda: self.apply_display(False), True)
         self.display_apply.set_sensitive(False)
         self.display_restore = button("Restore defaults…", lambda: self.apply_display(True))
@@ -866,6 +954,19 @@ class Window(Gtk.ApplicationWindow):
         self.run(apply, finished, lambda error: finished(error, True))
         return False
 
+    def update_positions(self):
+        extended = self.display_layout.get_active_id() == "extend"
+        self.arrange_button.set_sensitive(extended)
+        for widget in self.position_widgets:
+            widget.set_sensitive(extended)
+
+    def layout_changed(self):
+        self.update_positions()
+        if self.display_layout.get_active_id() == "extend":
+            self.arrange_displays()
+        else:
+            self.display_changed()
+
     def display_changed(self):
         self.dirty_display = True
         self.display_apply.set_sensitive(not self.applying_display)
@@ -881,7 +982,8 @@ class Window(Gtk.ApplicationWindow):
 
     def arrange_displays(self):
         x = 0
-        for controls in self.display_controls.values():
+        for name in sorted(self.display_controls, key=lambda name: name != self.display_primary.get_active_id()):
+            controls = self.display_controls[name]
             controls["x"].set_value(x)
             controls["y"].set_value(0)
             if controls["enabled"].get_active():

@@ -38,3 +38,4 @@ progressbar trough { background: #34384b; min-height: 6px; }
 progressbar progress { background: #7aa2f7; min-height: 6px; }
 separator { background: #34354a; }
 dialog { background: #1f2335; }
+.wall-preview { background: #1a1b26; border-radius: 10px; padding: 12px; }

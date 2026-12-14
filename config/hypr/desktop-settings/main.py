@@ -7,7 +7,7 @@ import sys
 from core import SettingsError, command, nightlight_settings, power_profile_state, set_power_profile
 
 
-PAGES = ("display", "audio", "network", "bluetooth", "power", "input", "shortcuts", "about")
+PAGES = ("display", "wallpaper", "audio", "network", "bluetooth", "power", "input", "shortcuts", "about")
 
 
 def run_action(args):

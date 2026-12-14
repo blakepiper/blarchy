@@ -1,29 +1,29 @@
-/* Hyprland only: clear panes, opaque type, and the topbar's Tokyo Night accents. */
+/* Hyprland only: dark panels over the session backdrop. */
 window.settings-glass {
-  background: rgba(16,24,39,0.095);
+  background: rgba(15,19,31,0.94);
   color: #c0caf5;
 }
 .settings-glass, .settings-glass button, .settings-glass entry,
 .settings-glass combobox, .settings-glass spinbutton {
-  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-family: "Noto Sans", sans-serif;
   font-size: 14px;
 }
 .settings-glass scrolledwindow, .settings-glass viewport { background: transparent; }
 .settings-glass .sidebar {
   margin: 12px 0 12px 12px;
-  padding: 12px;
+  padding: 8px 12px;
   border: 1px solid rgba(192,202,245,0.20);
-  border-radius: 20px;
-  background: rgba(16,24,39,0.12);
+  border-radius: 14px;
+  background: #161c2c;
   box-shadow: inset 0 1px rgba(255,255,255,0.10);
 }
 .settings-glass .brand { margin: 8px 12px 0; }
 .settings-glass .brand-mark { color: #f7768e; }
-.settings-glass .brand-title { font-size: 20px; font-weight: bold; letter-spacing: 3px; color: #e2e6ef; }
+.settings-glass .brand-title { font-size: 20px; font-weight: bold; letter-spacing: 0; color: #e2e6ef; }
 .settings-glass .sidebar entry { margin: 0 0 6px; }
 .settings-glass .sidebar row {
-  margin: 3px 0;
-  padding: 12px;
+  margin: 2px 0;
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 13px;
   background: transparent;
@@ -32,7 +32,7 @@ window.settings-glass {
 .settings-glass .sidebar row:hover { background: rgba(192,202,245,0.07); }
 .settings-glass .sidebar row:selected {
   color: #e2e6ef;
-  background: rgba(122,162,247,0.13);
+  background: #2a4060;
   border-color: rgba(122,162,247,0.35);
   box-shadow: inset 0 1px rgba(255,255,255,0.10);
 }
@@ -46,7 +46,7 @@ window.settings-glass {
 .settings-glass .page-header { margin: 4px 0 12px; }
 .settings-glass .page-icon {
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 12px;
   border: 1px solid rgba(192,202,245,0.20);
   background: rgba(192,202,245,0.05);
   color: #8aadf4;
@@ -57,10 +57,10 @@ window.settings-glass {
 .settings-glass .setting-label { font-weight: bold; color: #d4dcf4; }
 .settings-glass .section-title { font-size: 17px; color: #d4dcf4; margin-bottom: 6px; }
 .settings-glass .card {
-  border-radius: 18px;
-  padding: 20px;
+  border-radius: 12px;
+  padding: 16px;
   border: 1px solid rgba(192,202,245,0.20);
-  background: rgba(16,24,39,0.14);
+  background: #20283b;
   background-image: linear-gradient(to bottom, rgba(192,202,245,0.035), rgba(192,202,245,0.005));
   box-shadow: inset 0 1px rgba(255,255,255,0.08);
 }
@@ -109,7 +109,7 @@ window.settings-glass {
 .settings-glass progressbar trough { min-height: 6px; border-radius: 12px; background: rgba(192,202,245,0.15); }
 .settings-glass progressbar progress { min-height: 6px; border-radius: 12px; }
 .settings-glass .monitor { border-radius: 12px; border: 1px solid rgba(138,173,244,0.65); background: rgba(138,173,244,0.10); }
-.settings-glass .display-footer { background: rgba(16,24,39,0.14); border-top: 1px solid rgba(192,202,245,0.16); }
+.settings-glass .display-footer { background: #20283b; border-top: 1px solid rgba(192,202,245,0.16); }
 .settings-glass .status { margin: 0 12px 12px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(166,218,149,0.35); background: rgba(38,58,51,0.65); }
 .settings-glass .status.error { color: #ffb4c1; border-color: rgba(247,118,142,0.50); background: rgba(67,38,45,0.80); }
 .settings-glass scrollbar { background: transparent; }
@@ -121,3 +121,6 @@ window.settings-glass {
 .settings-glass levelbar block { min-height: 6px; border: 0; border-radius: 8px; }
 .settings-glass levelbar block.filled { background: #8aadf4; }
 .settings-glass levelbar block.empty { background: transparent; }
+
+.settings-glass .sidebar separator { margin: 5px 10px; }
+.settings-glass .page-wallpaper .page-icon { color: #a6da95; }

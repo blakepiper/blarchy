@@ -1,0 +1,9 @@
+[Unit]
+Description=Desktop wallpaper
+PartOf=desktop-session.service
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/desktop-session --wallpaper
+Restart=on-failure
+RestartSec=2

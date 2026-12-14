@@ -144,9 +144,11 @@ esac
     self.assertEqual(bashrc.count("# >>> desktop setup >>>"), 1)
     self.assertEqual(bashrc.count("source /usr/share/blesh/ble.sh --attach=none"), 1)
     subprocess.run(["bash", "-n", str(self.root / ".bashrc")], check=True)
-    self.assertLess(bashrc.index('printf \'%s\' "$__desktop_preview"'), bashrc.index("source /usr/share/blesh"))
     self.assertLess(bashrc.index("source /usr/share/blesh"), bashrc.index("starship init bash"))
-    self.assertIn("stty -icanon -echo", bashrc)
+    self.assertNotIn("starship prompt", bashrc)
+    self.assertNotRegex(bashrc, r"\bstty\b")
+    self.assertIn("bleopt term_synchronized_update_mode=on", bashrc)
+    self.assertEqual(bashrc.count("starship init bash"), 1)
     console = subprocess.run(
       ["bash", "--noprofile", "--rcfile", str(self.root / ".bashrc"), "-ic",
        'printf "%s" "$PS1${BLE_VERSION-}"'],

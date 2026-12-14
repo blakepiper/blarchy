@@ -22,7 +22,7 @@ fi
 project_dir=$(pwd -P)
 project_name=$(basename "$project_dir")
 project_hash=$(printf '%s' "$project_dir" | sha256sum | cut -c1-8)
-session_name="dev-${project_name//[^[:alnum:]_.-]/-}-$project_hash"
+session_name="dev-${project_name//[^[:alnum:]_-]/-}-$project_hash"
 
 attach() {
   # Also repair sessions created by an older version of dev.
@@ -55,9 +55,8 @@ tmux split-window -h -l 35% -t "$session_name:0.0" -c "$project_dir"
 tmux resize-pane -t "$session_name:0.0" -x 65%
 
 user_shell=${SHELL:-/bin/bash}
-quoted_shell=$(printf '%q' "$user_shell")
 tmux split-window -v -t "$session_name:0.1" -c "$project_dir" \
-  "$quoted_shell -i -c 'fastfetch; exec $quoted_shell -i'"
+  /bin/bash -c 'fastfetch; exec "$1" -i' bash "$user_shell"
 
 tmux select-pane -t "$session_name:0.0"
 attach

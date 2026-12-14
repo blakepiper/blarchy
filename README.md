@@ -50,7 +50,7 @@ No package versions are pinned, and there is no repository self-updater.
 
 | Role | Program |
 | --- | --- |
-| Login | SDDM with the Midnight Qt 6 theme |
+| Login | SDDM with the Glass Qt 6 profile picker |
 | Pointer | Capitaine cursors |
 | Compositor | Hyprland |
 | Bar and controls | Quickshell |

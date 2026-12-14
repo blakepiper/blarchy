@@ -1,11 +1,8 @@
 """Publish only a low-resolution, blurred copy for the login screen."""
 import os
 from pathlib import Path
+import subprocess
 import tempfile
-
-import gi
-gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import GdkPixbuf
 
 import core
 
@@ -17,12 +14,16 @@ def publish(source, directory=Path("/var/lib/desktop-background")):
   if not source.is_file():
     preview.unlink(missing_ok=True)
     return
-  if preview.is_file() and preview.stat().st_mtime_ns >= source.stat().st_mtime_ns:
+  if preview.is_file() and preview.stat().st_mtime_ns >= max(
+      source.stat().st_mtime_ns, Path(__file__).stat().st_mtime_ns):
     return
-  image = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source), 48, 48, True)
   with tempfile.TemporaryDirectory(dir=directory) as folder:
     temporary = Path(folder) / "preview.png"
-    image.savev(str(temporary), "png", [], [])
+    # Blur once at wallpaper change time, before publishing any pixels.
+    subprocess.run([
+      "magick", str(source), "-thumbnail", "384x384>", "-blur", "0x7",
+      "-strip", "-depth", "8", str(temporary),
+    ], check=True, timeout=30)
     temporary.chmod(0o644)
     temporary.replace(preview)
 

@@ -2,7 +2,7 @@
 # Sourced by system.sh after installing the official Arch packages.
 install -Dm 0644 "$repo/etc/sddm.conf.d/90-desktop.conf" /etc/sddm.conf.d/90-desktop.conf
 for file in Main.qml metadata.desktop; do
-  install -Dm 0644 "$repo/etc/sddm/themes/midnight/$file" "/usr/share/sddm/themes/midnight/$file"
+  install -Dm 0644 "$repo/etc/sddm/themes/glass/$file" "/usr/share/sddm/themes/glass/$file"
 done
 
 # Expose only the direct session, keeping its command owned by Hyprland.

@@ -58,10 +58,41 @@ if [[ $- == *i* && ${TERM-} == "linux" ]]; then
   PS1='[\u@\h \W]\$ '
 elif [[ $- == *i* ]]; then
   if [[ -z ${BLE_VERSION-} && -r /usr/share/blesh/ble.sh ]]; then
+    # Show Starship before ble.sh initializes. Raw output avoids Bash PS1 escapes.
+    if [[ -t 0 && -t 2 && -z ${BASH_EXECUTION_STRING-} &&
+          ( ${TERM-} == "xterm-ghostty" || -n ${GHOSTTY_SURFACE_ID-} ) ]] &&
+        command -v starship >/dev/null 2>&1; then
+      __desktop_preview=$(STARSHIP_SHELL= starship prompt --terminal-width="${COLUMNS:-80}")
+      __desktop_line=${__desktop_preview#$'\n'}
+      # Only replace a single, unwrapped line. Leave custom prompts alone.
+      __desktop_text=${__desktop_line//$'\e'\[+([0-9\;])m/}
+      if [[ -n $__desktop_text && $__desktop_text != *[[:cntrl:]]* ]] &&
+          (( ${#__desktop_text} * 2 < ${COLUMNS:-80} )); then
+        # Queue early input without echoing it twice when ble.sh redraws.
+        __desktop_tty=$(stty -g)
+        if [[ -n $__desktop_tty ]]; then
+          stty -echo
+        fi
+        printf '%s' "$__desktop_preview" >&2
+        __desktop_rewind=$'\r\e[K'
+        if [[ $__desktop_preview == $'\n'* ]]; then
+          __desktop_rewind+=$'\e[A'
+        fi
+      fi
+      unset __desktop_preview __desktop_line __desktop_text
+    fi
     source /usr/share/blesh/ble.sh --attach=none
   fi
   if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
+  fi
+  if [[ -n ${__desktop_rewind-} ]]; then
+    if [[ -n ${__desktop_tty-} ]]; then
+      stty "$__desktop_tty"
+    fi
+    unset __desktop_tty
+    printf '%s' "$__desktop_rewind" >&2
+    unset __desktop_rewind
   fi
   if [[ -n ${BLE_VERSION-} ]]; then
     ble-attach

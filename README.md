@@ -68,6 +68,8 @@ No package versions are pinned, and there is no repository self-updater.
 The Ghostty defaults are in [`config/ghostty/config`](config/ghostty/config).
 New Ghostty windows, tabs, and splits start in your home directory.
 The Starship prompt is configured in [`config/starship.toml`](config/starship.toml).
+Ghostty shows a single-line Starship preview while ble.sh loads. Early input
+is queued until the line editor attaches. The Linux console keeps plain Bash.
 Neovim starts without a plugin manager or repository-provided settings.
 
 Desktop Settings is bundled in [`config/hypr/desktop-settings`](config/hypr/desktop-settings)

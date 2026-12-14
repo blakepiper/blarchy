@@ -19,6 +19,7 @@ copy-on-select = clipboard
 confirm-close-surface = false
 mouse-shift-capture = never
 window-decoration = none
+resize-overlay = never
 quit-after-last-window-closed = false
 palette = 0=#15161e
 palette = 1=#f7768e

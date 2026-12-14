@@ -77,6 +77,20 @@ class RegressionTests(unittest.TestCase):
     self.assertEqual(ghostty.read_text(), "user terminal settings\n")
     self.assertEqual(nvim.read_text(), "-- user config\n")
 
+    profile = self.root / ".bash_profile"
+    self.assertEqual(profile.read_text().count("# >>> desktop login >>>"), 1)
+    launcher = self.root / ".local/bin/start-hyprland"
+    launcher.write_text("#!/bin/bash\necho desktop\n")
+    launcher.chmod(0o755)
+    for tty, display, expected in (("tty1", "", "desktop"), ("tty2", "", "shell"),
+                                   ("tty1", "wayland-1", "shell")):
+      login = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-lic",
+         'tty() { echo "/dev/$TEST_TTY"; }; source "$HOME/.bash_profile"; echo shell'],
+        env={"HOME": str(self.root), "PATH": "/usr/bin", "TERM": "linux",
+             "TEST_TTY": tty, "WAYLAND_DISPLAY": display},
+        capture_output=True, text=True, check=True)
+      self.assertEqual(login.stdout.strip(), expected)
     bashrc = (self.root / ".bashrc").read_text()
     self.assertEqual(bashrc.count("# >>> desktop setup >>>"), 1)
     self.assertEqual(bashrc.count("source /usr/share/blesh/ble.sh --attach=none"), 1)

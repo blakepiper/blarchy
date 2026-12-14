@@ -20,7 +20,7 @@ not a distribution or a branded desktop product.
 - The supported session is Hyprland + Quickshell + Wofi + mako + hyprlock /
   hypridle + swaybg + Ghostty. Do not add another compositor, desktop
   environment, display manager, or bar.
-- The session starts manually from a TTY with the package's `start-hyprland`.
+- The session starts after authenticated login on TTY1 with the package's `start-hyprland`.
   Do not configure automatic login or install a display manager.
 - The terminal is Ghostty. `dev` uses tmux for project workspaces; do not add a
   second general-purpose terminal multiplexer.

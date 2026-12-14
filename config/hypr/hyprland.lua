@@ -100,6 +100,15 @@ hl.config({
   },
 })
 
+-- A short spring on entry, with a smaller travel distance for workspace changes.
+hl.curve("windowSpring", { type = "spring", mass = 1, stiffness = 430, damping = 31 })
+hl.curve("glide", { type = "bezier", points = { { 0.18, 0.85 }, { 0.25, 1 } } })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, spring = "windowSpring", style = "popin 82%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "glide", style = "popin 94%" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.6, bezier = "glide" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.4, bezier = "glide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2.8, bezier = "glide", style = "slidefade 28%" })
+
 hl.layer_rule({
   name = "wofi-glass",
   match = { namespace = "^wofi$" },
@@ -161,6 +170,42 @@ end
 for i = 1, 9 do
   hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = tostring(i) }))
   hl.bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = tostring(i) }))
+end
+
+local function resize_focused(step)
+  local window = hl.get_active_window()
+  if not window or (window.fullscreen or 0) ~= 0 then return end
+  local function resize(x, y)
+    hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
+  end
+  if window.floating then
+    resize(step, step)
+    return
+  end
+
+  -- Dwindle moves split boundaries. Probe their directions before committing
+  -- the rest of the step, since either axis can be on the far side of a split.
+  local before = window.size
+  resize(1, 1)
+  local after = window.size
+  local function remaining(delta)
+    if delta < 0 then return -step - 1 end
+    if delta > 0 then return step - 1 end
+    return 0
+  end
+  resize(remaining(after.x - before.x), remaining(after.y - before.y))
+end
+
+-- The main plus key is unshifted equal. Reserve Shift for application zoom.
+for _, binding in ipairs({
+  { "equal", 48, "equal" }, { "minus", -48, "minus" },
+  { "KP_Add", 48, "equal" }, { "KP_Subtract", -48, "minus" },
+}) do
+  local key, step, zoom = table.unpack(binding)
+  hl.bind("SUPER + " .. key, function() resize_focused(step) end,
+    { repeating = true, description = step > 0 and "Grow focused window" or "Shrink focused window" })
+  hl.bind("SUPER + SHIFT + " .. key, hl.dsp.send_shortcut({ mods = "CTRL", key = zoom }),
+    { description = step > 0 and "Zoom in" or "Zoom out" })
 end
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })

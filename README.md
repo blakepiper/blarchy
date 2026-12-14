@@ -25,7 +25,9 @@ The installer updates Arch, installs official packages from
 [`install/packages`](install/packages), resolves hardware-specific drivers,
 installs the small AUR set in [`install/packages-aur`](install/packages-aur),
 and configures system and user defaults. It does not start a display manager.
-After installation, reboot, log in at the TTY, and run:
+After installation, reboot and sign in on TTY1. Bash starts Hyprland
+automatically. Exiting Hyprland returns to the login prompt. Other consoles
+stay available for recovery. To start the desktop manually there, run
 
 ```bash
 start-hyprland
@@ -99,8 +101,13 @@ opacity rules work without the plugin.
 | Super + Shift + 1–9 | Move window to workspace |
 | Super + L | Lock |
 | Super + Shift + S / Print | Select screenshot / capture all displays |
+| Super + = / − | Grow / shrink the focused window within the layout |
+| Super + Shift + = / − | Zoom in / out in apps supporting Ctrl + = / − |
 | Super + V | Clipboard history |
 | Super + N | Cycle night-light strength |
+
+Use the unshifted +/= key for growth. Keypad + and − also work.
+A single tiled window already fills its workspace.
 
 In Hyprland, left Alt acts as Super and left Super acts as Alt on every
 keyboard. Right-side modifiers are unchanged.

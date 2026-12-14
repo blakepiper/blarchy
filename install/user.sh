@@ -43,6 +43,33 @@ if [[ -d $repo/share ]]; then
 fi
 mkdir -p "$HOME/Pictures/Screenshots"
 
+# Start the desktop only from the first local login console.
+profile="$HOME/.bash_profile"
+# Preserve the login file Bash previously selected on systems without .bash_profile.
+if [[ ! -e $profile && ! -L $profile ]]; then
+  cat >"$profile" <<'PROFILE'
+if [[ -r ~/.bash_login ]]; then
+  source "$HOME/.bash_login"
+elif [[ -r ~/.profile ]]; then
+  source "$HOME/.profile"
+elif [[ -r ~/.bashrc ]]; then
+  source "$HOME/.bashrc"
+fi
+PROFILE
+fi
+if ! grep -Fq '# >>> desktop login >>>' "$profile" 2>/dev/null; then
+  cat >>"$profile" <<'PROFILE'
+
+# >>> desktop login >>>
+if [[ $- == *i* && -z ${DISPLAY-} && -z ${WAYLAND_DISPLAY-} &&
+      -z ${SSH_CONNECTION-} && $(tty) == "/dev/tty1" ]] &&
+    shopt -q login_shell && command -v start-hyprland >/dev/null 2>&1; then
+  exec start-hyprland
+fi
+# <<< desktop login <<<
+PROFILE
+fi
+
 # Interactive Bash: ble.sh, Starship, and local helper commands.
 bashrc="$HOME/.bashrc"
 touch "$bashrc"

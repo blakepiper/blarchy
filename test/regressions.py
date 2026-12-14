@@ -42,28 +42,22 @@ class RegressionTests(unittest.TestCase):
     tools = self.root / ".local/bin"
     tools.mkdir(parents=True)
     # Only these stubs are on PATH. No real session or power command can run.
-    for name in ("wofi", "busctl", "loginctl", "systemctl", "hyprctl", "desktop-settings-apply", "sleep"):
+    for name in ("wofi", "busctl", "systemctl", "hyprctl", "desktop-settings-apply"):
       stub = tools / name
       stub.write_text("""#!/bin/bash
 case ${0##*/} in
   wofi)
     mapfile -t lines
-    if [[ ${lines[0]} == "Cancel" ]]; then
-      echo "${lines[CONFIRM]}"
-    else
-      echo "${lines[CHOICE]}"
-    fi ;;
-  loginctl)
-    if [[ $1 == "show-seat" ]]; then echo c1; else echo greeter; fi ;;
-  sleep) ;;
+    [[ ${lines[0]} != "Cancel" ]] || exit 1
+    echo "${lines[CHOICE]}" ;;
   *) echo "${0##*/} $*" ;;
 esac
 """)
       stub.chmod(0o755)
 
-    def run(*args, choice=0, confirm=1):
+    def run(*args, choice=0):
       return subprocess.run([str(menu), *args], env={"HOME": str(self.root), "PATH": str(tools),
-                            "CHOICE": str(choice), "CONFIRM": str(confirm)},
+                            "CHOICE": str(choice)},
                             capture_output=True, check=True, text=True).stdout
 
     actions = [line.split("\t")[0] for line in run("--list").splitlines()]
@@ -74,9 +68,8 @@ esac
       direct = run(action)
       self.assertIn(expected[index], direct)
       self.assertEqual(direct, run(choice=index))
-      if action not in ("lock", "suspend"):
-        self.assertEqual(run(action, confirm=0), "")
-    self.assertEqual(run("tty").count("SwitchTo u"), 2)
+    self.assertEqual(run("tty").count("SwitchTo u"), 1)
+    self.assertNotIn("hyprctl", run("tty"))
     self.assertNotIn("SwitchTo", run("signout"))
 
   def test_extended_display_from_integer_scale_mirror(self):

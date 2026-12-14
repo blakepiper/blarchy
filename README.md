@@ -105,9 +105,9 @@ opacity rules work without the plugin.
 | Super + N | Cycle night-light strength |
 
 The rightmost power icon opens the same actions as Super + Shift + Space.
-**Sign out** returns to SDDM. **TTY** ends the desktop session and switches
-to a text login on TTY2 (TTY3 if TTY2 is already active). Both ask for
-confirmation because they close your applications. Suspend waits for the
+Actions run immediately. **Sign out** returns to SDDM. **TTY** keeps the
+desktop running and switches to TTY2 (TTY3 if TTY2 is already active).
+Suspend waits for the
 screen lock before putting the computer to sleep.
 
 Use the unshifted +/= key for growth. Keypad + and − also work.
@@ -134,7 +134,7 @@ hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
 **Super + S → Wallpaper** copies the chosen image into the settings directory
-and fills all displays. SDDM shows a blurred preview of the install user's
+and fills all displays. SDDM shows a blurred grayscale preview of the install user's
 wallpaper on the next login screen. This preview is visible before login and
 stored in `/var/lib/desktop-background/blur.png`. The greeter needs no access
 to your home directory.

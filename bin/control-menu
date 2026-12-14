@@ -1,16 +1,10 @@
 #!/bin/bash
-# The bar and Wofi share the same action IDs, icons, labels and confirmations.
+# The bar and Wofi share the same action IDs, icons and labels.
 
 set -euo pipefail
 
 actions=(lock signout tty suspend reboot shutdown)
 labels=('  Lock display' '󰍃  Sign out' '  TTY' '  Suspend' '  Reboot' '⏻  Shut down')
-
-confirm() {
-  local answer
-  answer=$(printf 'Cancel\n%s\n' "$1" | wofi --dmenu --hide-search --no-custom-entry --width 330 --lines 2) || return 1
-  [[ $answer == "$1" ]]
-}
 
 switch_console() {
   busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 \
@@ -39,47 +33,24 @@ case $action in
   lock|suspend)
     exec "$HOME/.local/bin/desktop-settings-apply" "$action"
     ;;
-  signout|tty)
-    if [[ $action == "tty" ]]; then
-      confirm 'Exit to TTY?' || exit 0
-      # Switch away while this session still owns the seat. logind starts
-      # an automatic getty on the selected text console.
-      target=2
-      if [[ $(< /sys/class/tty/tty0/active) == "tty2" ]]; then
-        target=3
-      fi
-      if ! switch_console "$target"; then
-        notify-send 'Could not switch consoles' 'The desktop is still running.'
-        exit 1
-      fi
-      # SDDM can take focus again while it restarts the greeter after logout.
-      # Only reclaim the console from a greeter, never from another user.
-      if systemctl is-active --quiet sddm.service; then
-        trap '' HUP
-        hyprctl dispatch 'hl.dsp.exit()'
-        for (( i = 0; i < 30; i++ )); do
-          sleep 0.2
-          active=$(loginctl show-seat seat0 -p ActiveSession --value) || continue
-          [[ -n $active ]] || continue
-          class=$(loginctl show-session "$active" -p Class --value) || continue
-          if [[ $class == "greeter" ]]; then
-            switch_console "$target"
-            break
-          fi
-        done
-        exit 0
-      fi
-    else
-      confirm 'Sign out?' || exit 0
+  tty)
+    target=2
+    if [[ $(< /sys/class/tty/tty0/active) == "tty2" ]]; then
+      target=3
     fi
+    # Logging out here would let SDDM reclaim the active console.
+    if ! switch_console "$target"; then
+      notify-send 'Could not switch consoles' 'The desktop is still running.'
+      exit 1
+    fi
+    ;;
+  signout)
     exec hyprctl dispatch 'hl.dsp.exit()'
     ;;
   reboot)
-    confirm 'Reboot?' || exit 0
     exec systemctl reboot
     ;;
   shutdown)
-    confirm 'Shut down?' || exit 0
     exec systemctl poweroff
     ;;
   *) exit 2 ;;

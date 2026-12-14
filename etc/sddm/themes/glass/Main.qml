@@ -4,9 +4,9 @@ import QtQuick.Controls.Basic
 Rectangle {
   id: root
   gradient: Gradient {
-    GradientStop { position: 0; color: "#719b96" }
-    GradientStop { position: 0.5; color: "#345959" }
-    GradientStop { position: 1; color: "#142522" }
+    GradientStop { position: 0; color: "#474953" }
+    GradientStop { position: 0.5; color: "#252730" }
+    GradientStop { position: 1; color: "#101116" }
   }
   property bool busy: false
   property string message: ""
@@ -33,8 +33,8 @@ Rectangle {
   Rectangle {
     anchors.fill: parent
     gradient: Gradient {
-      GradientStop { position: 0; color: "#10000b0a" }
-      GradientStop { position: 1; color: "#66000b0a" }
+      GradientStop { position: 0; color: "#10070811" }
+      GradientStop { position: 1; color: "#66070811" }
     }
   }
 
@@ -44,9 +44,9 @@ Rectangle {
     height: form.height + 64
     radius: 36
     gradient: Gradient {
-      GradientStop { position: 0; color: "#a0374845" }
-      GradientStop { position: 0.32; color: "#aa101b19" }
-      GradientStop { position: 1; color: "#bd07100f" }
+      GradientStop { position: 0; color: "#a041424a" }
+      GradientStop { position: 0.32; color: "#aa17181e" }
+      GradientStop { position: 1; color: "#bd090a10" }
     }
     border.color: "#90ffffff"
     Rectangle {
@@ -83,7 +83,7 @@ Rectangle {
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
         text: Qt.formatDate(clock.now, "dddd, MMMM d")
-        color: "#e7f4ef"
+        color: "#e9eaf0"
       }
 
       ComboBox {
@@ -112,7 +112,7 @@ Rectangle {
         background: Rectangle {
           radius: 23
           color: "#26ffffff"
-          border.color: profile.activeFocus ? "#cdfff3" : "#55ffffff"
+          border.color: profile.activeFocus ? "#ffffff" : "#55ffffff"
         }
         onActivated: {
           password.clear()
@@ -131,8 +131,8 @@ Rectangle {
         placeholderTextColor: "#cad7d4"
         enabled: !root.busy
         background: Rectangle {
-          color: "#55000908"
-          border.color: parent.activeFocus ? "#c0f5e7" : "#55ffffff"
+          color: "#55050609"
+          border.color: parent.activeFocus ? "#e3e6f0" : "#55ffffff"
           radius: 23
         }
         id: password
@@ -151,11 +151,11 @@ Rectangle {
           text: root.busy ? "Signing in…" : "Sign in"
           font.family: root.face
           font.bold: true
-          color: "#102521"
+          color: "#14151b"
         }
         background: Rectangle {
           radius: 23
-          color: submit.hovered || submit.activeFocus ? "#eafff9" : "#c0f5e7"
+          color: submit.hovered || submit.activeFocus ? "#ffffff" : "#e3e6f0"
         }
         onClicked: {
           if (root.busy || !profile.currentText) return
@@ -185,7 +185,7 @@ Rectangle {
             contentItem: Text {
               text: modelData
               font.family: root.face
-              color: parent.hovered || parent.activeFocus ? "#c0f5e7" : "#e0eee9"
+              color: parent.hovered || parent.activeFocus ? "#e3e6f0" : "#e5e6ec"
             }
             onClicked: index === 0 ? sddm.reboot() : sddm.powerOff()
           }

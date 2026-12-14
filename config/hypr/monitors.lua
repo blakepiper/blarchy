@@ -1,7 +1,7 @@
 -- Mirror a laptop panel to a docked external display, with connector changes
 -- debounced so duplicate dock notifications do not reapply monitor rules.
 local previous_outputs = nil
-local pending = false
+local generation = 0
 
 local function internal_output(outputs)
   local configured = os.getenv("DESKTOP_PRIMARY_OUTPUT")
@@ -68,15 +68,14 @@ local function apply_monitors()
 end
 
 local function schedule_monitors()
-  if pending then return end
-  pending = true
+  generation = generation + 1
+  local ticket = generation
   hl.timer(function()
-    pending = false
-    apply_monitors()
-  end, { timeout = 150, type = "oneshot" })
+    if ticket == generation then apply_monitors() end
+  end, { timeout = 450, type = "oneshot" })
 end
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.25 })
+hl.monitor({ output = "", mode = "highrr", position = "auto", scale = "auto" })
 hl.on("monitor.added", schedule_monitors)
 hl.on("monitor.removed", schedule_monitors)
 hl.on("hyprland.start", schedule_monitors)

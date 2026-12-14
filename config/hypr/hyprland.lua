@@ -80,7 +80,11 @@ hl.window_rule({
 local home = os.getenv("HOME") or ""
 local exec = hl.dsp.exec_cmd
 
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("XCURSOR_SIZE", "24")
 hl.config({
+  -- Composite the pointer into each frame so docks cannot retain a stale cursor plane.
+  cursor = { no_hardware_cursors = 1, enable_hyprcursor = false },
   general = {
     layout = "dwindle",
     gaps_out = { top = 4, right = 10, bottom = 10, left = 10 },
@@ -225,7 +229,8 @@ hl.bind("XF86MonBrightnessDown", exec("brightnessctl --class=backlight set 5%-")
   { repeating = true, locked = true })
 
 hl.on("hyprland.start", function()
-  hl.exec_cmd("dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user daemon-reload && systemctl --user start desktop-session.service desktop-settings.service desktop-settings-idle.service hyprsunset.service")
+  hl.exec_cmd("hyprctl setcursor capitaine-cursors 24")
+  hl.exec_cmd("dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user daemon-reload && systemctl --user start desktop-session.service desktop-settings.service desktop-settings-idle.service hyprsunset.service")
   hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
 end)
 

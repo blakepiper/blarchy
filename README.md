@@ -24,14 +24,9 @@ cd ~/blarchy
 The installer updates Arch, installs official packages from
 [`install/packages`](install/packages), resolves hardware-specific drivers,
 installs the small AUR set in [`install/packages-aur`](install/packages-aur),
-and configures system and user defaults. It does not start a display manager.
-After installation, reboot and sign in on TTY1. Bash starts Hyprland
-automatically. Exiting Hyprland returns to the login prompt. Other consoles
-stay available for recovery. To start the desktop manually there, run
-
-```bash
-start-hyprland
-```
+and configures system and user defaults. Reboot to reach the SDDM login
+screen. Sign in with your Linux username and password to start Hyprland.
+Exiting Hyprland returns to SDDM. Other TTYs remain available for recovery.
 
 Run `./install.sh` again to retry a failed installation. Existing files under
 `~/.config` are preserved; repository defaults only fill missing files.
@@ -55,6 +50,8 @@ No package versions are pinned, and there is no repository self-updater.
 
 | Role | Program |
 | --- | --- |
+| Login | SDDM with the Midnight Qt 6 theme |
+| Pointer | Capitaine cursors |
 | Compositor | Hyprland |
 | Bar and controls | Quickshell |
 | Launcher and menus | Wofi |
@@ -123,10 +120,17 @@ By default, the laptop mirrors the first external display at 8-bit depth.
 The external display uses Hyprland’s highest refresh mode, which may reduce
 resolution. Settings shows the maximum advertised rate for each resolution.
 **Fastest** selects the highest rate available on the current connection.
+Settings matches a reconnected display by its reported description, including
+the serial when available. Identical displays without serial numbers may need
+manual arrangement after changing ports. Software cursors prevent leftover
+hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
 **Super + S → Wallpaper** copies the chosen image into the settings directory
-and fills all displays.
+and fills all displays. SDDM shows a blurred preview of the install user's
+wallpaper on the next login screen. This preview is visible before login and
+stored in `/var/lib/desktop-background/blur.png`. The greeter needs no access
+to your home directory.
 
 The older XRandR-only dock workarounds are not installed into this Wayland
 session. They depended on XRandR mode setting and do not apply to Hyprland.

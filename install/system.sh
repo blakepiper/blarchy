@@ -51,6 +51,8 @@ source "$repo/install/pam.sh"
 configure_keyring_pam /etc/pam.d
 
 systemctl daemon-reload
+# shellcheck source=install/login.sh
+source "$repo/install/login.sh"
 
 enable_if_available() {
   local unit="$1"

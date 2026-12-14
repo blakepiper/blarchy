@@ -142,7 +142,7 @@ cat <<'DONE'
 
 Installation complete.
 
-Reboot and sign in on TTY1. Hyprland starts automatically.
+Reboot and sign in through SDDM to start Hyprland.
 Your disk layout, bootloader, and other operating systems were not changed.
 
 The firewall denies incoming connections after reboot. Before rebooting,

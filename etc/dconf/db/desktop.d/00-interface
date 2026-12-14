@@ -4,3 +4,5 @@ gtk-theme='Adwaita-dark'
 font-name='JetBrainsMono Nerd Font 10'
 document-font-name='JetBrainsMono Nerd Font 12'
 monospace-font-name='JetBrainsMono Nerd Font Mono 11'
+cursor-theme='capitaine-cursors'
+cursor-size=24

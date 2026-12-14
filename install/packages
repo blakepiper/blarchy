@@ -5,6 +5,8 @@
 
 # Wayland compositor and session
 hyprland
+sddm
+capitaine-cursors
 quickshell
 wofi
 xdg-desktop-portal

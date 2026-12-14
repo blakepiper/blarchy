@@ -18,6 +18,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 import core
+import background
 import hyprland
 import idle
 from core import SettingsError
@@ -753,6 +754,7 @@ class Window(Gtk.ApplicationWindow):
                 image.savev(str(temporary), "png", ["compression"], ["2"])
                 temporary.replace(path)
             self.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
+            background.publish(path)
 
         def apply(source):
             if self.demo:

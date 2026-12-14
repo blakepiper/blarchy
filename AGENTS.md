@@ -9,7 +9,7 @@
 
 # Repository purpose
 
-This repository configures a fresh Arch installation for a manual TTY login
+This repository configures a fresh Arch installation for an authenticated SDDM login
 followed by `start-hyprland`. It is an install script and desktop config source,
 not a distribution or a branded desktop product.
 
@@ -19,9 +19,9 @@ not a distribution or a branded desktop product.
 - Do not pin package versions or add a repository self-updater.
 - The supported session is Hyprland + Quickshell + Wofi + mako + hyprlock /
   hypridle + swaybg + Ghostty. Do not add another compositor, desktop
-  environment, display manager, or bar.
-- The session starts after authenticated login on TTY1 with the package's `start-hyprland`.
-  Do not configure automatic login or install a display manager.
+  environment, second display manager, or bar.
+- SDDM launches the packaged Hyprland Wayland session.
+  Keep password authentication and recovery TTYs available.
 - The terminal is Ghostty. `dev` uses tmux for project workspaces; do not add a
   second general-purpose terminal multiplexer.
 - Neovim is vanilla and the repository's `config/nvim/init.lua` stays empty.

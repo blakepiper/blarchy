@@ -4,6 +4,7 @@ PartOf=desktop-session.service
 
 [Service]
 Type=exec
+ExecStartPre=-/usr/bin/python3 -B %h/.config/hypr/desktop-settings/background.py
 ExecStart=%h/.local/bin/desktop-session --wallpaper
 Restart=on-failure
 RestartSec=2

@@ -84,7 +84,7 @@ def parse_outputs(monitors):
                 rates.append(rate)
         mirror_id = str(item.get("mirrorOf", "none"))
         mirror = names.get(mirror_id, mirror_id if mirror_id in names.values() else None)
-        result.append({"name": item["name"], "connected": True, "enabled": enabled,
+        result.append({"name": item["name"], "identity": item.get("description", "").strip(), "connected": True, "enabled": enabled,
                        "mode": mode if rate else None, "rate": rate, "modes": modes, "mirror": mirror,
                        "rotation": next((name for name, value in ROTATIONS.items() if value == item["transform"]), "normal"),
                        "scale": round(float(item["scale"]), 4) or 1.0, "x": item["x"], "y": item["y"]})
@@ -129,7 +129,8 @@ def display_state(backlight=True):
     preferences = Preferences().read()
     saved = preferences.get("display", {}).get("outputs", [])
     configured = defaults().get("display", {}).get("primaryOutput")
-    primary = primary_output(available, next((item["name"] for item in saved if item.get("primary")), configured))
+    matched = match_displays(available, saved)
+    primary = primary_output(available, next((name for name, item in matched.items() if item.get("primary")), configured))
     for item in available:
         item["primary"] = item["name"] == primary
     state = {"outputs": available, "brightness": None, "brightness_error": None,
@@ -154,6 +155,7 @@ def validate_display(plan, available):
         if name in names or name not in actual:
             raise SettingsError("The connected displays changed. Refresh and try again.")
         names.add(name)
+        item["identity"] = actual[name].get("identity", "")
         if not item.get("enabled"):
             continue
         mode = item.get("mode")
@@ -299,15 +301,39 @@ def preview_display(request, input_stream=sys.stdin, output_stream=sys.stdout, s
         raise SettingsError("Another display change is awaiting confirmation.") from error
 
 
+def match_displays(available, saved):
+    # A USB-C dock can enumerate the same screen on a different DP connector.
+    # Keep exact matches first for identical panels with no unique serial.
+    unmatched = list(saved)
+    matches = {}
+    for output in available:
+        for item in unmatched:
+            if item["name"] == output["name"] and (not item.get("identity") or item["identity"] == output.get("identity")):
+                matches[output["name"]] = item
+                unmatched.remove(item)
+                break
+    for output in available:
+        identity = output.get("identity")
+        if not identity or output["name"] in matches:
+            continue
+        candidates = [item for item in unmatched if item.get("identity") == identity]
+        if len(candidates) == 1:
+            matches[output["name"]] = candidates[0]
+            unmatched.remove(candidates[0])
+    return matches
+
+
 def saved_display(available, saved):
-    remembered = {item["name"]: item for item in saved["outputs"]}
+    remembered = match_displays(available, saved["outputs"])
     items, new = [], []
     for output in available:
         if not output["modes"]:
             continue
         original = remembered.get(output["name"])
         mode = preferred_mode(output, original.get("mode") if original else None)
-        rate = choose_rate(output, mode, original.get("rate") if original else output["rate"])
+        if not original and not output["name"].startswith(("eDP", "LVDS", "DSI")):
+            mode = max(output["modes"], key=lambda value: (float(choose_rate(output, value)), mode_size(value)))
+        rate = choose_rate(output, mode, original.get("rate") if original else None)
         item = {"name": output["name"], "mode": mode, "rate": rate}
         if original:
             item.update({key: original[key] for key in ("enabled", "primary", "rotation", "scale", "x", "y")})
@@ -329,6 +355,8 @@ def saved_display(available, saved):
     primary = next((item for item in active if item["primary"]), active[0])
     for item in items:
         item["primary"] = item is primary
+    if len(active) == 1:
+        primary.update(x=0, y=0)
     return validate_display({"layout": saved["layout"], "outputs": items}, available)
 
 
@@ -596,6 +624,14 @@ def apply_session_preferences(config_reloaded=False, restore_power=False):
             print(error, file=sys.stderr)
 
 
+def input_signature():
+    # Inode changes catch a device reconnect even if Linux reuses its event number.
+    try:
+        return {(entry.name, entry.inode()) for entry in os.scandir("/dev/input") if entry.name.startswith("event")}
+    except OSError:
+        return set()
+
+
 def watch_session():
     root = runtime_root()
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as events:
@@ -603,11 +639,12 @@ def watch_session():
         apply_session_preferences(restore_power=True)
         pending = b""
         deadline = time.monotonic()
-        last_names = None
+        devices = input_signature()
+        next_check = time.monotonic() + 3
         forced = True
         reload_input = False
         while True:
-            timeout = max(0, deadline - time.monotonic()) if deadline is not None else None
+            timeout = max(0, min(deadline or next_check, next_check) - time.monotonic())
             readable, _, _ = select.select([events], [], [], timeout)
             if readable:
                 data = events.recv(65536)
@@ -617,18 +654,25 @@ def watch_session():
                 tags = {line.split(b">>", 1)[0] for line in lines}
                 if b"configreloaded" in tags:
                     forced = reload_input = True
-                if tags & {b"configreloaded", b"monitoraddedv2", b"monitorremovedv2"}:
-                    deadline = time.monotonic() + 0.45
+                if tags & {b"configreloaded", b"monitoraddedv2", b"monitorremovedv2", b"monitoradded", b"monitorremoved"}:
+                    forced = True
+                    deadline = time.monotonic() + 0.65
+            if time.monotonic() >= next_check:
+                next_check = time.monotonic() + 3
+                current = input_signature()
+                if current != devices:
+                    devices = current
+                    reload_input = True
+                    deadline = time.monotonic() + 0.65
             if deadline is not None and deadline <= time.monotonic():
                 deadline = None
                 try:
                     if reload_input:
-                        apply_session_preferences(config_reloaded=True)
+                        apply_session_preferences(config_reloaded=forced)
                         reload_input = False
-                    names = {item["name"] for item in outputs()}
-                    if forced or names != last_names:
+                    if forced:
                         apply_saved_display()
-                    last_names, forced = names, False
+                        forced = False
                 except BlockingIOError:
                     deadline = time.monotonic() + 0.5
                 except SettingsError as error:

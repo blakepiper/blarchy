@@ -53,6 +53,27 @@ class RegressionTests(unittest.TestCase):
     self.assertEqual(extended[0]["x"], 1920)
     self.assertTrue(all(item["mirror"] is None for item in extended))
 
+  def test_dock_renumbering_and_laptop_fallback(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import hyprland
+    panel = dict(name="panel", identity="Internal", mode="1920x1080", rate="60",
+                 rotation="normal", scale=1.5, enabled=True, primary=False, x=1920, y=0)
+    dock = dict(panel, name="old", identity="External 123", scale=1, rate="120", primary=True, x=0)
+    saved = {"layout": "mirror", "outputs": [panel, dock]}
+    internal = dict(panel, modes={"1920x1080": ["60"]})
+    external = dict(dock, name="new", mode="3840x2160", rate="30",
+                    modes={"3840x2160": ["30"], "1920x1080": ["120"]})
+    alone = hyprland.saved_display([internal], saved)["outputs"][0]
+    self.assertTrue(alone["primary"])
+    self.assertEqual(alone["x"], 0)
+    plan = hyprland.saved_display([internal, external], saved)
+    left, right = hyprland.arranged_outputs(plan)
+    self.assertEqual(left["mirror"], "new")
+    self.assertEqual((right["mode"], right["rate"]), ("1920x1080", "120"))
+    other = dict(external, name="old", identity="Different")
+    self.assertEqual(hyprland.match_displays([other], [dock]), {})
+    self.assertEqual(panel["x"], 1920)
+
   def test_user_setup_retry_preserves_config_and_keeps_blank_nvim(self):
     command = ["bash", str(REPO / "install/user.sh")]
     env = {
@@ -77,20 +98,6 @@ class RegressionTests(unittest.TestCase):
     self.assertEqual(ghostty.read_text(), "user terminal settings\n")
     self.assertEqual(nvim.read_text(), "-- user config\n")
 
-    profile = self.root / ".bash_profile"
-    self.assertEqual(profile.read_text().count("# >>> desktop login >>>"), 1)
-    launcher = self.root / ".local/bin/start-hyprland"
-    launcher.write_text("#!/bin/bash\necho desktop\n")
-    launcher.chmod(0o755)
-    for tty, display, expected in (("tty1", "", "desktop"), ("tty2", "", "shell"),
-                                   ("tty1", "wayland-1", "shell")):
-      login = subprocess.run(
-        ["bash", "--noprofile", "--norc", "-lic",
-         'tty() { echo "/dev/$TEST_TTY"; }; source "$HOME/.bash_profile"; echo shell'],
-        env={"HOME": str(self.root), "PATH": "/usr/bin", "TERM": "linux",
-             "TEST_TTY": tty, "WAYLAND_DISPLAY": display},
-        capture_output=True, text=True, check=True)
-      self.assertEqual(login.stdout.strip(), expected)
     bashrc = (self.root / ".bashrc").read_text()
     self.assertEqual(bashrc.count("# >>> desktop setup >>>"), 1)
     self.assertEqual(bashrc.count("source /usr/share/blesh/ble.sh --attach=none"), 1)

@@ -139,17 +139,17 @@ hl.window_rule({
 })
 
 local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
-hl.bind("SUPER + Return", exec("ghostty"))
+hl.bind("SUPER + Return", exec("gapplication action com.mitchellh.ghostty new-window || exec ghostty"), { description = "Open Ghostty" })
 hl.bind("SUPER + Space", exec(launcher))
 hl.bind("SUPER + D", exec(launcher))
 hl.bind("SUPER + SHIFT + Space", exec(home .. "/.local/bin/control-menu"))
 hl.bind("SUPER + S", exec(home .. "/.local/bin/desktop-settings"),
   { description = "Open Desktop Settings" })
-hl.bind("SUPER + F", exec("nautilus"))
-hl.bind("SUPER + B", exec("firefox"))
+hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || exec nautilus"), { description = "Open Nautilus" })
+hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Exit to TTY" })
+hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Switch to TTY" })
 hl.bind("SUPER + P", hl.dsp.window.float())
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
@@ -227,7 +227,7 @@ hl.bind("XF86MonBrightnessDown", exec("brightnessctl --class=backlight set 5%-")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("hyprctl setcursor capitaine-cursors 24")
-  hl.exec_cmd("dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user daemon-reload && systemctl --user start desktop-session.service desktop-settings.service desktop-settings-idle.service hyprsunset.service")
+  hl.exec_cmd("dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS && systemctl --user start desktop-session.service desktop-settings.service desktop-settings-idle.service hyprsunset.service")
   hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
 end)
 

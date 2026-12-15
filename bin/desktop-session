@@ -5,7 +5,7 @@ set -euo pipefail
 if [[ ${1-} == "--wallpaper" ]]; then
   image="${XDG_CONFIG_HOME:-$HOME/.config}/desktop-settings/wallpaper.png"
   if [[ -r $image ]]; then
-    exec swaybg -i "$image" -m fill
+    exec python3 -B "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/desktop-settings/background.py" --desktop
   fi
   exec swaybg -c "#1a1b26"
 fi

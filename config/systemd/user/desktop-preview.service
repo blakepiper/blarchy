@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh blurred login background
+PartOf=desktop-wallpaper.service
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 -B %h/.config/hypr/desktop-settings/background.py

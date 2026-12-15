@@ -82,6 +82,12 @@ version and set `HYPRGLASS_PLUGIN` to its absolute library path before starting
 Hyprland to enable the configured glass presets. The regular layer blur and
 opacity rules work without the plugin.
 
+Ghostty and Nautilus use their desktop new-window actions, with command-line
+fallbacks. At login, a low-priority service asks Linux to cache application
+files for Ghostty, Nautilus, Firefox and Wofi when at least 2 GiB of memory
+is available. It exits immediately after issuing the requests. Linux can
+reclaim the pages, and Firefox stays closed until launched.
+
 ## Keyboard controls
 
 | Shortcut | Action |
@@ -90,8 +96,8 @@ opacity rules work without the plugin.
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
-| Super + F / Super + B | File manager / Firefox |
-| Super + Q / Super + Shift + Q | Close window / exit Hyprland to a text console |
+| Super + F / Super + B | Nautilus / Firefox |
+| Super + Q / Super + Shift + Q | Close window / switch to a text console |
 | Super + arrows | Focus windows |
 | Super + Shift + arrows | Move windows |
 | Super + Ctrl + Left/Right | Focus another monitor |
@@ -136,7 +142,10 @@ hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
 **Super + S → Wallpaper** copies the chosen image into the settings directory
-and fills all displays. SDDM shows a blurred grayscale preview of the install user's
+and fills all displays. The full-resolution image stays in the settings
+directory. A private copy in the user cache is sized for the connected
+displays and refreshed after resolution changes. A separate user service
+generates the blurred grayscale preview of the install user's
 wallpaper on the next login screen. This preview is visible before login and
 stored in `/var/lib/desktop-background/blur.png`. The greeter needs no access
 to your home directory.

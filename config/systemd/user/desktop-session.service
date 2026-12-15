@@ -1,6 +1,6 @@
 [Unit]
 Description=Desktop session processes
-Wants=desktop-wallpaper.service plasma-polkit-agent.service
+Wants=desktop-warmup.service desktop-wallpaper.service plasma-polkit-agent.service
 PartOf=graphical-session.target
 After=graphical-session.target
 

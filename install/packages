@@ -39,6 +39,7 @@ ghostty
 tmux
 
 # Network, bluetooth, audio, and power
+upower
 networkmanager
 network-manager-applet
 libnm

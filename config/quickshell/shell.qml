@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 
 Scope {
@@ -36,7 +37,23 @@ Scope {
     { label: "Performance", value: "performance" }
   ].filter(profile => powerProfiles.includes(profile.value))
   property int nightlightLevel: 0
-  property date currentDate: new Date()
+  SystemClock { id: clock; precision: SystemClock.Minutes }
+  readonly property date currentDate: clock.date
+
+  // Wait for the dock to settle before selecting a wallpaper resolution.
+  readonly property string geometryKey: Quickshell.screens.map(s =>
+    s.width + "x" + s.height + "@" + s.devicePixelRatio).sort().join(",")
+  onGeometryKeyChanged: if (wallpaperDelay) wallpaperDelay.restart()
+  Timer {
+    id: wallpaperDelay
+    interval: 1200
+    onTriggered: wallpaperRefresh.running = true
+  }
+  Process {
+    id: wallpaperRefresh
+    command: ["python3", "-B", (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
+      + "/hypr/desktop-settings/background.py", "--refresh"]
+  }
 
   PwObjectTracker {
     objects: [Pipewire.defaultAudioSink]
@@ -66,14 +83,40 @@ Scope {
   }
 
   Timer {
-    interval: 5000
+    id: updateStatus
+    interval: 80
+    onTriggered: statusProcess.running = true
+  }
+  Connections {
+    target: UPower.displayDevice
+    function onPercentageChanged() { updateStatus.restart(); }
+    function onStateChanged() { updateStatus.restart(); }
+    function onTimeToEmptyChanged() { updateStatus.restart(); }
+    function onTimeToFullChanged() { updateStatus.restart(); }
+  }
+  Connections {
+    target: PowerProfiles
+    function onProfileChanged() { if (root.hasSettings) powerModeProcess.running = true; }
+  }
+  Process {
+    id: deviceEvents
+    command: ["udevadm", "monitor", "--udev", "--subsystem-match=backlight", "--subsystem-match=power_supply"]
+    running: true
+    stdout: SplitParser {
+      onRead: data => { if (data.startsWith("UDEV")) updateStatus.restart(); }
+    }
+  }
+  // Reconcile missed events, including devices without a working event source.
+  Timer {
+    interval: deviceEvents.running && (!root.battery || UPower.displayDevice.ready) ? 60000 : 5000
     running: true
     repeat: true
-    onTriggered: statusProcess.running = true
+    onTriggered: updateStatus.restart()
   }
 
   Process {
     id: brightnessProcess
+    onExited: updateStatus.restart()
   }
 
   Process {
@@ -309,7 +352,7 @@ Scope {
             id: centerClock
             anchors.horizontalCenter: parent.horizontalCenter
             y: (30 - height) / 2
-            property string currentTime: Qt.formatDateTime(new Date(), "HH:mm")
+            readonly property string currentTime: Qt.formatDateTime(root.currentDate, "HH:mm")
             text: currentTime
             color: "white"
             font.family: "JetBrainsMono Nerd Font"
@@ -453,17 +496,6 @@ Scope {
               }
             }
           }
-        }
-      }
-
-      Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: {
-          const now = new Date();
-          centerClock.currentTime = Qt.formatDateTime(now, "HH:mm");
-          root.currentDate = now;
         }
       }
 

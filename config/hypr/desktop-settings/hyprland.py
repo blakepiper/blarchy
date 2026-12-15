@@ -203,8 +203,9 @@ def display_matches(expected, actual):
     return True
 
 
-def apply_display(items):
-    current = outputs()
+def apply_display(items, current=None):
+    if current is None:
+        current = outputs()
     if display_matches(items, current):
         return
     # Promote the new source before attaching any mirror to it.
@@ -273,7 +274,7 @@ def preview_display(request, input_stream=sys.stdin, output_stream=sys.stdout, s
                     hypr_change("reload")
                 else:
                     marker.touch()
-                    apply_display(arranged_outputs(plan))
+                    apply_display(arranged_outputs(plan), previous)
                 deadline = time.monotonic() + seconds
                 print(json.dumps({"ready": True, "seconds": seconds}), file=output_stream, flush=True)
                 ready, _, _ = select.select([input_stream], [], [], seconds)
@@ -375,7 +376,7 @@ def apply_saved_display():
             raise SettingsError("The saved display layout is invalid.") from error
         marker.touch()
         try:
-            apply_display(arranged_outputs(plan))
+            apply_display(arranged_outputs(plan), previous)
         except SettingsError:
             try:
                 restore_display(previous)

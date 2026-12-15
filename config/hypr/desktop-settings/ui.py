@@ -17,6 +17,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
+import background
 import core
 import hyprland
 import idle
@@ -252,7 +253,7 @@ class Window(Gtk.ApplicationWindow):
             Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), glass, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
         self.build_shell()
-        self.initialize_radios()
+        self.network = self.bluetooth = None
         for name, title, icon, subtitle, _ in self.page_definitions:
             content = box(spacing=18)
             for method in (content.set_margin_top, content.set_margin_bottom, content.set_margin_start, content.set_margin_end):
@@ -290,7 +291,6 @@ class Window(Gtk.ApplicationWindow):
             else:
                 self.stack.add_named(scroll, name)
             self.pages[name] = body
-        self.build_wallpaper()
         self.build_audio()
         self.build_power()
         self.build_shortcuts([])
@@ -304,10 +304,15 @@ class Window(Gtk.ApplicationWindow):
         active = not self.closed and self.get_mapped() and self.is_active()
         if active and self.poll is None:
             self.refresh()
-            self.poll = GLib.timeout_add_seconds(3, self.refresh)
+            self.poll = GLib.timeout_add_seconds(3, self.poll_devices)
         elif not active and self.poll is not None:
             GLib.source_remove(self.poll)
             self.poll = None
+
+    def poll_devices(self):
+        if self.page == "wallpaper":
+            return True
+        return self.refresh()
 
     def build_shell(self):
         root = box(spacing=0)
@@ -385,17 +390,18 @@ class Window(Gtk.ApplicationWindow):
         self.status.add(status_box)
         root.pack_end(self.status, False, False, 0)
 
-    def initialize_radios(self):
+    def initialize_radio(self, page):
         if self.demo:
-            self.network = DemoRadio(self.demo, "network")
-            self.bluetooth = DemoRadio(self.demo, "bluetooth")
+            setattr(self, page, DemoRadio(self.demo, page))
             return
-        try:
-            from radios import Network
-            self.network = Network(self.radio_changed)
-        except (ImportError, ValueError, SettingsError, GLib.Error) as error:
-            self.network = None
-            self.radio_errors["network"] = str(error)
+        if page == "network":
+            try:
+                from radios import Network
+                self.network = Network(self.radio_changed)
+            except (ImportError, ValueError, SettingsError, GLib.Error) as error:
+                self.network = None
+                self.radio_errors["network"] = str(error)
+            return
         if self.defaults.get("capabilities", {}).get("hasBluetooth", True):
             try:
                 from radios import Bluetooth
@@ -545,6 +551,9 @@ class Window(Gtk.ApplicationWindow):
         if self.page == "audio":
             self.stop_meter()
         self.page = row.page_name
+        if self.page == "wallpaper" and not self.pages["wallpaper"].get_children():
+            self.build_wallpaper()
+            self.pages["wallpaper"].show_all()
         self.stack.set_visible_child_name(self.page)
         self.refresh()
 
@@ -642,7 +651,9 @@ class Window(Gtk.ApplicationWindow):
             function = lambda: self.demo.snapshot("audio") if self.demo else core.audio_state()
             done = self.update_audio
         elif page in ("network", "bluetooth"):
-            radio = self.network if page == "network" else self.bluetooth
+            if getattr(self, page) is None and page not in self.radio_errors:
+                self.initialize_radio(page)
+            radio = getattr(self, page)
             if not radio:
                 body = self.clear(page)
                 body.pack_start(label(self.radio_errors.get(page, "This service is unavailable."), wrap=True), False, False, 0)
@@ -731,7 +742,16 @@ class Window(Gtk.ApplicationWindow):
 
         def show_image(source):
             if source:
-                preview.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source), 440, 240, True))
+                def load():
+                    if source == path:
+                        try:
+                            source_file = background.display_copy(path)
+                        except Exception:
+                            source_file = path
+                    else:
+                        source_file = source
+                    return GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source_file), 440, 240, True)
+                self.run(load, preview.set_from_pixbuf)
             else:
                 preview.clear()
 
@@ -742,6 +762,10 @@ class Window(Gtk.ApplicationWindow):
                 temporary = Path(folder) / "image.png"
                 image.savev(str(temporary), "png", ["compression"], ["2"])
                 temporary.replace(path)
+            try:
+                background.display_copy(path, image)
+            except Exception as error:
+                print(f"Could not cache wallpaper: {error}", file=sys.stderr)
             self.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
 
         def apply(source):

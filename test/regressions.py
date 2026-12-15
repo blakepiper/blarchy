@@ -37,6 +37,40 @@ class RegressionTests(unittest.TestCase):
       capture_output=True,
     )
 
+  def test_wallpaper_cache_tracks_source_and_rotated_displays(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import background
+    source = self.root / "wallpaper.png"
+    source.write_bytes(b"original")
+    monitors = [{"width": 1920, "height": 1080, "transform": 0},
+                {"width": 2560, "height": 1440, "transform": 1}]
+    with patch.dict(os.environ, XDG_CACHE_HOME=str(self.root)), patch.object(
+        background.core, "command", side_effect=lambda *args: json.dumps(monitors)):
+      target, width, height = background.cache_target(source)
+      self.assertEqual((width, height), (1920, 2560))
+      target.write_bytes(b"cache hit")
+      self.assertEqual(background.display_copy(source), target)
+      monitors.pop()
+      changed = background.cache_target(source)[0]
+      self.assertNotEqual(changed, target)
+      another = self.root / "new.png"
+      another.write_bytes(b"replacement")
+      another.replace(source)
+      self.assertNotEqual(background.cache_target(source)[0], changed)
+
+  def test_application_warmup_skips_low_memory_and_missing_files(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import warmup
+    with patch.object(Path, "read_text", return_value="MemAvailable: 1000 kB"), patch.object(warmup, "warm") as warm:
+      warmup.prepare(self.root)
+      warm.assert_not_called()
+    (self.root / "bin").mkdir()
+    (self.root / "bin/ghostty").write_bytes(b"test")
+    with patch.object(Path, "read_text", return_value="MemAvailable: 4000000 kB"), patch.object(
+        os, "posix_fadvise", create=True) as advise:
+      warmup.prepare(self.root)
+      advise.assert_called_once()
+
   def test_power_menu_routes_and_cancellation(self):
     menu = REPO / "bin/control-menu"
     tools = self.root / ".local/bin"

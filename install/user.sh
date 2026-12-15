@@ -61,7 +61,7 @@ elif [[ $- == *i* ]]; then
     source /usr/share/blesh/ble.sh --attach=none
   fi
   if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init bash)"
+    eval "$(starship init bash --print-full-init)"
   fi
   if [[ -n ${BLE_VERSION-} ]]; then
     # Keep each line clear and redraw in the same Ghostty frame.

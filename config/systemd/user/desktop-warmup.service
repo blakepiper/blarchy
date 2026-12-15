@@ -1,0 +1,10 @@
+[Unit]
+Description=Read frequently launched application files into reclaimable cache
+After=desktop-session.service
+PartOf=desktop-session.service
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 -B %h/.config/hypr/desktop-settings/warmup.py

@@ -96,20 +96,24 @@ check_desktop_defaults() (
   trap 'rm -rf -- "$temporary"' EXIT
   export HOME="$temporary/home" INSTALL_REPO="$temporary/source"
   export XDG_STATE_HOME="$HOME/.local/state"
-  mkdir -p "$INSTALL_REPO/config"/{hypr,quickshell} || exit 1
+  mkdir -p "$INSTALL_REPO/config"/{hypr/desktop-settings,quickshell} || exit 1
   ln -s "$repo_path/bin" "$INSTALL_REPO/bin" || exit 1
   local hypr=hypr/hyprland.lua bar=quickshell/shell.qml file
-  for file in "$hypr" "$bar"; do
+  local -a defaults=("$hypr" "$bar" hypr/hyprlock.conf hypr/desktop-settings/background.py)
+  for file in "${defaults[@]}"; do
     cp "config/$file" "$INSTALL_REPO/config/$file" || exit 1
   done
   bash install/user.sh || exit 1
-  for file in "$hypr" "$bar"; do
+  for file in "${defaults[@]}"; do
     cmp "config/$file" "$HOME/.config/$file" || exit 1
     echo 'updated default' >> "$INSTALL_REPO/config/$file"
   done
   echo 'local edit' > "$HOME/.config/$bar"
   bash install/user.sh || exit 1
-  cmp "$INSTALL_REPO/config/$hypr" "$HOME/.config/$hypr" || exit 1
+  for file in "${defaults[@]}"; do
+    [[ $file == "$bar" ]] && continue
+    cmp "$INSTALL_REPO/config/$file" "$HOME/.config/$file" || exit 1
+  done
   grep -Fxq 'local edit' "$HOME/.config/$bar" || exit 1
   ln -sf "$temporary/missing" "$HOME/.config/$hypr" || exit 1
   bash install/user.sh || exit 1

@@ -16,11 +16,19 @@ seed_file() {
   local -a options=(-nT)
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-setup"
 
-  # Recognize the last defaults shipped before Super+T and checksum tracking.
+  # Recognize the last defaults shipped before checksum tracking for each file.
   case "$source_file" in
     "$repo/config/hypr/hyprland.lua")
       baseline="$state/hyprland.lua.sha256"
       previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
+      ;;
+    "$repo/config/hypr/hyprlock.conf")
+      baseline="$state/hyprlock.conf.sha256"
+      previous=4a2296befa4676265890bb35e2f3746c07ebe31d9f9c318fbf4340ba88b1394f
+      ;;
+    "$repo/config/hypr/desktop-settings/background.py")
+      baseline="$state/background.py.sha256"
+      previous=9292941ad27dfd018e9ae1ac6e9ebe2c423f987492cfbdb0f1383a6845c05c3f
       ;;
     "$repo/config/quickshell/shell.qml")
       baseline="$state/shell.qml.sha256"

@@ -79,12 +79,18 @@ local exec = hl.dsp.exec_cmd
 
 hl.env("XCURSOR_THEME", "capitaine-cursors")
 hl.env("XCURSOR_SIZE", "24")
+local normalGaps = {
+  gaps_in = 5,
+  gaps_out = { top = 4, right = 10, bottom = 10, left = 10 },
+}
+
 hl.config({
   -- Composite the pointer into each frame so docks cannot retain a stale cursor plane.
   cursor = { no_hardware_cursors = 1, enable_hyprcursor = false },
   general = {
     layout = "dwindle",
-    gaps_out = { top = 4, right = 10, bottom = 10, left = 10 },
+    gaps_in = normalGaps.gaps_in,
+    gaps_out = normalGaps.gaps_out,
   },
   decoration = {
     active_opacity = 0.85,
@@ -139,6 +145,20 @@ hl.window_rule({
 })
 
 local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
+local compact = false
+local function sync_bar()
+  hl.exec_cmd("qs ipc call bar setHidden " .. tostring(compact))
+end
+
+-- A config reload restores normal gaps while Quickshell may still be running.
+sync_bar()
+function toggle_compact()
+  compact = not compact
+  hl.config({ general = compact and { gaps_in = 0, gaps_out = 0 } or normalGaps })
+  sync_bar()
+end
+hl.bind("SUPER + T", toggle_compact, { description = "Toggle bar and window gaps" })
+
 hl.bind("SUPER + Return", exec("gapplication action com.mitchellh.ghostty new-window || exec ghostty"), { description = "Open Ghostty" })
 hl.bind("SUPER + Space", exec(launcher))
 hl.bind("SUPER + D", exec(launcher))

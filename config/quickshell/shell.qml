@@ -13,6 +13,14 @@ Scope {
   readonly property int barHeight: 36
   readonly property string settingsCommand: Quickshell.env("HOME") + "/.local/bin/desktop-settings-apply"
 
+  property bool barHidden: false
+  IpcHandler {
+    target: "bar"
+    function setHidden(hidden: bool): void {
+      root.barHidden = hidden
+    }
+  }
+
   property var sessionActions: []
   Process {
     command: [Quickshell.env("HOME") + "/.local/bin/control-menu", "--list"]
@@ -172,7 +180,7 @@ Scope {
   }
 
   Variants {
-    model: Quickshell.screens
+    model: root.barHidden ? [] : Quickshell.screens
 
     PanelWindow {
       id: panel

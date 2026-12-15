@@ -92,6 +92,7 @@ reclaim the pages, and Firefox stays closed until launched.
 
 | Shortcut | Action |
 | --- | --- |
+| Super + T | Hide the top bar and remove window gaps on all monitors. Press again to restore both. |
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |

@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Sourced by system.sh after installing the official Arch packages.
 install -Dm 0644 "$repo/etc/sddm.conf.d/90-desktop.conf" /etc/sddm.conf.d/90-desktop.conf
-for file in Main.qml metadata.desktop; do
+for file in Main.qml Glass.qml metadata.desktop; do
   install -Dm 0644 "$repo/etc/sddm/themes/glass/$file" "/usr/share/sddm/themes/glass/$file"
 done
 

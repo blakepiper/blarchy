@@ -14,3 +14,4 @@ ln -sfn "$session" /usr/local/share/desktop-sessions/hyprland.desktop
 # Only the desktop owner writes the greeter preview. The home stays private.
 install -d -m 0755 -o "$install_user" /var/lib/desktop-background
 systemctl enable sddm.service
+systemctl enable getty@tty6.service

@@ -34,12 +34,13 @@ case $action in
     exec "$HOME/.local/bin/desktop-settings-apply" "$action"
     ;;
   tty)
-    target=2
-    if [[ $(< /sys/class/tty/tty0/active) == "tty2" ]]; then
-      target=3
+    # SDDM can keep Xorg on tty2 even after its greeter session ends.
+    # Switch only to the dedicated text login enabled by install/login.sh.
+    if ! systemctl is-active --quiet getty@tty6.service; then
+      notify-send 'TTY6 is unavailable' 'The text login service is not running.'
+      exit 1
     fi
-    # Logging out here would let SDDM reclaim the active console.
-    if ! switch_console "$target"; then
+    if ! switch_console 6; then
       notify-send 'Could not switch consoles' 'The desktop is still running.'
       exit 1
     fi

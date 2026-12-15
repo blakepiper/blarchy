@@ -106,9 +106,11 @@ opacity rules work without the plugin.
 
 The rightmost power icon opens the same actions as Super + Shift + Space.
 Actions run immediately. **Sign out** returns to SDDM. **TTY** keeps the
-desktop running and switches to TTY2 (TTY3 if TTY2 is already active).
-Suspend waits for the
-screen lock before putting the computer to sleep.
+desktop running and switches to the dedicated text login on TTY6 only
+when `getty@tty6.service` is active. On existing installations, enable it
+with `sudo systemctl enable --now getty@tty6.service`. Return with Ctrl + Alt
++ F1 if the desktop is on TTY1. Suspend waits for the screen lock before
+putting the computer to sleep.
 
 Use the unshifted +/= key for growth. Keypad + and − also work.
 A single tiled window already fills its workspace.

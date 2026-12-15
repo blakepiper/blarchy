@@ -146,10 +146,11 @@ hardware pointer images during dock changes.
 and fills all displays. The full-resolution image stays in the settings
 directory. A private copy in the user cache is sized for the connected
 displays and refreshed after resolution changes. A separate user service
-generates the blurred grayscale preview of the install user's
+generates a blurred color preview of the install user's
 wallpaper on the next login screen. This preview is visible before login and
 stored in `/var/lib/desktop-background/blur.png`. The greeter needs no access
-to your home directory.
+to your home directory. Hyprlock blurs your selected wallpaper directly,
+so open windows stay out of the lock screen background.
 
 The older XRandR-only dock workarounds are not installed into this Wayland
 session. They depended on XRandR mode setting and do not apply to Hyprland.

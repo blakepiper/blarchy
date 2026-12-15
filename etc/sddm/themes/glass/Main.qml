@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 
 Rectangle {
   id: root
-  color: "#11182d"
+  color: "#1a1b26"
   property bool busy: false
   property string message: ""
   readonly property string face: "Noto Sans"
@@ -18,14 +18,17 @@ Rectangle {
     }
   }
 
-  Glass {
+  Image {
+    id: wallpaper
     anchors.fill: parent
-    panel: Qt.rect(form.x - 24, form.y - 24, form.width + 48, form.height + 48)
+    source: "file:///var/lib/desktop-background/blur.png"
+    fillMode: Image.PreserveAspectCrop
+    opacity: 0.8
   }
 
   Column {
     anchors.bottom: form.top
-    anchors.bottomMargin: 56
+    anchors.bottomMargin: 28
     anchors.horizontalCenter: parent.horizontalCenter
     spacing: -6
     Text {
@@ -37,6 +40,8 @@ Rectangle {
       font.pixelSize: root.height < 560 ? 50 : 82
       font.weight: Font.DemiBold
       color: "white"
+      style: Text.Raised
+      styleColor: "#88051122"
       Timer {
         interval: 1000
         repeat: true
@@ -50,6 +55,8 @@ Rectangle {
       font.family: root.face
       font.pixelSize: 18
       color: "white"
+      style: Text.Raised
+      styleColor: "#88051122"
     }
   }
 
@@ -60,8 +67,21 @@ Rectangle {
     width: Math.min(310, parent.width - 80)
     spacing: 12
 
+    Text {
+      visible: profile.count === 1
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: profile.currentText
+      font.family: root.face
+      font.pixelSize: 20
+      font.weight: Font.DemiBold
+      color: "white"
+      style: Text.Raised
+      styleColor: "#88051122"
+    }
+
     ComboBox {
       id: profile
+      visible: count !== 1
       width: parent.width
       height: 46
       model: userModel
@@ -84,10 +104,10 @@ Rectangle {
       palette.highlight: "#455d8e"
       font.family: root.face
       font.pixelSize: 16
-      background: Rectangle {
-        radius: 23
-        color: "#69182945"
-        border.color: profile.activeFocus ? "#ffffff" : "#55ffffff"
+      background: Glass {
+        backdrop: wallpaper
+        focused: profile.activeFocus
+        screenY: form.y + profile.y
       }
       onActivated: {
         password.clear()
@@ -105,10 +125,10 @@ Rectangle {
       color: "#ffffff"
       placeholderTextColor: "#e5edff"
       enabled: !root.busy
-      background: Rectangle {
-        color: "#a009152a"
-        border.color: parent.activeFocus ? "#e3e6f0" : "#55ffffff"
-        radius: 23
+      background: Glass {
+        backdrop: wallpaper
+        focused: password.activeFocus
+        screenY: form.y + password.y
       }
       id: password
       echoMode: TextInput.Password
@@ -153,7 +173,9 @@ Rectangle {
     }
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
-      color: "#ffc6bc"
+      color: "white"
+      style: Text.Raised
+      styleColor: "#bd371a16"
       font.family: root.face
       text: root.message
       visible: text.length > 0
@@ -176,7 +198,7 @@ Rectangle {
         height: 38
         background: Rectangle {
           radius: height / 2
-          color: parent.hovered || parent.activeFocus ? "#668fa8d3" : "#40091125"
+          color: parent.hovered || parent.activeFocus ? "#90425a80" : "#80091125"
           border.color: parent.activeFocus ? "white" : "#55ffffff"
         }
         onClicked: index === 0 ? sddm.reboot() : sddm.powerOff()

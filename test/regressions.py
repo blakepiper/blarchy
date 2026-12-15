@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,25 @@ class RegressionTests(unittest.TestCase):
       text=True,
       capture_output=True,
     )
+
+  @unittest.skipUnless(shutil.which("magick"), "ImageMagick is optional on test hosts")
+  def test_login_preview_blurs_without_removing_color(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import background
+    source = self.root / "wallpaper.png"
+    subprocess.run(["magick", "-size", "256x256", "xc:red", "xc:blue",
+                    "+append", source], check=True)
+    with patch.object(background, "cache_target", side_effect=OSError):
+      background.publish(source, self.root)
+    # The transition should mix red and blue while leaving green absent.
+    result = subprocess.check_output([
+      "magick", self.root / "blur.png", "-format",
+      "%w %[fx:p{191,96}.r] %[fx:p{191,96}.g] %[fx:p{191,96}.b]", "info:",
+    ], text=True)
+    width, red, green, blue = map(float, result.split())
+    self.assertEqual(width, 384)
+    self.assertGreater(min(red, blue), 0.25)
+    self.assertLess(green, 0.05)
 
   def test_wallpaper_cache_tracks_source_and_rotated_displays(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):

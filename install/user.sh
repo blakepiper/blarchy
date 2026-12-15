@@ -1,5 +1,5 @@
 #!/bin/bash
-# Seed user defaults without replacing existing files.
+# Seed user defaults and refresh unmodified desktop entry points.
 
 set -euo pipefail
 
@@ -12,18 +12,60 @@ fi
 seed_file() {
   local source_file="$1"
   local destination="$2"
-  local temporary
+  local temporary baseline="" previous="" current="" incoming=""
+  local -a options=(-nT)
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-setup"
 
-  if [[ -e $destination || -L $destination ]]; then
+  # Recognize the last defaults shipped before Super+T and checksum tracking.
+  case "$source_file" in
+    "$repo/config/hypr/hyprland.lua")
+      baseline="$state/hyprland.lua.sha256"
+      previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
+      ;;
+    "$repo/config/quickshell/shell.qml")
+      baseline="$state/shell.qml.sha256"
+      previous=3ea07444f8ccce50fd855728351c44d67f397e7561429938ee19f797090b26c1
+      ;;
+  esac
+
+  if [[ -L $destination ]]; then
     return
   fi
-  mkdir -p "$(dirname "$destination")"
-  temporary=$(mktemp "$(dirname "$destination")/.seed.XXXXXX")
-  if ! cp -a "$source_file" "$temporary" || ! mv -n "$temporary" "$destination"; then
-    rm -f -- "$temporary"
-    return 1
+  if [[ -n $baseline ]]; then
+    incoming=$(sha256sum < "$source_file")
+    incoming=${incoming%% *}
   fi
-  rm -f -- "$temporary"
+  if [[ -e $destination ]]; then
+    if [[ -z $baseline || ! -f $destination ]]; then
+      return
+    fi
+    if [[ -f $baseline ]]; then
+      previous=$(<"$baseline")
+    fi
+    current=$(sha256sum < "$destination")
+    current=${current%% *}
+    if [[ $current != "$previous" && $current != "$incoming" ]]; then
+      printf 'Keeping local changes in %s\n' "$destination"
+      return
+    fi
+    options=(-T)
+  fi
+
+  if [[ -z $baseline || $current != "$incoming" ]]; then
+    mkdir -p "$(dirname "$destination")"
+    temporary=$(mktemp "$(dirname "$destination")/.seed.XXXXXX")
+    if ! cp -a "$source_file" "$temporary" || ! mv "${options[@]}" "$temporary" "$destination"; then
+      rm -f -- "$temporary"
+      return 1
+    fi
+    rm -f -- "$temporary"
+  fi
+  if [[ -n $baseline ]]; then
+    mkdir -p "$state"
+    temporary=$(mktemp "$state/.checksum.XXXXXX")
+    printf '%s\n' "$incoming" > "$temporary"
+    mv -T "$temporary" "$baseline"
+  fi
 }
 
 seed_tree() {

@@ -90,6 +90,33 @@ assert packages == ["blesh-git"], packages
 check "yay checks development updates by default" grep -qx 'yay -Y --devel --save' "$repo_path/install.sh"
 
 check "Neovim config is empty" test ! -s "$repo_path/config/nvim/init.lua"
+check_desktop_defaults() (
+  local temporary
+  temporary=$(mktemp -d) || exit 1
+  trap 'rm -rf -- "$temporary"' EXIT
+  export HOME="$temporary/home" INSTALL_REPO="$temporary/source"
+  export XDG_STATE_HOME="$HOME/.local/state"
+  mkdir -p "$INSTALL_REPO/config"/{hypr,quickshell} || exit 1
+  ln -s "$repo_path/bin" "$INSTALL_REPO/bin" || exit 1
+  local hypr=hypr/hyprland.lua bar=quickshell/shell.qml file
+  for file in "$hypr" "$bar"; do
+    cp "config/$file" "$INSTALL_REPO/config/$file" || exit 1
+  done
+  bash install/user.sh || exit 1
+  for file in "$hypr" "$bar"; do
+    cmp "config/$file" "$HOME/.config/$file" || exit 1
+    echo 'updated default' >> "$INSTALL_REPO/config/$file"
+  done
+  echo 'local edit' > "$HOME/.config/$bar"
+  bash install/user.sh || exit 1
+  cmp "$INSTALL_REPO/config/$hypr" "$HOME/.config/$hypr" || exit 1
+  grep -Fxq 'local edit' "$HOME/.config/$bar" || exit 1
+  ln -sf "$temporary/missing" "$HOME/.config/$hypr" || exit 1
+  bash install/user.sh || exit 1
+  [[ -L $HOME/.config/$hypr && ! -e $temporary/missing ]]
+)
+
+check "Desktop defaults install, refresh and preserve edits and symlinks" check_desktop_defaults
 check "Hyprland Lua config exists" test -s "$repo_path/config/hypr/hyprland.lua"
 check "Quickshell shows the Arch logo" grep -Fq '\uf303' "$repo_path/config/quickshell/shell.qml"
 check "SDDM enabled at boot" grep -q "systemctl enable sddm.service" "$repo_path/install/login.sh"

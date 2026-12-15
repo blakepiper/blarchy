@@ -103,7 +103,7 @@ reclaim the pages, and Firefox stays closed until launched.
 | Super + F / Super + B | Nautilus / Firefox |
 | Super + Q / Super + Shift + Q | Close window / switch to a text console |
 | Super + arrows | Focus windows |
-| Super + Shift + Left/Right | Swap windows left or right |
+| Super + Shift + Left/Right | Tile the focused window to the left or right of the other tiles |
 | Super + Shift + Up/Down | Tile the focused window above or below the other tiles |
 | Super + Ctrl + Left/Right | Focus another monitor |
 | Super + 1–9 | Select workspace |

@@ -179,7 +179,7 @@ hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"))
 hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"))
 hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"))
 
-local function tile_vertical(top)
+local function tile_focused(axis, first)
   local window = hl.get_active_window()
   if not window or window.floating or window.fullscreen ~= 0 then return end
 
@@ -205,28 +205,27 @@ local function tile_vertical(top)
     hl.dispatch(hl.dsp.layout("movetoroot"))
   end
 
-  -- Side-by-side branches share their top edge.
-  local other_y = math.huge
+  -- Matching starts on the requested axis mean the split needs rotating.
+  local other_start = math.huge
   for _, other in ipairs(others) do
-    other_y = math.min(other_y, other.at.y)
+    other_start = math.min(other_start, other.at[axis])
   end
-  if window.at.y == other_y then
+  if window.at[axis] == other_start then
     hl.dispatch(hl.dsp.layout("togglesplit"))
   end
-  if (window.at.y < others[1].at.y) ~= top then
+  if (window.at[axis] < others[1].at[axis]) ~= first then
     hl.dispatch(hl.dsp.layout("swapsplit"))
   end
 end
 
-for _, pair in ipairs({ { "Left", "left" }, { "Right", "right" },
-                        { "Up", "up" }, { "Down", "down" } }) do
-  hl.bind("SUPER + " .. pair[1], hl.dsp.focus({ direction = pair[2] }))
-  if pair[2] == "left" or pair[2] == "right" then
-    hl.bind("SUPER + SHIFT + " .. pair[1], hl.dsp.window.swap({ direction = pair[2] }))
-  end
+for _, binding in ipairs({
+  { "Left", "x", true }, { "Right", "x", false },
+  { "Up", "y", true }, { "Down", "y", false },
+}) do
+  local key, axis, first = table.unpack(binding)
+  hl.bind("SUPER + " .. key, hl.dsp.focus({ direction = key:lower() }))
+  hl.bind("SUPER + SHIFT + " .. key, function() tile_focused(axis, first) end)
 end
-hl.bind("SUPER + SHIFT + Up", function() tile_vertical(true) end)
-hl.bind("SUPER + SHIFT + Down", function() tile_vertical(false) end)
 for _, pair in ipairs({ { "Left", "-1" }, { "Right", "+1" } }) do
   hl.bind("SUPER + CTRL + " .. pair[1], hl.dsp.focus({ monitor = pair[2] }))
   hl.bind("SUPER + CTRL + SHIFT + " .. pair[1], hl.dsp.window.move({ monitor = pair[2] }))

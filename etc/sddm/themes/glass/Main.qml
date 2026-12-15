@@ -23,12 +23,12 @@ Rectangle {
     anchors.fill: parent
     source: "file:///var/lib/desktop-background/blur.png"
     fillMode: Image.PreserveAspectCrop
-    opacity: 0.8
+    opacity: 0.94
   }
 
   Column {
     anchors.bottom: form.top
-    anchors.bottomMargin: 28
+    anchors.bottomMargin: 20
     anchors.horizontalCenter: parent.horizontalCenter
     spacing: -6
     Text {
@@ -63,7 +63,7 @@ Rectangle {
   Column {
     id: form
     anchors.centerIn: parent
-    anchors.verticalCenterOffset: 48
+    anchors.verticalCenterOffset: 18
     width: Math.min(310, parent.width - 80)
     spacing: 12
 
@@ -83,7 +83,7 @@ Rectangle {
       id: profile
       visible: count !== 1
       width: parent.width
-      height: 46
+      height: 48
       model: userModel
       textRole: "name"
       currentIndex: count === 1 ? 0 : Math.min(count - 1, Math.max(0, userModel.lastIndex))
@@ -116,51 +116,24 @@ Rectangle {
       }
     }
 
-    TextField {
-      width: parent.width
-      height: 46
-      leftPadding: 20
-      font.family: root.face
-      font.pixelSize: 15
-      color: "#ffffff"
-      placeholderTextColor: "#e5edff"
-      enabled: !root.busy
-      background: Glass {
-        backdrop: wallpaper
-        focused: password.activeFocus
-        screenY: form.y + password.y
-      }
+    TextInput {
       id: password
-      echoMode: TextInput.Password
-      placeholderText: "Password"
-      onAccepted: submit.clicked()
-    }
-    Button {
-      id: submit
+      activeFocusOnTab: true
       width: parent.width
-      height: 46
-      enabled: !root.busy && profile.currentText.length > 0
-      text: root.busy ? "Signing in…" : "Sign in"
-      contentItem: Text {
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        text: submit.text
-        font.pixelSize: 16
-        font.family: root.face
-        font.bold: true
-        color: "#14151b"
-      }
-      background: Rectangle {
-        radius: 23
-        gradient: Gradient {
-          GradientStop { position: 0; color: "#ffffff" }
-          GradientStop { position: 1; color: submit.hovered || submit.activeFocus ? "#edfaff" : "#a9c8fa" }
-        }
-        border.color: "white"
-        scale: submit.down ? 0.97 : 1
-        Behavior on scale { NumberAnimation { duration: 100 } }
-      }
-      onClicked: {
+      height: 48
+      horizontalAlignment: TextInput.AlignHCenter
+      verticalAlignment: TextInput.AlignVCenter
+      clip: true
+      cursorDelegate: Item {}
+      font.family: root.face
+      font.pixelSize: 22
+      font.letterSpacing: 4
+      color: keyboard.capsLock ? "#ffdc97" : "white"
+      enabled: !root.busy
+      Accessible.name: "Password"
+      echoMode: TextInput.Password
+      passwordMaskDelay: 0
+      onAccepted: {
         if (root.busy || !profile.currentText) return
         if (sessionModel.rowCount() === 0) {
           root.message = "No desktop session found"
@@ -171,15 +144,17 @@ Rectangle {
         sddm.login(profile.currentText, password.text, 0)
       }
     }
-    Text {
-      anchors.horizontalCenter: parent.horizontalCenter
-      color: "white"
-      style: Text.Raised
-      styleColor: "#bd371a16"
-      font.family: root.face
-      text: root.message
-      visible: text.length > 0
-    }
+  }
+
+  Text {
+    anchors.top: form.bottom
+    anchors.topMargin: 12
+    anchors.horizontalCenter: parent.horizontalCenter
+    color: "white"
+    style: Text.Raised
+    styleColor: "#88051122"
+    font.family: root.face
+    text: root.busy ? "Signing in…" : root.message
   }
 
   Row {
@@ -198,7 +173,7 @@ Rectangle {
         height: 38
         background: Rectangle {
           radius: height / 2
-          color: parent.hovered || parent.activeFocus ? "#90425a80" : "#80091125"
+          color: parent.hovered || parent.activeFocus ? "#90425a80" : "#5909152a"
           border.color: parent.activeFocus ? "white" : "#55ffffff"
         }
         onClicked: index === 0 ? sddm.reboot() : sddm.powerOff()

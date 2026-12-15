@@ -45,10 +45,10 @@ Canvas {
 
     capsule(1)
     const sheen = ctx.createLinearGradient(0, 0, 0, height)
-    sheen.addColorStop(0, "#81effaff")
-    sheen.addColorStop(0.15, "#88152540")
-    sheen.addColorStop(0.84, "#99091125")
-    sheen.addColorStop(1, "#62b9d5ff")
+    sheen.addColorStop(0, "#60effaff")
+    sheen.addColorStop(0.15, "#5009152a")
+    sheen.addColorStop(0.84, "#6209152a")
+    sheen.addColorStop(1, "#49b9d5ff")
     ctx.fillStyle = sheen
     ctx.fill()
     const rim = ctx.createLinearGradient(0, 0, width, height)
@@ -56,7 +56,7 @@ Canvas {
     rim.addColorStop(0.42, focused ? "#b0ffffff" : "#40ffffff")
     rim.addColorStop(1, "#e4faff")
     ctx.strokeStyle = rim
-    ctx.lineWidth = focused ? 2 : 1
+    ctx.lineWidth = focused ? 1.5 : 1
     ctx.stroke()
   }
 }

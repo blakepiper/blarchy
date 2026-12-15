@@ -31,7 +31,7 @@ def publish(source, directory=Path("/var/lib/desktop-background")):
     temporary = Path(folder) / "preview.png"
     # Blur once at wallpaper change time, before publishing any pixels.
     subprocess.run([
-      "magick", str(source), "-thumbnail", "384x384>", "-blur", "0x7",
+      "magick", str(source), "-thumbnail", "384x384>", "-blur", "0x4",
       "-colorspace", "sRGB", "-strip", "-depth", "8", str(temporary),
     ], check=True, timeout=30)
     temporary.chmod(0o644)

@@ -97,7 +97,7 @@ hl.config({
     inactive_opacity = 0.80,
     rounding = 10,
   },
-  dwindle = { force_split = 2 },
+  dwindle = { force_split = 2, preserve_split = true },
   input = {
     kb_options = "altwin:swap_lalt_lwin",
     natural_scroll = true,
@@ -179,11 +179,54 @@ hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"))
 hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"))
 hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"))
 
+local function tile_vertical(top)
+  local window = hl.get_active_window()
+  if not window or window.floating or window.fullscreen ~= 0 then return end
+
+  local others = {}
+  for _, other in ipairs(hl.get_windows()) do
+    if other ~= window and other.mapped and not other.hidden and not other.floating
+        and other.workspace.id == window.workspace.id then
+      table.insert(others, other)
+    end
+  end
+  if #others == 0 then return end
+
+  -- A root tile spans either the full width or the full height.
+  local left, right, above, below = false, false, false, false
+  local at, size = window.at, window.size
+  for _, other in ipairs(others) do
+    left = left or other.at.x < at.x
+    right = right or other.at.x + other.size.x > at.x + size.x
+    above = above or other.at.y < at.y
+    below = below or other.at.y + other.size.y > at.y + size.y
+  end
+  if (left or right) and (above or below) then
+    hl.dispatch(hl.dsp.layout("movetoroot"))
+  end
+
+  -- Side-by-side branches share their top edge.
+  local other_y = math.huge
+  for _, other in ipairs(others) do
+    other_y = math.min(other_y, other.at.y)
+  end
+  if window.at.y == other_y then
+    hl.dispatch(hl.dsp.layout("togglesplit"))
+  end
+  if (window.at.y < others[1].at.y) ~= top then
+    hl.dispatch(hl.dsp.layout("swapsplit"))
+  end
+end
+
 for _, pair in ipairs({ { "Left", "left" }, { "Right", "right" },
                         { "Up", "up" }, { "Down", "down" } }) do
   hl.bind("SUPER + " .. pair[1], hl.dsp.focus({ direction = pair[2] }))
-  hl.bind("SUPER + SHIFT + " .. pair[1], hl.dsp.window.swap({ direction = pair[2] }))
+  if pair[2] == "left" or pair[2] == "right" then
+    hl.bind("SUPER + SHIFT + " .. pair[1], hl.dsp.window.swap({ direction = pair[2] }))
+  end
 end
+hl.bind("SUPER + SHIFT + Up", function() tile_vertical(true) end)
+hl.bind("SUPER + SHIFT + Down", function() tile_vertical(false) end)
 for _, pair in ipairs({ { "Left", "-1" }, { "Right", "+1" } }) do
   hl.bind("SUPER + CTRL + " .. pair[1], hl.dsp.focus({ monitor = pair[2] }))
   hl.bind("SUPER + CTRL + SHIFT + " .. pair[1], hl.dsp.window.move({ monitor = pair[2] }))

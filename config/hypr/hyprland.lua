@@ -193,6 +193,7 @@ hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("SUPER + V", exec(home .. "/.local/bin/clipboard-history"))
 hl.bind("SUPER + N", exec(home .. "/.local/bin/session-controls nightlight-cycle"))
 hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"))
+hl.bind("switch:on:Lid Switch", exec("loginctl lock-session"))
 hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"))
 hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"))
 

@@ -8,9 +8,9 @@ active() {
 case "${1:-status}" in
   status)
     if active; then
-      printf '%s\n' '{"text":"  Awake","class":"activated","tooltip":"Keep awake: on\nAutomatic locking, screen blanking, sleep and lid suspend are blocked.\nClick to turn off."}'
+      printf '%s\n' '{"text":"  Awake","class":"activated","tooltip":"Keep awake: on\nScreen blanking, sleep and lid suspend are blocked.\nClick to turn off."}'
     else
-      printf '%s\n' '{"text":"  Awake","class":"deactivated","tooltip":"Keep awake: off\nClick to prevent automatic locking, screen blanking and sleep."}'
+      printf '%s\n' '{"text":"  Awake","class":"deactivated","tooltip":"Keep awake: off\nClick to prevent screen blanking and sleep."}'
     fi
     ;;
   on)

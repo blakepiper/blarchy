@@ -133,6 +133,10 @@ with `sudo systemctl enable --now getty@tty6.service`. Return with Ctrl + Alt
 + F1 if the desktop is on TTY1. Suspend waits for the screen lock before
 putting the computer to sleep.
 
+By default, inactivity leaves the display on and unlocked. Press Super + L
+or close the laptop lid to lock it. The screen-off timer in Settings can
+turn the display off without locking it.
+
 Use the unshifted +/= key for growth. Keypad + and − also work.
 A single tiled window already fills its workspace.
 

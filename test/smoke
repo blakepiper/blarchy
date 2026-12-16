@@ -41,6 +41,7 @@ shell_files=(
   "$repo_path/install/login.sh"
   "$repo_path/test/smoke"
   "$repo_path/bin/clipboard-history"
+  "$repo_path/bin/cmatrix-lock"
   "$repo_path/bin/control-menu"
   "$repo_path/bin/desktop-session"
   "$repo_path/bin/desktop-settings"
@@ -102,11 +103,19 @@ check_desktop_defaults() (
   export CHROME_CONFIG_HOME="$HOME/.config"
   mkdir -p "$CHROME_CONFIG_HOME/chromium/Default/Local Extension Settings/ponfpcnoihfmfllpaingbgckeeldkhle" || exit 1
   local hypr=hypr/hyprland.lua bar=quickshell/shell.qml file
-  local -a defaults=("$hypr" "$bar" hypr/hyprlock.conf hypr/desktop-settings/background.py)
+  local -a defaults=("$hypr" "$bar" hypr/hyprlock.conf hypr/hypridle.conf hypr/desktop-settings/background.py)
   for file in "${defaults[@]}"; do
     cp "config/$file" "$INSTALL_REPO/config/$file" || exit 1
   done
+  # Exercise the build when Arch development packages are available.
+  if ! command -v gcc >/dev/null || [[ ! -e /usr/include/vterm.h ]]; then
+    # Stub only the compiler for the portable file-seeding test.
+    mkdir -p "$temporary/tools" || exit 1
+    ln -s "$(type -P true)" "$temporary/tools/gcc" || exit 1
+    export PATH="$temporary/tools:$PATH"
+  fi
   bash install/user.sh || exit 1
+  [[ -x $HOME/.local/bin/cmatrix-lock && -x $HOME/.local/bin/cmatrix-render ]] || exit 1
   for file in "${defaults[@]}"; do
     cmp "config/$file" "$HOME/.config/$file" || exit 1
     echo 'updated default' >> "$INSTALL_REPO/config/$file"

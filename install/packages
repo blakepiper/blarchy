@@ -32,6 +32,8 @@ mako
 libnotify
 hyprlock
 hypridle
+cmatrix
+libvterm
 hyprsunset
 swaybg
 

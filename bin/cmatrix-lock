@@ -1,0 +1,25 @@
+#!/bin/bash
+base="$HOME/.config/hypr/cmatrix"
+dir="${XDG_RUNTIME_DIR:?}/cmatrix-lock"
+if [[ $1 == "resume" ]]; then
+  [[ -e $dir/active ]] || exit 0
+  rm -f "$dir/active"
+  printf ' ' > "$dir/frame" 2>/dev/null
+  exit
+fi
+pgrep -u "$UID" -x hyprlock >/dev/null && exit 0
+umask 077
+mkdir -p "$dir" || exec hyprlock
+cd "$dir" || exec hyprlock
+exec 9>guard
+flock -n 9 || exit
+printf ' ' > frame
+touch active
+timeout 300 "$HOME/.local/bin/cmatrix-render" &
+renderer=$!
+hyprlock --grace 0 --immediate-render --no-fade-in -c "$base/lock.conf"
+status=$?
+kill "$renderer" 2>/dev/null
+wait "$renderer" 2>/dev/null
+rm -f active frame next
+if ((status)); then exec hyprlock; fi

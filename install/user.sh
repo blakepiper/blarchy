@@ -22,6 +22,10 @@ seed_file() {
       baseline="$state/hyprland.lua.sha256"
       previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
       ;;
+    "$repo/config/hypr/hypridle.conf")
+      baseline="$state/hypridle.conf.sha256"
+      previous=6f229c96411f7306fe3a2a866ef6558a2dfeb5fe20ef7ddd99383f4b8e1fcddf
+      ;;
     "$repo/config/hypr/hyprlock.conf")
       baseline="$state/hyprlock.conf.sha256"
       previous=4a2296befa4676265890bb35e2f3746c07ebe31d9f9c318fbf4340ba88b1394f
@@ -126,7 +130,12 @@ BASHRC
 fi
 
 mkdir -p "$HOME/.local/bin" "$HOME/.local/bin/ai-usage-scanners"
-for helper in ai-usage clipboard-history control-menu desktop-session \
+renderer=$(mktemp "$HOME/.local/bin/.cmatrix-render.XXXXXX")
+gcc -O2 "$repo/install/cmatrix-render.c" -lvterm -o "$renderer"
+chmod 755 "$renderer"
+mv -T "$renderer" "$HOME/.local/bin/cmatrix-render"
+
+for helper in ai-usage clipboard-history cmatrix-lock control-menu desktop-session \
   desktop-settings desktop-settings-apply \
   desktop-status dev displays keep-awake screenshot \
   session-controls settings-menu system-info; do

@@ -58,7 +58,7 @@ source "$repo/install/login.sh"
 
 enable_if_available() {
   local unit="$1"
-  if systemctl list-unit-files "$unit" --no-legend 2>/dev/null | grep -q "^$unit"; then
+  if systemctl list-unit-files "$unit" --no-legend 2>/dev/null | grep "^$unit" >/dev/null; then
     systemctl enable "$unit"
   fi
 }

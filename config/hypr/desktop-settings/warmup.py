@@ -19,7 +19,7 @@ def prepare(root=Path("/usr")):
     return
   for name in ("bin/ghostty", "bin/nautilus", "lib/firefox/firefox",
                "lib/firefox/libxul.so", "lib/firefox/omni.ja", "lib/firefox/browser/omni.ja",
-               "bin/wofi", "share/icons/Adwaita/icon-theme.cache", "share/icons/hicolor/icon-theme.cache"):
+               "bin/wofi", "lib/chromium/chromium", "share/icons/Adwaita/icon-theme.cache", "share/icons/hicolor/icon-theme.cache"):
     warm(root / name)
 
 

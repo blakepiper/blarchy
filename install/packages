@@ -54,6 +54,7 @@ playerctl
 
 # Everyday applications
 firefox
+chromium
 nautilus
 gvfs
 gvfs-mtp

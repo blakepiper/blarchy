@@ -168,6 +168,9 @@ hl.bind("SUPER + S", exec(home .. "/.local/bin/desktop-settings"),
 hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || exec nautilus"), { description = "Open Nautilus" })
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
+hl.bind("SUPER + Y", exec("chromium --app=https://www.youtube.com/"), { description = "Open YouTube" })
+hl.bind("SUPER + X", exec("chromium --app=https://x.com/"), { description = "Open X" })
+hl.bind("SUPER + C", exec("chromium --app=https://chatgpt.com/"), { description = "Open ChatGPT" })
 hl.bind("SUPER + Q", hl.dsp.window.close())
 -- Give an overlapping workspace move priority over the physical Q key.
 local pending_tty

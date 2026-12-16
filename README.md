@@ -87,9 +87,13 @@ opacity rules work without the plugin.
 
 Ghostty and Nautilus use their desktop new-window actions, with command-line
 fallbacks. At login, a low-priority service asks Linux to cache application
-files for Ghostty, Nautilus, Firefox and Wofi when at least 2 GiB of memory
+files for Ghostty, Nautilus, Firefox, Chromium and Wofi when at least 2 GiB of memory
 is available. It exits immediately after issuing the requests. Linux can
-reclaim the pages, and Firefox stays closed until launched.
+reclaim the pages, and both browsers stay closed until launched.
+
+The three web shortcuts open Chromium app windows without tabs or an address
+bar. They share a Chromium profile and can reuse a running Chromium process.
+Firefox remains the default browser. Sign in separately in Chromium.
 
 ## Keyboard controls
 
@@ -101,6 +105,9 @@ reclaim the pages, and Firefox stays closed until launched.
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + F / Super + B | Nautilus / Firefox |
+| Super + Y | YouTube web app |
+| Super + X | X web app |
+| Super + C | ChatGPT web app |
 | Super + Q | Close window |
 | Super + Shift + Q | Switch to TTY6 |
 | Super + arrows | Focus windows |

@@ -22,6 +22,10 @@ seed_file() {
       baseline="$state/hyprland.lua.sha256"
       previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
       ;;
+    "$repo/config/hypr/cmatrix/lock.conf")
+      baseline="$state/cmatrix-lock.conf.sha256"
+      previous=0c87f57ed79f8536755ef381de1408524ecbbf02cd9b27530e3783795e508a90
+      ;;
     "$repo/config/hypr/hypridle.conf")
       baseline="$state/hypridle.conf.sha256"
       previous=6f229c96411f7306fe3a2a866ef6558a2dfeb5fe20ef7ddd99383f4b8e1fcddf

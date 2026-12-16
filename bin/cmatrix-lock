@@ -15,7 +15,13 @@ exec 9>guard
 flock -n 9 || exit
 printf ' ' > frame
 touch active
-timeout 300 "$HOME/.local/bin/cmatrix-render" &
+# Size the terminal to the active displays without delaying authentication.
+(
+  read -r width height < <(hyprctl monitors -j 2>/dev/null | jq -r '
+    map(if .transform % 2 == 1 then [.height, .width] else [.width, .height] end)
+    | [map(.[0]) | max, map(.[1]) | max] | @tsv')
+  exec timeout 300 "$HOME/.local/bin/cmatrix-render" "$width" "$height"
+) &
 renderer=$!
 hyprlock --grace 0 --immediate-render --no-fade-in -c "$base/lock.conf"
 status=$?

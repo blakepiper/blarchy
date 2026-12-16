@@ -101,13 +101,13 @@ reclaim the pages, and Firefox stays closed until launched.
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + F / Super + B | Nautilus / Firefox |
-| Super + Q / Super + Shift + Q | Close window / switch to a text console |
+| Super + Q | Close window |
 | Super + arrows | Focus windows |
 | Super + Shift + Left/Right | Tile the focused window to the left or right of the other tiles |
 | Super + Shift + Up/Down | Tile the focused window above or below the other tiles |
 | Super + Ctrl + Left/Right | Focus another monitor |
-| Super + 1–9 | Select workspace |
-| Super + Shift + 1–9 | Move window to workspace |
+| Super + 1–9, 0 | Select workspace 1–10 |
+| Super + Shift + 1–9, 0 | Move focused window to workspace 1–10 |
 | Super + L | Lock the display with hyprlock |
 | Super + Shift + S / Print | Select screenshot / capture all displays |
 | Super + = / − | Grow / shrink the focused window within the layout |

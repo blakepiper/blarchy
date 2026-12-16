@@ -169,7 +169,6 @@ hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || 
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Switch to TTY" })
 hl.bind("SUPER + P", hl.dsp.window.float())
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
@@ -230,9 +229,12 @@ for _, pair in ipairs({ { "Left", "-1" }, { "Right", "+1" } }) do
   hl.bind("SUPER + CTRL + " .. pair[1], hl.dsp.focus({ monitor = pair[2] }))
   hl.bind("SUPER + CTRL + SHIFT + " .. pair[1], hl.dsp.window.move({ monitor = pair[2] }))
 end
-for i = 1, 9 do
-  hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = tostring(i) }))
-  hl.bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = tostring(i) }))
+-- XKB codes 10–19 are the number row (1–9, 0), independent of Shift.
+for i = 1, 10 do
+  local key = "code:" .. (9 + i)
+  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
+  hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),
+    { description = "Move focused window to workspace " .. i })
 end
 
 local function resize_focused(step)

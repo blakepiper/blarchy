@@ -102,6 +102,7 @@ reclaim the pages, and Firefox stays closed until launched.
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + F / Super + B | Nautilus / Firefox |
 | Super + Q | Close window |
+| Super + Shift + Q | Switch to TTY6 |
 | Super + arrows | Focus windows |
 | Super + Shift + Left/Right | Tile the focused window to the left or right of the other tiles |
 | Super + Shift + Up/Down | Tile the focused window above or below the other tiles |

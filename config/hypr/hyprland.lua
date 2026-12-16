@@ -169,6 +169,7 @@ hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || 
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
+hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Switch to TTY6" })
 hl.bind("SUPER + P", hl.dsp.window.float())
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))

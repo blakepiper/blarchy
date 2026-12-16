@@ -98,6 +98,9 @@ check_desktop_defaults() (
   export XDG_STATE_HOME="$HOME/.local/state"
   mkdir -p "$INSTALL_REPO/config"/{hypr/desktop-settings,quickshell} || exit 1
   ln -s "$repo_path/bin" "$INSTALL_REPO/bin" || exit 1
+  ln -s "$repo_path/install" "$INSTALL_REPO/install" || exit 1
+  export CHROME_CONFIG_HOME="$HOME/.config"
+  mkdir -p "$CHROME_CONFIG_HOME/chromium/Default/Local Extension Settings/ponfpcnoihfmfllpaingbgckeeldkhle" || exit 1
   local hypr=hypr/hyprland.lua bar=quickshell/shell.qml file
   local -a defaults=("$hypr" "$bar" hypr/hyprlock.conf hypr/desktop-settings/background.py)
   for file in "${defaults[@]}"; do

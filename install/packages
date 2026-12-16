@@ -25,6 +25,7 @@ gtk3
 python-cairo
 python-dbus
 python-gobject
+python-plyvel
 
 # Session shell, notifications, locking, and wallpaper
 mako

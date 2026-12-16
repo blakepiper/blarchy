@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -174,14 +174,31 @@ esac
     self.assertEqual(panel["x"], 1920)
 
   def test_user_setup_retry_preserves_config_and_keeps_blank_nvim(self):
+    extension = "ponfpcnoihfmfllpaingbgckeeldkhle"
+    policy = REPO / "etc/chromium/policies/managed/youtube.json"
+    settings = json.loads(policy.read_text())["ExtensionSettings"][extension]
+    self.assertEqual(settings["installation_mode"], "force_installed")
+    storage = self.root / ".config/chromium/Default/Local Extension Settings" / extension
+    database = MagicMock()
+    with patch.dict(os.environ, CHROME_CONFIG_HOME=str(self.root / ".config")), \
+         patch.dict(sys.modules, plyvel=database):
+      runpy.run_path(str(REPO / "install/youtube.py"))
+    database.DB.assert_called_once_with(str(storage), create_if_missing=True, error_if_exists=True)
+    database.DB.return_value.__enter__.return_value.put.assert_called_once_with(
+      b"theatermode", b"true", sync=True)
+
+    storage.mkdir(parents=True)
+    (storage / "CURRENT").write_text("existing")
     command = ["bash", str(REPO / "install/user.sh")]
     env = {
       **os.environ,
       "HOME": str(self.root),
+      "CHROME_CONFIG_HOME": str(self.root / ".config"),
       "INSTALL_REPO": str(REPO),
     }
     subprocess.run(command, env=env, check=True, capture_output=True)
 
+    self.assertEqual((storage / "CURRENT").read_text(), "existing")
     ghostty = self.root / ".config/ghostty/config"
     self.assertEqual(ghostty.read_text(), (REPO / "config/ghostty/config").read_text())
     nvim = self.root / ".config/nvim/init.lua"

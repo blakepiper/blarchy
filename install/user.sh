@@ -135,4 +135,6 @@ done
 cp -a "$repo/bin/ai-usage-scanners/codex_usage_scanner.py" \
   "$HOME/.local/bin/ai-usage-scanners/codex_usage_scanner.py"
 
+python3 "$repo/install/youtube.py"
+
 echo 'User setup complete'

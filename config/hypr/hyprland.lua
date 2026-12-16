@@ -139,6 +139,11 @@ hl.window_rule({
   opacity = "1.0 override 1.0 override 1.0 override",
 })
 hl.window_rule({
+  name = "opaque-youtube",
+  match = { class = "^chrome-www[.]youtube[.]com__-.*$" },
+  opacity = "1.0 override 1.0 override 1.0 override",
+})
+hl.window_rule({
   name = "opaque-steam-games",
   match = { class = "^steam_app_.*$" },
   opacity = "1.0 override 1.0 override 1.0 override",

@@ -169,7 +169,21 @@ hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || 
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
 hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + SHIFT + Q", exec(home .. "/.local/bin/control-menu tty"), { description = "Switch to TTY6" })
+-- Give an overlapping workspace move priority over the physical Q key.
+local pending_tty
+hl.bind("SUPER + SHIFT + code:24", function()
+  if not hl.is_key_down(24) then return end
+  for code = 10, 19 do
+    if hl.is_key_down(code) then return end
+  end
+  local request = {}
+  pending_tty = request
+  hl.timer(function()
+    if pending_tty ~= request then return end
+    pending_tty = nil
+    hl.exec_cmd(home .. "/.local/bin/control-menu tty")
+  end, { timeout = 180, type = "oneshot" })
+end, { description = "Switch to TTY6" })
 hl.bind("SUPER + P", hl.dsp.window.float())
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
@@ -234,8 +248,10 @@ end
 for i = 1, 10 do
   local key = "code:" .. (9 + i)
   hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
-  hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }),
-    { description = "Move focused window to workspace " .. i })
+  hl.bind("SUPER + SHIFT + " .. key, function()
+    pending_tty = nil
+    hl.dispatch(hl.dsp.window.move({ workspace = i }))
+  end, { description = "Move focused window to workspace " .. i })
 end
 
 local function resize_focused(step)

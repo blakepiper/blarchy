@@ -148,6 +148,12 @@ done
 cp -a "$repo/bin/ai-usage-scanners/codex_usage_scanner.py" \
   "$HOME/.local/bin/ai-usage-scanners/codex_usage_scanner.py"
 
+# Any web shortcut can start the shared Chromium process first.
+flags="$HOME/.config/chromium-flags.conf"
+if [[ ! -e $flags && ! -L $flags ]]; then
+  printf -- '--load-extension=%q\n' "$HOME/.config/x-layout" > "$flags"
+fi
+
 python3 "$repo/install/youtube.py"
 
 echo 'User setup complete'

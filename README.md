@@ -97,6 +97,11 @@ Chromium installs Enhancer for YouTube in every profile. The installer enables
 automatic theater mode in the default profile if Enhancer has no saved settings.
 Firefox remains the default browser. Sign in separately in Chromium.
 
+At widths of 1280 CSS pixels and up, X gives the space between its sidebars
+to posts and scales up post text. The CSS-only extension applies to x.com in
+Chromium tabs and app windows. Setup seeds `~/.config/chromium-flags.conf`
+only when missing. Fully quit Chromium and reopen it to load the extension.
+
 ## Keyboard controls
 
 | Shortcut | Action |

@@ -199,6 +199,13 @@ esac
     subprocess.run(command, env=env, check=True, capture_output=True)
 
     self.assertEqual((storage / "CURRENT").read_text(), "existing")
+    flags = self.root / ".config/chromium-flags.conf"
+    layout = self.root / ".config/x-layout"
+    self.assertEqual(flags.read_text(), f"--load-extension={layout}\n")
+    script, = json.loads((layout / "manifest.json").read_text())["content_scripts"]
+    self.assertEqual(script, {"matches": ["https://x.com/*"], "css": ["timeline.css"]})
+    self.assertTrue((layout / "timeline.css").is_file())
+    flags.write_text("--custom-flag\n")
     ghostty = self.root / ".config/ghostty/config"
     self.assertEqual(ghostty.read_text(), (REPO / "config/ghostty/config").read_text())
     nvim = self.root / ".config/nvim/init.lua"
@@ -211,6 +218,7 @@ esac
     ghostty.write_text("user terminal settings\n")
     nvim.write_text("-- user config\n")
     subprocess.run(command, env=env, check=True, capture_output=True)
+    self.assertEqual(flags.read_text(), "--custom-flag\n")
     self.assertEqual(ghostty.read_text(), "user terminal settings\n")
     self.assertEqual(nvim.read_text(), "-- user config\n")
 

@@ -173,6 +173,12 @@ esac
     self.assertEqual(hyprland.match_displays([other], [dock]), {})
     self.assertEqual(panel["x"], 1920)
 
+  def test_chromium_ad_blocking_policy(self):
+    policy = REPO / "etc/chromium/policies/managed/ublock.json"
+    self.assertEqual(json.loads(policy.read_text())["ExtensionInstallForcelist"], [
+      "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"
+    ])
+
   def test_user_setup_retry_preserves_config_and_keeps_blank_nvim(self):
     extension = "ponfpcnoihfmfllpaingbgckeeldkhle"
     policy = REPO / "etc/chromium/policies/managed/youtube.json"

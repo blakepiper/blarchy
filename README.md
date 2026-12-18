@@ -93,8 +93,9 @@ reclaim the pages, and both browsers stay closed until launched.
 
 The three web shortcuts open Chromium app windows without tabs or an address
 bar. They share a Chromium profile and can reuse a running Chromium process.
-Chromium installs Enhancer for YouTube in every profile. The installer enables
-automatic theater mode in the default profile if Enhancer has no saved settings.
+Chromium installs uBlock Origin Lite and Enhancer for YouTube in every profile.
+The installer enables automatic theater mode in the default profile if Enhancer
+has no saved settings.
 Firefox remains the default browser. Sign in separately in Chromium.
 
 At widths of 1280 CSS pixels and up, X gives the space between its sidebars

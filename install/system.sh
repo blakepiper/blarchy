@@ -29,6 +29,8 @@ install -Dm 0644 "$repo/etc/firefox/policies/policies.json" \
   /etc/firefox/policies/policies.json
 install -Dm 0644 "$repo/etc/chromium/policies/managed/youtube.json" \
   /etc/chromium/policies/managed/youtube.json
+install -Dm 0644 "$repo/etc/chromium/policies/managed/ublock.json" \
+  /etc/chromium/policies/managed/ublock.json
 
 install -Dm 0644 "$repo/etc/fonts/conf.d/59-jetbrains-mono-nerd.conf" \
   /etc/fonts/conf.d/59-jetbrains-mono-nerd.conf

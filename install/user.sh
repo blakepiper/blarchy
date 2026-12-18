@@ -18,6 +18,10 @@ seed_file() {
 
   # Recognize the last defaults shipped before checksum tracking for each file.
   case "$source_file" in
+    "$repo/config/x-layout/timeline.css")
+      baseline="$state/x-timeline.css.sha256"
+      previous=7a5833de913fdb85121866c8c689dc99cfe842a687f1107f98a49343526b2728
+      ;;
     "$repo/config/hypr/hyprland.lua")
       baseline="$state/hyprland.lua.sha256"
       previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39

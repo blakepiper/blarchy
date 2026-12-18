@@ -26,6 +26,19 @@
     margin-inline: 30px 10px !important;
   }
 
+  /* X also centers a capped timeline inside the full-width composer column.
+     Stop at the article shell so avatars and media keep their own sizing. */
+  main [data-testid="primaryColumn"] :is(
+    div:has(article[data-testid="tweet"]),
+    section:has(article[data-testid="tweet"]),
+    [data-testid="cellInnerDiv"],
+    article[data-testid="tweet"],
+    article[data-testid="tweet"] > div:only-child
+  ) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
   main [data-testid="primaryColumn"] [data-testid="tweetText"] {
     font-size: clamp(15px, 1.1vw, 24px) !important;
     line-height: 1.4 !important;

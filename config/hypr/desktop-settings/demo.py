@@ -32,7 +32,7 @@ class Demo:
         self.calls = []
         self.defaults = {"capabilities": {"hasBacklight": True, "hasBattery": True, "hasBluetooth": True, "hasPowerProfiles": True},
                          "display": {"primaryOutput": "eDP-1", "layout": "extend", "primaryRotation": "normal",
-                                     "blankAfterSeconds": 0}, "keyboard": {"delay": 200, "rate": 50},
+                                     "lockAfterSeconds": 600}, "keyboard": {"delay": 200, "rate": 50},
                          "input": {"mouse": {"speed": 0, "natural": True},
                                    "touchpad": {"speed": 0, "natural": True, "tapping": True}}}
         self.monitors = parse_outputs([
@@ -52,7 +52,7 @@ class Demo:
                          "speed": 0.0, "natural": True, "tapping": True}]
         self.brightness_percent = 70
         self.keyboard = {"delay": 200, "rate": 50}
-        self.blank_seconds = 0
+        self.autolock_seconds = 600
         self.power_profile = "balanced"
         self.wifi = {"enabled": True, "available": True,
                      "networks": [{"name": "Home", "ssid": b"Home", "security": "wpa", "strength": 94,
@@ -88,7 +88,7 @@ class Demo:
         return copy.deepcopy({"display": {"outputs": self.monitors, "brightness": self.brightness_percent},
             "audio": self.audio, "input": {"devices": self.devices, "keyboard": self.keyboard},
             "power": {"batteries": [{"name": "Battery", "capacity": "82", "status": "Discharging", "charge_limit": "80"}],
-                      "blank_seconds": self.blank_seconds, "power_profiles": {
+                      "autolock_seconds": self.autolock_seconds, "power_profiles": {
                           "available": True, "active": self.power_profile, "profiles": list(POWER_PROFILES)}},
             "shortcuts": [("Super + S", "Desktop Settings"), ("Super + L", "Lock screen"),
                           ("Super + 1", "Switch to workspace 1")],

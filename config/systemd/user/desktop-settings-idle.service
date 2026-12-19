@@ -1,5 +1,5 @@
 [Unit]
-Description=Manage the desktop screen-off timer
+Description=Manage the desktop automatic lock timer
 PartOf=graphical-session.target
 After=graphical-session.target
 ConditionEnvironment=WAYLAND_DISPLAY

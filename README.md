@@ -76,7 +76,7 @@ Neovim starts without a plugin manager or repository-provided settings.
 
 Desktop Settings is bundled in [`config/hypr/desktop-settings`](config/hypr/desktop-settings)
 and opens as a native GTK window. Its pages manage Hyprland displays and input,
-audio, networking, Bluetooth, power, the screen-off timer, shortcuts, and system
+audio, networking, Bluetooth, power, the automatic lock timer, shortcuts, and system
 information. It is an in-repository Hyprland adaptation of the [Blix settings
 application](https://github.com/blakepiper/blix/tree/main/packaging/blix-settings).
 
@@ -142,8 +142,9 @@ putting the computer to sleep.
 After 10 minutes of inactivity, Hyprlock locks the session and displays
 classic CMatrix rain. Move the mouse or press a key to return to the clock
 and type your password. Super + L locks immediately without the animation.
-The display turns off after 15 minutes by default. Changing the screen-off
-timer in Settings leaves the 10-minute lock timer unchanged.
+CMatrix continues without turning off the display while the laptop is awake.
+In Settings → Power → CMatrix screensaver, choose 10 minutes (default),
+30 minutes, 1 hour, or Never. Never disables automatic idle locking.
 
 Use the unshifted +/= key for growth. Keypad + and − also work.
 A single tiled window already fills its workspace.

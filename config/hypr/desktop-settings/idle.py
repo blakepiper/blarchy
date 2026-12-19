@@ -1,4 +1,4 @@
-"""Hypridle's session worker and the managed screen-off preference."""
+"""Hypridle's session worker and the managed automatic lock preference."""
 
 import json
 import os
@@ -11,13 +11,16 @@ from core import Preferences, SettingsError, atomic_write, config_home, defaults
 from hyprland import runtime_root
 
 
-def default_blank_seconds():
-    return defaults().get("display", {}).get("blankAfterSeconds", 0)
+LOCK_DELAYS = {600: "10 minutes", 1800: "30 minutes", 3600: "1 hour", 0: "Never"}
+
+
+def default_autolock_seconds():
+    return defaults().get("display", {}).get("lockAfterSeconds", 600)
 
 
 def validate_seconds(seconds):
-    if type(seconds) is not int or not 0 <= seconds <= 86400:
-        raise SettingsError("Choose a screen-off delay between 0 and 1440 minutes.")
+    if type(seconds) is not int or seconds not in LOCK_DELAYS:
+        raise SettingsError("Choose a valid automatic lock delay.")
     return seconds
 
 
@@ -33,27 +36,27 @@ def idle_request(request):
         raise SettingsError("Start the Settings-managed Hypridle worker to edit this timer.") from error
     if "error" in result:
         raise SettingsError(result["error"])
-    return result["blank_seconds"]
+    return result["autolock_seconds"]
 
 
-def blank_state():
+def autolock_state():
     try:
-        return {"blank_seconds": idle_request({}), "blank_error": None}
+        return {"autolock_seconds": idle_request({}), "autolock_error": None}
     except SettingsError as error:
-        return {"blank_seconds": Preferences().read().get("blank_seconds", default_blank_seconds()),
-                "blank_error": str(error)}
+        return {"autolock_seconds": Preferences().read().get("autolock_seconds", default_autolock_seconds()),
+                "autolock_error": str(error)}
 
 
-def set_blank(seconds, restore=False, preferences=None):
+def set_autolock(seconds, restore=False, preferences=None):
     validate_seconds(seconds)
     preferences = preferences or Preferences()
-    with lock_file(preferences.path.with_name(".screen-off.lock")):
+    with lock_file(preferences.path.with_name(".autolock.lock")):
         previous = idle_request({})
-        idle_request({"blank_seconds": seconds})
+        idle_request({"autolock_seconds": seconds})
         try:
-            preferences.update("blank_seconds", None if restore else seconds)
+            preferences.update("autolock_seconds", None if restore else seconds)
         except (OSError, SettingsError):
-            idle_request({"blank_seconds": previous})
+            idle_request({"autolock_seconds": previous})
             raise
 
 
@@ -67,8 +70,8 @@ def hypridle_command(seconds):
         text += f"""
 listener {{
     timeout = {seconds}
-    on-timeout = hyprctl dispatch 'hl.dsp.dpms({{action="off"}})'
-    on-resume = hyprctl dispatch 'hl.dsp.dpms({{action="on"}})'
+    on-timeout = $HOME/.local/bin/keep-awake idle-action $HOME/.local/bin/cmatrix-lock
+    on-resume = $HOME/.local/bin/cmatrix-lock resume
 }}
 """
     atomic_write(config, text)
@@ -112,7 +115,7 @@ def run_idle():
                 request = json.loads(stream.readline(1024))
             if not isinstance(request, dict):
                 raise SettingsError("The screen timer request is invalid.")
-            proposed = validate_seconds(request.get("blank_seconds", seconds))
+            proposed = validate_seconds(request.get("autolock_seconds", seconds))
             if proposed != seconds:
                 try:
                     start(proposed)
@@ -120,7 +123,7 @@ def run_idle():
                     start(seconds)
                     raise
                 seconds = proposed
-            result = {"blank_seconds": seconds}
+            result = {"autolock_seconds": seconds}
         except (OSError, ValueError, SettingsError) as error:
             result = {"error": str(error)}
         try:
@@ -133,7 +136,7 @@ def run_idle():
     # An alternative session backend must not start a second Hypridle instance.
     try:
         with lock_file(root / ".desktop-settings-idle.lock", blocking=False):
-            seconds = validate_seconds(Preferences().read().get("blank_seconds", default_blank_seconds()))
+            seconds = validate_seconds(Preferences().read().get("autolock_seconds", default_autolock_seconds()))
             path.unlink(missing_ok=True)
             try:
                 start(seconds)

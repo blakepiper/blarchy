@@ -1,5 +1,5 @@
 {
   "display": {
-    "blankAfterSeconds": 900
+    "lockAfterSeconds": 600
   }
 }

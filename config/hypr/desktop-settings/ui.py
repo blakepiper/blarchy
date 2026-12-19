@@ -31,7 +31,7 @@ PAGES = [
     ("audio", "Audio", "audio-volume-high-symbolic", "Speakers, headphones and microphones", "sound volume microphone mic input output mute"),
     ("bluetooth", "Bluetooth", "bluetooth-symbolic", "Pair and manage nearby devices", "wireless pair headset headphones keyboard device"),
     ("network", "Networking", "network-wireless-symbolic", "Wi-Fi, Ethernet and saved connections", "wifi wi-fi internet ethernet connection password vpn"),
-    ("power", "Power", "battery-symbolic", "Power mode, battery status, display timeout and session controls", "battery charging sleep suspend lock screen off idle performance balanced saver longevity"),
+    ("power", "Power", "battery-symbolic", "Power mode, battery status, automatic lock and session controls", "battery charging sleep suspend lock screen cmatrix screensaver idle performance balanced saver longevity"),
     ("input", "Input", "input-touchpad-symbolic", "Pointing devices and keyboard repeat", "mouse touchpad keyboard tapping scrolling speed repeat"),
     ("shortcuts", "Shortcuts", "preferences-desktop-keyboard-shortcuts-symbolic", "Active Hyprland keyboard shortcuts", "key binding super shortcut"),
     ("about", "About", "computer-symbolic", "Your device and desktop session", "system version cpu processor memory storage kernel"),
@@ -230,9 +230,9 @@ class Window(Gtk.ApplicationWindow):
         self.pending_audio_devices = set()
         self.dirty_inputs = set()
         self.dirty_keyboard = False
-        self.dirty_blank = False
+        self.dirty_autolock = False
         self.saving_keyboard = False
-        self.saving_blank = False
+        self.saving_autolock = False
         self.saving_power_mode = False
         self.pending_inputs = set()
         self.demo_meter = False
@@ -663,7 +663,7 @@ class Window(Gtk.ApplicationWindow):
         elif page == "power":
             function = (lambda: self.demo.snapshot("power")) if self.demo else lambda: {
                 "batteries": core.batteries(), "power_profiles": core.power_profile_state(),
-                "suspend_error": core.suspend_capability(), **idle.blank_state()}
+                "suspend_error": core.suspend_capability(), **idle.autolock_state()}
             done = lambda value, _: self.update_power(value)
         elif page == "shortcuts":
             function = (lambda: self.demo.snapshot("shortcuts")) if self.demo else hyprland.shortcut_reference
@@ -1440,27 +1440,26 @@ class Window(Gtk.ApplicationWindow):
         self.power_mode_status = label("", "dim", True)
         self.power_mode_card.pack_start(self.power_mode_status, False, False, 0)
         self.battery_card = self.card(body, "Battery")
-        card = self.card(body, "Screen")
-        self.blank_minutes = spin(0, 0, 1440)
-        self.blank_minutes.set_digits(2)
-        self.blank_minutes.set_sensitive(False)
-        self.row(card, "Screen-off delay (minutes)", self.blank_minutes, "Minutes of inactivity. Zero keeps the display on.")
-        self.blank_issue = label("", "dim", True)
-        self.blank_issue.set_no_show_all(True)
-        card.pack_start(self.blank_issue, False, False, 0)
+        card = self.card(body, "CMatrix screensaver")
+        self.autolock_delay = combo(idle.LOCK_DELAYS.items())
+        self.autolock_delay.set_sensitive(False)
+        self.row(card, "Lock after", self.autolock_delay, "Locks the laptop and plays CMatrix after inactivity. Never disables automatic locking.")
+        self.autolock_issue = label("", "dim", True)
+        self.autolock_issue.set_no_show_all(True)
+        card.pack_start(self.autolock_issue, False, False, 0)
         actions = box(False, 10)
-        self.blank_apply = button("Apply", self.save_blank, True)
-        self.blank_apply.set_sensitive(False)
-        actions.pack_end(self.blank_apply, False, False, 0)
-        self.blank_restore = button("Restore defaults", lambda: self.save_blank(True))
-        self.blank_restore.set_sensitive(False)
-        actions.pack_start(self.blank_restore, False, False, 0)
+        self.autolock_apply = button("Apply", self.save_autolock, True)
+        self.autolock_apply.set_sensitive(False)
+        actions.pack_end(self.autolock_apply, False, False, 0)
+        self.autolock_restore = button("Restore defaults", lambda: self.save_autolock(True))
+        self.autolock_restore.set_sensitive(False)
+        actions.pack_start(self.autolock_restore, False, False, 0)
         card.pack_start(actions, False, False, 0)
         def changed(*_):
             if not self.syncing:
-                self.dirty_blank = True
-                self.blank_apply.set_sensitive(self.blank_minutes.get_sensitive())
-        self.connect_control(self.blank_minutes, "value-changed", changed)
+                self.dirty_autolock = True
+                self.autolock_apply.set_sensitive(self.autolock_delay.get_sensitive())
+        self.connect_control(self.autolock_delay, "changed", changed)
         session = self.card(body, "Session")
         controls = box(False, 10)
         controls.pack_start(button("Lock screen", lambda: self.session_action(False)), False, False, 0)
@@ -1476,17 +1475,17 @@ class Window(Gtk.ApplicationWindow):
         suspend_error = state.get("suspend_error")
         self.suspend_button.set_sensitive(not suspend_error)
         self.suspend_button.set_tooltip_text(suspend_error)
-        problem = state.get("blank_error")
-        self.blank_issue.set_text(problem or "")
-        self.blank_issue.set_visible(bool(problem))
-        if not self.saving_blank:
-            self.blank_minutes.set_sensitive(not problem)
-            self.blank_restore.set_sensitive(not problem)
-            self.blank_apply.set_sensitive(not problem and self.dirty_blank)
-            if not self.dirty_blank:
+        problem = state.get("autolock_error")
+        self.autolock_issue.set_text(problem or "")
+        self.autolock_issue.set_visible(bool(problem))
+        if not self.saving_autolock:
+            self.autolock_delay.set_sensitive(not problem)
+            self.autolock_restore.set_sensitive(not problem)
+            self.autolock_apply.set_sensitive(not problem and self.dirty_autolock)
+            if not self.dirty_autolock:
                 self.syncing = True
                 try:
-                    self.blank_minutes.set_value(state["blank_seconds"] / 60)
+                    self.autolock_delay.set_active_id(str(state["autolock_seconds"]))
                 finally:
                     self.syncing = False
 
@@ -1536,36 +1535,36 @@ class Window(Gtk.ApplicationWindow):
             self.row(self.battery_card, item["name"], label(f"{item['capacity']}% · {item['status']}"), suffix)
         self.battery_card.show_all()
 
-    def save_blank(self, restore=False):
-        if self.saving_blank:
+    def save_autolock(self, restore=False):
+        if self.saving_autolock:
             return
-        seconds = self.defaults.get("display", {}).get("blankAfterSeconds", 0) if restore else round(self.blank_minutes.get_value() * 60)
-        self.saving_blank = True
+        seconds = self.defaults.get("display", {}).get("lockAfterSeconds", 600) if restore else int(self.autolock_delay.get_active_id())
+        self.saving_autolock = True
         self.invalidate("power")
-        self.blank_minutes.set_sensitive(False)
-        self.blank_apply.set_sensitive(False)
-        self.blank_restore.set_sensitive(False)
+        self.autolock_delay.set_sensitive(False)
+        self.autolock_apply.set_sensitive(False)
+        self.autolock_restore.set_sensitive(False)
         def apply():
             if self.demo:
-                self.demo.blank_seconds = seconds
-                self.preferences.update("blank_seconds", None if restore else seconds)
+                self.demo.autolock_seconds = seconds
+                self.preferences.update("autolock_seconds", None if restore else seconds)
             else:
-                idle.set_blank(seconds, restore, self.preferences)
+                idle.set_autolock(seconds, restore, self.preferences)
         def finished(_, error=False):
-            self.saving_blank = False
-            self.blank_minutes.set_sensitive(True)
-            self.blank_restore.set_sensitive(True)
+            self.saving_autolock = False
+            self.autolock_delay.set_sensitive(True)
+            self.autolock_restore.set_sensitive(True)
             if error:
                 self.notify(str(_), True)
-                self.blank_apply.set_sensitive(self.dirty_blank)
+                self.autolock_apply.set_sensitive(self.dirty_autolock)
             else:
-                self.dirty_blank = False
+                self.dirty_autolock = False
                 self.syncing = True
                 try:
-                    self.blank_minutes.set_value(seconds / 60)
+                    self.autolock_delay.set_active_id(str(seconds))
                 finally:
                     self.syncing = False
-                self.notify("Screen-off timer saved.")
+                self.notify("Automatic lock delay saved.")
             self.invalidate("power")
             self.refresh()
         self.run(apply, finished, lambda error: finished(error, True))

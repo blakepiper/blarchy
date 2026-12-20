@@ -32,6 +32,7 @@ PAGES = [
     ("bluetooth", "Bluetooth", "bluetooth-symbolic", "Pair and manage nearby devices", "wireless pair headset headphones keyboard device"),
     ("network", "Networking", "network-wireless-symbolic", "Wi-Fi, Ethernet and saved connections", "wifi wi-fi internet ethernet connection password vpn"),
     ("power", "Power", "battery-symbolic", "Power mode, battery status, automatic lock and session controls", "battery charging sleep suspend lock screen cmatrix screensaver idle performance balanced saver longevity"),
+    ("timezone", "Time Zone", "preferences-system-time-symbolic", "Set the local time zone for everyone on this computer", "timezone clock date city region utc"),
     ("input", "Input", "input-touchpad-symbolic", "Pointing devices and keyboard repeat", "mouse touchpad keyboard tapping scrolling speed repeat"),
     ("shortcuts", "Shortcuts", "preferences-desktop-keyboard-shortcuts-symbolic", "Active Hyprland keyboard shortcuts", "key binding super shortcut"),
     ("about", "About", "computer-symbolic", "Your device and desktop session", "system version cpu processor memory storage kernel"),
@@ -293,6 +294,7 @@ class Window(Gtk.ApplicationWindow):
             self.pages[name] = body
         self.build_audio()
         self.build_power()
+        self.build_timezone()
         self.build_shortcuts([])
         self.build_about()
         self.show_all()
@@ -668,6 +670,9 @@ class Window(Gtk.ApplicationWindow):
         elif page == "shortcuts":
             function = (lambda: self.demo.snapshot("shortcuts")) if self.demo else hyprland.shortcut_reference
             done = lambda value, _: self.build_shortcuts(value)
+        elif page == "timezone" and self.timezone_card.get_sensitive():
+            function = self.read_timezone
+            done = lambda value, _: self.update_timezone(*value)
         elif page == "about":
             function = (lambda: self.demo.snapshot("about")) if self.demo else core.system_info
             done = lambda value, _: self.build_about(value)
@@ -1710,6 +1715,73 @@ class Window(Gtk.ApplicationWindow):
         search.connect("search-changed", lambda widget: [row.set_visible(widget.get_text().lower() in text) for row, text in rows])
         body.show_all()
         search.set_text(query)
+
+    def build_timezone(self):
+        self.zones = []
+        self.timezone_card = self.card(self.pages["timezone"])
+        self.current_zone = label("Loading…")
+        self.row(self.timezone_card, "Current time zone", self.current_zone)
+        self.zone_search = Gtk.SearchEntry(placeholder_text="Search by city or region…")
+        self.zone_search.connect("search-changed", self.filter_zones)
+        self.timezone_card.pack_start(self.zone_search, False, False, 0)
+        self.zone_choice = combo([])
+        self.zone_apply = button("Apply", self.apply_timezone, suggested=True)
+        self.zone_apply.set_sensitive(False)
+        self.zone_choice.connect("changed", self.zone_changed)
+        self.row(self.timezone_card, "New time zone", self.zone_choice)
+        self.zone_apply.set_halign(Gtk.Align.END)
+        self.timezone_card.pack_start(self.zone_apply, False, False, 0)
+
+    def read_timezone(self):
+        if self.demo:
+            return self.demo.timezone, ["America/New_York", "Asia/Tokyo", "Europe/London", "UTC"]
+        current = core.command("timedatectl", "show", "--property=Timezone", "--value").strip()
+        return current, self.zones or core.command("timedatectl", "list-timezones").splitlines()
+
+    def update_timezone(self, current, zones):
+        previous = self.current_zone.get_text()
+        self.current_zone.set_text(current)
+        if not self.zones:
+            self.zones = zones
+            self.filter_zones()
+        elif self.zone_choice.get_active_id() == previous and not self.zone_search.get_text():
+            self.zone_choice.set_active_id(current)
+        self.zone_changed()
+
+    def filter_zones(self, *_):
+        query = self.zone_search.get_text().strip().casefold().replace(" ", "_")
+        matches = [(zone, zone.replace("_", " ")) for zone in self.zones if query in zone.casefold()]
+        update_combo(self.zone_choice, matches, None if query else self.current_zone.get_text())
+        self.zone_choice.set_sensitive(bool(matches))
+        self.zone_changed()
+
+    def zone_changed(self, *_):
+        zone = self.zone_choice.get_active_id()
+        self.zone_apply.set_sensitive(bool(zone and zone != self.current_zone.get_text()))
+
+    def apply_timezone(self):
+        zone = self.zone_choice.get_active_id()
+        if zone not in self.zones:
+            return
+        self.timezone_card.set_sensitive(False)
+        self.invalidate("timezone")
+
+        def apply():
+            if self.demo:
+                self.demo.timezone = zone
+            else:
+                core.command("timedatectl", "set-timezone", zone, timeout=120)
+
+        def finished(error=None):
+            self.timezone_card.set_sensitive(True)
+            if error:
+                self.notify(str(error), True)
+            else:
+                self.update_timezone(zone, self.zones)
+                self.notify(f"Time zone set to {zone}.")
+            self.refresh()
+
+        self.run(apply, lambda _: finished(), finished)
 
     def build_about(self, values=None):
         values = values if values is not None else self.demo.snapshot("about") if self.demo else core.system_info()

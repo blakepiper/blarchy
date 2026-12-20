@@ -53,6 +53,7 @@ class Demo:
         self.brightness_percent = 70
         self.keyboard = {"delay": 200, "rate": 50}
         self.autolock_seconds = 600
+        self.timezone = "UTC"
         self.power_profile = "balanced"
         self.wifi = {"enabled": True, "available": True,
                      "networks": [{"name": "Home", "ssid": b"Home", "security": "wpa", "strength": 94,

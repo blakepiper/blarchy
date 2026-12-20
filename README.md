@@ -80,6 +80,10 @@ audio, networking, Bluetooth, power, the automatic lock timer, shortcuts, and sy
 information. It is an in-repository Hyprland adaptation of the [Blix settings
 application](https://github.com/blakepiper/blix/tree/main/packaging/blix-settings).
 
+Open **Settings → Time Zone** with Super+S, search for a city or region,
+choose a time zone, and click **Apply**. This changes the system time zone
+for all users and may prompt for authentication.
+
 HyprGlass materials are optional. Build the plugin for the installed Hyprland
 version and set `HYPRGLASS_PLUGIN` to its absolute library path before starting
 Hyprland to enable the configured glass presets. The regular layer blur and

@@ -1,6 +1,7 @@
 [Unit]
 Description=Desktop session
 Wants=desktop-bar.service desktop-notifications.service desktop-automount.service
+Wants=app-com.mitchellh.ghostty.service
 Wants=desktop-warmup.service desktop-wallpaper.service plasma-polkit-agent.service
 PartOf=graphical-session.target
 After=graphical-session.target

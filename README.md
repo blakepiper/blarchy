@@ -91,7 +91,9 @@ Hyprland to enable the configured glass presets. The regular layer blur and
 opacity rules work without the plugin.
 
 Ghostty and Nautilus use their desktop new-window actions, with command-line
-fallbacks. At login, a low-priority service asks Linux to cache application
+fallbacks. At login, the packaged Ghostty service starts without opening
+a window. Each new window still gets a fresh Bash session with ble.sh and
+Starship. A low-priority service also asks Linux to cache application
 files for Ghostty, Nautilus, Firefox, Chromium and Wofi when at least 2 GiB of memory
 is available. It exits immediately after issuing the requests. Linux can
 reclaim the pages, and both browsers stay closed until launched.

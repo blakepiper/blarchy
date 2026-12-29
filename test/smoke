@@ -133,7 +133,7 @@ check_desktop_defaults() (
 
 check "Desktop defaults install, refresh and preserve edits and symlinks" check_desktop_defaults
 check "Hyprland Lua config exists" test -s "$repo_path/config/hypr/hyprland.lua"
-check "Quickshell shows the Arch logo" grep -Fq '\uf303' "$repo_path/config/quickshell/shell.qml"
+check "Quickshell shows the Arch logo" grep -Fq '\uf303' "$repo_path/config/quickshell/WorkspaceBar.qml"
 check "SDDM enabled at boot" grep -q "systemctl enable sddm.service" "$repo_path/install/login.sh"
 check "Qt 6 greeter" grep -qx "QtVersion=6" "$repo_path/etc/sddm/themes/glass/metadata.desktop"
 check_fail "no passwordless login" grep -q Autologin "$repo_path/etc/sddm.conf.d/90-desktop.conf"
@@ -157,8 +157,8 @@ check "Ghostty uses its configured background" grep -qx 'background = #1a1b26' "
 check "Ghostty requests background blur" grep -qx "background-blur = true" "$repo_path/config/ghostty/config"
 check "Ghostty uses a translucent background" grep -Eq "^background-opacity = 0\.[0-9]*[1-9][0-9]*$" "$repo_path/config/ghostty/config"
 check "Glass rules match Ghostty" grep -Fq "com[.]mitchellh[.]ghostty" "$repo_path/config/hypr/hyprland.lua"
-check_fail "Quickshell omits the AI usage indicator" grep -q 'ai-usage.*--json' "$repo_path/config/quickshell/shell.qml"
-check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/shell.qml"
+check_fail "Quickshell omits the AI usage indicator" grep -rq 'ai-usage.*--json' "$repo_path/config/quickshell"
+check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/DesktopStatus.qml"
 check_fail "clipboard history is disabled" rg "cliphist|clipboard-history" config bin install/packages
 check "standard clipboard tools remain installed" grep -qx wl-clipboard install/packages
 check "Super+Space uses the application launcher" grep -q 'SUPER + Space.*exec(launcher)' "$repo_path/config/hypr/hyprland.lua"

@@ -133,7 +133,6 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Super + Shift + S / Print | Select screenshot / capture all displays |
 | Super + = / − | Grow / shrink the focused window within the layout |
 | Super + Shift + = / − | Zoom in / out in apps supporting Ctrl + = / − |
-| Super + V | Clipboard history |
 | Super + N | Cycle night-light strength |
 
 The rightmost power icon opens the same actions as Super + Shift + Space.

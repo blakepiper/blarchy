@@ -40,7 +40,6 @@ shell_files=(
   "$repo_path/install/pam.sh"
   "$repo_path/install/login.sh"
   "$repo_path/test/smoke"
-  "$repo_path/bin/clipboard-history"
   "$repo_path/bin/cmatrix-lock"
   "$repo_path/bin/control-menu"
   "$repo_path/bin/desktop-session"
@@ -160,6 +159,8 @@ check "Ghostty uses a translucent background" grep -Eq "^background-opacity = 0\
 check "Glass rules match Ghostty" grep -Fq "com[.]mitchellh[.]ghostty" "$repo_path/config/hypr/hyprland.lua"
 check_fail "Quickshell omits the AI usage indicator" grep -q 'ai-usage.*--json' "$repo_path/config/quickshell/shell.qml"
 check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/shell.qml"
+check_fail "clipboard history is disabled" rg "cliphist|clipboard-history" config bin install/packages
+check "standard clipboard tools remain installed" grep -qx wl-clipboard install/packages
 check "Super+Space uses the application launcher" grep -q 'SUPER + Space.*exec(launcher)' "$repo_path/config/hypr/hyprland.lua"
 check "application launcher uses Wofi" grep -q 'local launcher = "wofi ' "$repo_path/config/hypr/hyprland.lua"
 check "Super+Shift+Space opens the control menu" grep -q 'SUPER + SHIFT + Space.*control-menu' "$repo_path/config/hypr/hyprland.lua"

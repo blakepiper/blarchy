@@ -156,7 +156,16 @@ gcc -O2 "$repo/install/cmatrix-render.c" -lvterm -o "$renderer"
 chmod 755 "$renderer"
 mv -T "$renderer" "$HOME/.local/bin/cmatrix-render"
 
-for helper in ai-usage clipboard-history cmatrix-lock control-menu desktop-session \
+# Retire only the original managed picker. Leave clipboard data alone.
+picker="$HOME/.local/bin/clipboard-history"
+if [[ -f $picker && ! -L $picker ]]; then
+  digest=$(sha256sum < "$picker")
+  if [[ ${digest%% *} == "a61c6a75d1d929a776b4257c5d4d05726f0c5f69a2c102484a8399a352e0e897" ]]; then
+    rm -- "$picker"
+  fi
+fi
+
+for helper in ai-usage cmatrix-lock control-menu desktop-session \
   desktop-settings desktop-settings-apply \
   desktop-status dev displays keep-awake screenshot \
   session-controls settings-menu system-info; do

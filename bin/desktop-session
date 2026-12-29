@@ -31,8 +31,6 @@ trap cleanup EXIT
 trap 'exit 0' INT TERM
 
 start_child mako
-start_child wl-paste --type text --watch cliphist store
-start_child wl-paste --type image --watch cliphist store
 start_child udiskie --tray
 start_child quickshell --path "$HOME/.config/quickshell/shell.qml"
 start_child "$HOME/.local/bin/session-controls" nightlight-apply

@@ -244,7 +244,7 @@ esac
       check=True, capture_output=True, text=True)
     self.assertEqual(console.stdout, r"[\u@\h \W]\$ ")
     for helper in (
-      "ai-usage", "clipboard-history", "control-menu", "desktop-session",
+      "ai-usage", "control-menu", "desktop-session",
       "desktop-settings", "desktop-settings-apply", "desktop-status", "dev",
       "displays", "keep-awake", "screenshot", "session-controls", "settings-menu",
       "system-info",

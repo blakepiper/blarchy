@@ -94,9 +94,8 @@ inetutils
 less
 python
 
-# Wayland screenshots and clipboard history
+# Wayland screenshots and clipboard
 wl-clipboard
-cliphist
 grim
 slurp
 udiskie

@@ -164,7 +164,46 @@ function toggle_compact()
 end
 hl.bind("SUPER + T", toggle_compact, { description = "Toggle bar and window gaps" })
 
-hl.bind("SUPER + Return", exec("gapplication action com.mitchellh.ghostty new-window || exec ghostty"), { description = "Open Ghostty" })
+-- A separate process lets Hyprland apply the silent rule to exactly this
+-- window. A D-Bus new-window request is handled by an unrelated process.
+local terminal_workspace = "special:ready-terminal"
+local terminal_pending
+local function ready_terminal()
+  for _, window in ipairs(hl.get_workspace_windows(terminal_workspace)) do
+    if window.mapped and window.class == "com.mitchellh.ghostty" then
+      return window
+    end
+  end
+end
+
+local function prepare_terminal()
+  if terminal_pending or ready_terminal() then return end
+  local request = {}
+  terminal_pending = request
+  hl.exec_cmd("exec ghostty --gtk-single-instance=false --quit-after-last-window-closed=true --linux-cgroup=always",
+    { workspace = terminal_workspace .. " silent" })
+  -- Permit a retry on the next shortcut if Ghostty failed before mapping.
+  hl.timer(function()
+    if terminal_pending == request then terminal_pending = nil end
+  end, { timeout = 10000, type = "oneshot" })
+end
+
+local function open_terminal()
+  local window = ready_terminal()
+  local target = hl.get_active_workspace()
+  if window and target and not hl.get_active_special_workspace() then
+    terminal_pending = nil
+    hl.dispatch(hl.dsp.window.move({ window = window, workspace = target.id, silent = true }))
+    hl.dispatch(hl.dsp.focus({ window = window }))
+  else
+    hl.exec_cmd("gapplication action com.mitchellh.ghostty new-window || exec ghostty")
+  end
+  prepare_terminal()
+end
+
+hl.on("hyprland.start", prepare_terminal)
+hl.bind("SUPER + Return", open_terminal, { description = "Open Ghostty" })
+
 hl.bind("SUPER + Space", exec(launcher))
 hl.bind("SUPER + D", exec(launcher))
 hl.bind("SUPER + SHIFT + Space", exec(home .. "/.local/bin/control-menu"))

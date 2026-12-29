@@ -90,10 +90,16 @@ version and set `HYPRGLASS_PLUGIN` to its absolute library path before starting
 Hyprland to enable the configured glass presets. The regular layer blur and
 opacity rules work without the plugin.
 
-Ghostty and Nautilus use their desktop new-window actions, with command-line
-fallbacks. At login, the packaged Ghostty service starts without opening
-a window. Each new window still gets a fresh Bash session with ble.sh and
-Starship. A low-priority service also asks Linux to cache application
+Super+Enter brings a prepared Ghostty window to the active workspace and
+starts its replacement on the hidden `special:ready-terminal` workspace.
+The waiting Bash session loads ble.sh, Starship, shell settings and history
+before you press the shortcut. Each prepared window runs in its own Ghostty
+process, which exits when its last window closes. If you press the shortcut
+again while the replacement starts, the packaged Ghostty service handles
+the request. Nautilus uses its desktop new-window action with a command-line
+fallback.
+
+A low-priority service also asks Linux to cache application
 files for Ghostty, Nautilus, Firefox, Chromium and Wofi when at least 2 GiB of memory
 is available. It exits immediately after issuing the requests. Linux can
 reclaim the pages, and both browsers stay closed until launched.

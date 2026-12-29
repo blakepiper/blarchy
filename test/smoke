@@ -207,6 +207,7 @@ else
 fi
 if command -v lua >/dev/null 2>&1; then
   check "Hyprland Lua configs parse" lua -e 'assert(loadfile("config/hypr/hyprland.lua")); assert(loadfile("config/hypr/monitors.lua")); os.exit(0)'
+  check "Ghostty shortcut reuses one terminal and handles rapid launches" lua test/terminal.lua
   check "Workspace moves take priority over TTY6" lua test/workspace-keys.lua
 else
   printf 'skip: Lua parser not installed\n'

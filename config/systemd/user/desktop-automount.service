@@ -1,0 +1,10 @@
+[Unit]
+Description=Desktop automount
+PartOf=desktop-session.service
+After=desktop-session.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/udiskie --tray
+Restart=on-failure
+RestartSec=2

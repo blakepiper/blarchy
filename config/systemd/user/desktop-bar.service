@@ -1,0 +1,10 @@
+[Unit]
+Description=Desktop bar
+PartOf=desktop-session.service
+After=desktop-session.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/quickshell --path %h/.config/quickshell/shell.qml
+Restart=on-failure
+RestartSec=2

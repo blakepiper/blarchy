@@ -168,6 +168,11 @@ check "Super+S opens Desktop Settings" grep -q 'SUPER + S.*desktop-settings' "$r
 check "Hyprland loads session services on start" grep -q 'desktop-settings-idle.service hyprsunset.service' "$repo_path/config/hypr/hyprland.lua"
 check "desktop processes stop with the graphical session" grep -q '^PartOf=graphical-session.target$' \
   "$repo_path/config/systemd/user/desktop-session.service"
+for unit in desktop-{bar,notifications,automount}.service; do
+  check "session starts $unit" grep -Fq "$unit" config/systemd/user/desktop-session.service
+  check "$unit stops with session" grep -Fxq PartOf=desktop-session.service "config/systemd/user/$unit"
+  check "$unit recovers independently" grep -Fxq Restart=on-failure "config/systemd/user/$unit"
+done
 check "desktop session launcher is installed" grep -q 'desktop-session' "$repo_path/install/user.sh"
 check "monitor rules handle dock events" grep -q 'monitor.added' "$repo_path/config/hypr/monitors.lua"
 check "dock mirror rules use 8-bit output" grep -q 'bitdepth = 8' "$repo_path/config/hypr/monitors.lua"

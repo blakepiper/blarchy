@@ -1,0 +1,10 @@
+[Unit]
+Description=Desktop notifications
+PartOf=desktop-session.service
+After=desktop-session.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/mako
+Restart=on-failure
+RestartSec=2

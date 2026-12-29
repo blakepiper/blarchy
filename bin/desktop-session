@@ -10,29 +10,4 @@ if [[ ${1-} == "--wallpaper" ]]; then
   exec swaybg -c "#1a1b26"
 fi
 
-children=()
-
-start_child() {
-  "$@" &
-  children+=("$!")
-}
-
-cleanup() {
-  local child
-  for child in "${children[@]}"; do
-    kill "$child" 2>/dev/null || true
-  done
-  for child in "${children[@]}"; do
-    wait "$child" 2>/dev/null || true
-  done
-}
-
-trap cleanup EXIT
-trap 'exit 0' INT TERM
-
-start_child mako
-start_child udiskie --tray
-start_child quickshell --path "$HOME/.config/quickshell/shell.qml"
-start_child "$HOME/.local/bin/session-controls" nightlight-apply
-
-wait
+exec "$HOME/.local/bin/session-controls" nightlight-apply

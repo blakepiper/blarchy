@@ -28,11 +28,12 @@ and configures system and user defaults. Reboot to reach the SDDM login
 screen. Sign in with your Linux username and password to start Hyprland.
 Exiting Hyprland returns to SDDM. Other TTYs remain available for recovery.
 
-Run `./install.sh` again to retry a failed installation. The installer fills missing
-files under `~/.config`. It also refreshes `hypr/hyprland.lua` and
-`quickshell/shell.qml` when they match the last installed defaults or, on
-the first upgrade, the defaults shipped immediately before Super+T.
-Local edits and symlinks are preserved.
+Run `./install.sh` again to retry a failed installation. The installer fills
+missing defaults under `~/.config` and `~/.local/share`. It refreshes files
+that still match their last installed checksum. For older installations,
+it recognizes known previous defaults and adopts files matching the current
+defaults. Local edits, unknown versions and symlinks are preserved.
+Helpers in `~/.local/bin` are managed and replaced on each install.
 The installer targets fresh Arch systems, not desktop conversions.
 
 ## Packages and updates

@@ -12,66 +12,79 @@ fi
 seed_file() {
   local source_file="$1"
   local destination="$2"
-  local temporary baseline="" previous="" current="" incoming=""
+  local temporary previous="" current="" incoming legacy=""
   local -a options=(-nT)
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-setup"
+  local relative=${source_file#"$repo"/}
+  local baseline="$state/defaults/$relative.sha256"
 
-  # Recognize the last defaults shipped before checksum tracking for each file.
-  case "$source_file" in
-    "$repo/config/x-layout/timeline.css")
-      baseline="$state/x-timeline.css.sha256"
-      previous=7a5833de913fdb85121866c8c689dc99cfe842a687f1107f98a49343526b2728
-      ;;
-    "$repo/config/hypr/hyprland.lua")
-      baseline="$state/hyprland.lua.sha256"
-      previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
-      ;;
-    "$repo/config/hypr/cmatrix/lock.conf")
-      baseline="$state/cmatrix-lock.conf.sha256"
-      previous=0c87f57ed79f8536755ef381de1408524ecbbf02cd9b27530e3783795e508a90
-      ;;
-    "$repo/config/hypr/hypridle.conf")
-      baseline="$state/hypridle.conf.sha256"
-      previous=6f229c96411f7306fe3a2a866ef6558a2dfeb5fe20ef7ddd99383f4b8e1fcddf
-      ;;
-    "$repo/config/hypr/hyprlock.conf")
-      baseline="$state/hyprlock.conf.sha256"
-      previous=4a2296befa4676265890bb35e2f3746c07ebe31d9f9c318fbf4340ba88b1394f
-      ;;
-    "$repo/config/hypr/desktop-settings/background.py")
-      baseline="$state/background.py.sha256"
-      previous=9292941ad27dfd018e9ae1ac6e9ebe2c423f987492cfbdb0f1383a6845c05c3f
-      ;;
-    "$repo/config/quickshell/shell.qml")
-      baseline="$state/shell.qml.sha256"
-      previous=3ea07444f8ccce50fd855728351c44d67f397e7561429938ee19f797090b26c1
-      ;;
-  esac
-
-  if [[ -L $destination ]]; then
+  # Never replace symlinks or follow a linked directory into another tree.
+  local parent=${destination%/*}
+  while [[ $parent != "$HOME" && $parent != "/" ]]; do
+    [[ ! -L $parent ]] || return 0
+    parent=${parent%/*}
+  done
+  [[ ! -L $destination ]] || return 0
+  if [[ -L $source_file ]]; then
+    mkdir -p "$(dirname "$destination")"
+    cp -anT "$source_file" "$destination"
     return
   fi
-  if [[ -n $baseline ]]; then
-    incoming=$(sha256sum < "$source_file")
-    incoming=${incoming%% *}
+
+  # Migrate checksums from the original flat state directory.
+  case "$relative" in
+    "config/x-layout/timeline.css")
+      legacy="$state/x-timeline.css.sha256"
+      previous=7a5833de913fdb85121866c8c689dc99cfe842a687f1107f98a49343526b2728
+      ;;
+    "config/hypr/hyprland.lua")
+      legacy="$state/hyprland.lua.sha256"
+      previous=a0f1d09fe183056bc3747db756c5d1299be48146784fbc31d28963bbc4ddda39
+      ;;
+    "config/hypr/cmatrix/lock.conf")
+      legacy="$state/cmatrix-lock.conf.sha256"
+      previous=0c87f57ed79f8536755ef381de1408524ecbbf02cd9b27530e3783795e508a90
+      ;;
+    "config/hypr/hypridle.conf")
+      legacy="$state/hypridle.conf.sha256"
+      previous=6f229c96411f7306fe3a2a866ef6558a2dfeb5fe20ef7ddd99383f4b8e1fcddf
+      ;;
+    "config/hypr/hyprlock.conf")
+      legacy="$state/hyprlock.conf.sha256"
+      previous=4a2296befa4676265890bb35e2f3746c07ebe31d9f9c318fbf4340ba88b1394f
+      ;;
+    "config/hypr/desktop-settings/background.py")
+      legacy="$state/background.py.sha256"
+      previous=9292941ad27dfd018e9ae1ac6e9ebe2c423f987492cfbdb0f1383a6845c05c3f
+      ;;
+    "config/quickshell/shell.qml")
+      legacy="$state/shell.qml.sha256"
+      previous=3ea07444f8ccce50fd855728351c44d67f397e7561429938ee19f797090b26c1
+      ;;
+    "config/systemd/user/desktop-session.service")
+      previous=f54ecc6ff4bccb289286a1f4e808961109d60c147f3d906789ce0b8c597b8288
+      ;;
+  esac
+  if [[ -f $baseline ]]; then
+    previous=$(<"$baseline")
+  elif [[ -n $legacy && -f $legacy ]]; then
+    previous=$(<"$legacy")
   fi
+
+  incoming=$(sha256sum < "$source_file")
+  incoming=${incoming%% *}
   if [[ -e $destination ]]; then
-    if [[ -z $baseline || ! -f $destination ]]; then
-      return
-    fi
-    if [[ -f $baseline ]]; then
-      previous=$(<"$baseline")
-    fi
+    [[ -f $destination ]] || return 0
     current=$(sha256sum < "$destination")
     current=${current%% *}
     if [[ $current != "$previous" && $current != "$incoming" ]]; then
       printf 'Keeping local changes in %s\n' "$destination"
-      return
+      return 0
     fi
     options=(-T)
   fi
 
-  if [[ -z $baseline || $current != "$incoming" ]]; then
+  if [[ $current != "$incoming" ]]; then
     mkdir -p "$(dirname "$destination")"
     temporary=$(mktemp "$(dirname "$destination")/.seed.XXXXXX")
     if ! cp -a "$source_file" "$temporary" || ! mv "${options[@]}" "$temporary" "$destination"; then
@@ -80,8 +93,8 @@ seed_file() {
     fi
     rm -f -- "$temporary"
   fi
-  if [[ -n $baseline ]]; then
-    mkdir -p "$state"
+  if [[ ! -f $baseline || $previous != "$incoming" ]]; then
+    mkdir -p "$(dirname "$baseline")"
     temporary=$(mktemp "$state/.checksum.XXXXXX")
     printf '%s\n' "$incoming" > "$temporary"
     mv -T "$temporary" "$baseline"

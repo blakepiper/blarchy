@@ -165,11 +165,15 @@ local opaqueWindows = hl.window_rule({
   opacity = "1.0 override 1.0 override 1.0 override",
   tag = "-hyprglass_enabled",
 })
--- Floating dialogs need client alpha for transparent margins and shadows.
-local opaqueTiled = hl.window_rule({
-  name = "opaque-tiled-windows",
+-- Popups can inherit their tiled parent's RGBX override. Only discard alpha
+-- for tiled apps whose backgrounds we explicitly make translucent.
+local opaqueBackgrounds = hl.window_rule({
+  name = "opaque-client-backgrounds",
   enabled = false,
-  match = { float = false },
+  match = {
+    float = false,
+    class = "^(com[.]mitchellh[.]ghostty|org[.]local[.]DesktopSettings)$",
+  },
   force_rgbx = true,
   opaque = true,
 })
@@ -180,7 +184,7 @@ sync_bar_opacity()
 function toggle_opacity()
   local enabled = not opaqueWindows:is_enabled()
   opaqueWindows:set_enabled(enabled)
-  opaqueTiled:set_enabled(enabled)
+  opaqueBackgrounds:set_enabled(enabled)
   sync_bar_opacity()
 end
 hl.bind("SUPER + O", toggle_opacity, { description = "Toggle full opacity for windows and the top bar" })

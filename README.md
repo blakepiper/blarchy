@@ -121,7 +121,7 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Shortcut | Action |
 | --- | --- |
 | Super + T | Hide the top bar and remove window gaps on all monitors. Press again to restore both. |
-| Super + O | Make all windows and the top bar fully opaque. Press again to restore their usual transparency. |
+| Super + O | Set windows and the top bar to full opacity. Floating windows keep app-defined transparency for dialog edges and shadows. Press again to restore their usual transparency. |
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |

@@ -170,7 +170,7 @@ local opaqueWindows = hl.window_rule({
 function toggle_opacity()
   opaqueWindows:set_enabled(not opaqueWindows:is_enabled())
 end
-hl.bind("ALT + O", toggle_opacity, { description = "Toggle full opacity for all windows" })
+hl.bind("SUPER + O", toggle_opacity, { description = "Toggle full opacity for all windows" })
 
 local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
 local compact = false

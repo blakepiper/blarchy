@@ -40,6 +40,14 @@ if hl.plugin.hyprglass then
       adaptive_dim = 0.08,
     },
   })
+  hg.preset("terminal-glass", {
+    inherits = "desktop-bar-glass",
+    blur_strength = 0.18,
+    dark = {
+      tint_color = 0x1010100c,
+      saturation = 0.85,
+    },
+  })
   for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "wofi" }) do
     hg.layer(namespace, {
       preset = "desktop-bar-glass",
@@ -71,7 +79,7 @@ hl.window_rule({
 hl.window_rule({
   name = "ghostty-clear-material",
   match = { class = "^com[.]mitchellh[.]ghostty$" },
-  tag = "+hyprglass_preset_desktop-bar-glass",
+  tag = "+hyprglass_preset_terminal-glass",
 })
 
 local home = os.getenv("HOME") or ""

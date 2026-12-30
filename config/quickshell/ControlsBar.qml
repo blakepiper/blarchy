@@ -82,7 +82,7 @@ PanelWindow {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       ShapePath {
-        fillColor: "#18141414"
+        fillColor: ownerPanel.barOpaque ? "#171717" : "#18141414"
         strokeColor: "#40ffffff"
         strokeWidth: 1
         PathSvg { path: controlsCard.outline }

@@ -30,7 +30,7 @@ PanelWindow {
     height: 30 + 270 * clockGlass.expansion
     clip: true
     radius: 15
-    color: "#18141414"
+    color: ownerPanel.barOpaque ? "#171717" : "#18141414"
     border.color: "#40ffffff"
     border.width: 1
     Text {

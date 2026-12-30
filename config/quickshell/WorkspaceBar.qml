@@ -28,7 +28,7 @@ PanelWindow {
     width: 44 + workspaceList.width + 8
     height: 30
     radius: 15
-    color: "#18101827"
+    color: ownerPanel.barOpaque ? "#171717" : "#18101827"
     border.color: "#40c0caf5"
     border.width: 1
 

@@ -7,8 +7,12 @@ Scope {
   id: root
   DesktopStatus { id: status }
   property bool barHidden: false
+  property bool barOpaque: false
   IpcHandler {
     target: "bar"
+    function setOpaque(opaque: bool): void {
+      root.barOpaque = opaque
+    }
     function setHidden(hidden: bool): void {
       root.barHidden = hidden
     }
@@ -19,6 +23,7 @@ Scope {
 
     PanelWindow {
       id: panel
+      readonly property bool barOpaque: root.barOpaque
       required property var modelData
       property string activeControl: ""
       property var systemStats: ({ rows: [] })

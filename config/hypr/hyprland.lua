@@ -167,10 +167,15 @@ local opaqueWindows = hl.window_rule({
   opaque = true,
   tag = "-hyprglass_enabled",
 })
+local function sync_bar_opacity()
+  hl.exec_cmd("qs ipc call bar setOpaque " .. tostring(opaqueWindows:is_enabled()))
+end
+sync_bar_opacity()
 function toggle_opacity()
   opaqueWindows:set_enabled(not opaqueWindows:is_enabled())
+  sync_bar_opacity()
 end
-hl.bind("SUPER + O", toggle_opacity, { description = "Toggle full opacity for all windows" })
+hl.bind("SUPER + O", toggle_opacity, { description = "Toggle full opacity for windows and the top bar" })
 
 local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
 local compact = false

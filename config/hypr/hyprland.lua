@@ -157,6 +157,21 @@ hl.window_rule({
   opacity = "1.0 override 1.0 override 1.0 override",
 })
 
+-- Override both compositor opacity and client alpha, including new windows.
+local opaqueWindows = hl.window_rule({
+  name = "opaque-all-windows",
+  enabled = false,
+  match = { class = ".*" },
+  opacity = "1.0 override 1.0 override 1.0 override",
+  force_rgbx = true,
+  opaque = true,
+  tag = "-hyprglass_enabled",
+})
+function toggle_opacity()
+  opaqueWindows:set_enabled(not opaqueWindows:is_enabled())
+end
+hl.bind("ALT + O", toggle_opacity, { description = "Toggle full opacity for all windows" })
+
 local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
 local compact = false
 local function sync_bar()

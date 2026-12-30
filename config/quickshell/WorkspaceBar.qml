@@ -32,17 +32,16 @@ PanelWindow {
     border.color: "#40c0caf5"
     border.width: 1
 
-    Text {
-      x: 8.5
-      width: 22
-      height: 24
+    Image {
+      x: 6.5
+      width: 26
+      height: 26
       anchors.verticalCenter: parent.verticalCenter
-      text: "\uf303"
-      color: "#1793d1"
-      font.family: "Symbols Nerd Font Mono"
-      font.pixelSize: 20
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
+      anchors.verticalCenterOffset: -0.8
+      source: "arch-white.png"
+      sourceSize: Qt.size(64, 64)
+      fillMode: Image.PreserveAspectFit
+      mipmap: true
     }
     Rectangle {
       x: 39

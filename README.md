@@ -79,7 +79,9 @@ Neovim starts without a plugin manager or repository-provided settings.
 The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
 Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s
 36% background opacity and glass preset. Nautilus adds a darker sidebar and
-a subtle header tint. The installer preserves existing GTK styles.
+a subtle header tint. The [Frost icon theme](etc/icons/Frost) uses translucent
+silver folders and inherits other icons from Adwaita. The installer preserves
+existing GTK styles.
 
 Press **Super + Space** or **Super + D** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.

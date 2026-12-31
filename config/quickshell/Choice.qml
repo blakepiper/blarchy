@@ -7,7 +7,7 @@ ComboBox {
   implicitHeight: 36
   leftPadding: 12
   rightPadding: 32
-  font.family: Theme.uiFont
+  font.family: Theme.font
   font.pixelSize: 14
   palette.window: Theme.card
   palette.buttonText: Theme.text

@@ -36,11 +36,12 @@ Column {
     width: parent.width
     wrapMode: Text.Wrap
     textFormat: Text.PlainText
-    font.family: Theme.uiFont
+    font.family: Theme.font
     color: Theme.text
   }
   LabelText { visible: !!text; text: radio.message }
   Dialog {
+    font.family: Theme.font
     id: prompt
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -63,6 +64,7 @@ Column {
     contentItem: Column {
       spacing: Theme.gap
       Text {
+        font.family: Theme.font
         width: parent.width
         wrapMode: Text.Wrap
         textFormat: Text.PlainText

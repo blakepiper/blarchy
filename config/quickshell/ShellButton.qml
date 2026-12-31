@@ -5,7 +5,7 @@ Button {
   id: button
   property bool selected: false
   property bool quiet: false
-  font.family: Theme.uiFont
+  font.family: Theme.font
   font.pixelSize: 14
   font.weight: Font.Medium
   horizontalPadding: 15

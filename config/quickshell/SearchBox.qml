@@ -3,7 +3,7 @@ import QtQuick.Controls
 
 TextField {
   color: Theme.text
-  font.family: Theme.uiFont
+  font.family: Theme.font
   font.pixelSize: 15
   padding: 12
   placeholderTextColor: Theme.accent

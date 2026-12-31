@@ -7,7 +7,7 @@ SpinBox {
   width: 154
   implicitHeight: 36
   editable: true
-  font.family: Theme.uiFont
+  font.family: Theme.font
   font.pixelSize: 14
   palette.text: Theme.text
   textFromValue: v => v + suffix
@@ -18,6 +18,7 @@ SpinBox {
     border.color: box.activeFocus ? Theme.accent : Theme.line
   }
   component Step: Text {
+    font.family: Theme.font
     width: 34
     height: box.height
     font.pixelSize: 18

@@ -152,6 +152,9 @@ check_fail "Codex is not installed from the AUR binary package" grep -qx 'openai
   "$repo_path/install/packages" "$repo_path/install/packages-aur"
 
 check "JetBrains Mono Nerd Font is in the official package list" grep -qx 'ttf-jetbrains-mono-nerd' "$repo_path/install/packages"
+check "Quickshell uses JetBrains Mono Nerd Font" grep -Fq 'property string font: "JetBrainsMono Nerd Font"' config/quickshell/Theme.qml
+check "Hyprlock uses JetBrains Mono Nerd Font" grep -Fxq '$font = JetBrainsMono Nerd Font' config/hypr/hyprlock.conf
+check "SDDM uses JetBrains Mono Nerd Font" grep -Fq 'property string face: "JetBrainsMono Nerd Font"' etc/sddm/themes/glass/Main.qml
 check "Ghostty config uses JetBrains Mono Nerd Font Mono" grep -Fqx 'font-family = "JetBrainsMono Nerd Font Mono"' "$repo_path/config/ghostty/config"
 check_fail "old fonts are absent from the package lists" rg -n 'tamsyn-font|terminus-font-ttf' \
   "$repo_path/install/packages" "$repo_path/install/packages-aur"

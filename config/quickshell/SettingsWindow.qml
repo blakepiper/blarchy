@@ -64,7 +64,7 @@ FloatingWindow {
   readonly property bool narrow: width < 740
   component Caption: Text {
     color: Theme.text
-    font.family: Theme.uiFont
+    font.family: Theme.font
     font.pixelSize: 14
     textFormat: Text.PlainText
     wrapMode: Text.Wrap
@@ -92,7 +92,7 @@ FloatingWindow {
           x: 13
           text: win.narrow ? "" : "Settings"
           color: Theme.text
-          font.family: win.narrow ? Theme.symbols : Theme.uiFont
+          font.family: win.narrow ? Theme.symbols : Theme.font
           font.pixelSize: 20
           font.weight: Font.DemiBold
         }
@@ -127,7 +127,7 @@ FloatingWindow {
             x: 38
             visible: !win.narrow
             text: win.pages[nav.modelData]
-            font.family: Theme.uiFont
+            font.family: Theme.font
             font.pixelSize: 15
             font.weight: nav.highlighted ? Font.DemiBold : Font.Normal
             color: nav.highlighted ? Theme.accent : Theme.text
@@ -340,6 +340,7 @@ FloatingWindow {
         }
       }
       Dialog {
+        font.family: Theme.font
         id: confirmSleep
         title: "Lock and suspend?"
         modal: true

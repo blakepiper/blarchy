@@ -157,7 +157,7 @@ Column {
   Text {
     width: parent.width
     color: Theme.accent
-    font.family: Theme.uiFont
+    font.family: Theme.font
     wrapMode: Text.Wrap
     text: picker.error
     visible: !!text
@@ -171,6 +171,7 @@ Column {
     ShellButton { quiet: true; text: "Refresh displays"; onClicked: picker.refresh() }
   }
   Dialog {
+    font.family: Theme.font
     id: confirmation
     parent: Overlay.overlay
     anchors.centerIn: parent

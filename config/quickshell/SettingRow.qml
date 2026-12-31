@@ -20,7 +20,7 @@ Item {
       text: row.label
       textFormat: Text.PlainText
       wrapMode: Text.Wrap
-      font.family: Theme.uiFont
+      font.family: Theme.font
       font.pixelSize: 14
       font.weight: Font.Medium
       color: Theme.text
@@ -31,7 +31,7 @@ Item {
       text: row.detail
       textFormat: Text.PlainText
       wrapMode: Text.Wrap
-      font.family: Theme.uiFont
+      font.family: Theme.font
       font.pixelSize: 13
       color: Theme.secondary
     }

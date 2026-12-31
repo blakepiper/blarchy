@@ -6,7 +6,7 @@ Rectangle {
   color: "#1a1b26"
   property bool busy: false
   property string message: ""
-  readonly property string face: "Noto Sans"
+  readonly property string face: "JetBrainsMono Nerd Font"
 
   Connections {
     target: sddm

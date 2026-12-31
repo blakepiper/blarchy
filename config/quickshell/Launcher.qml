@@ -93,7 +93,7 @@ PanelWindow {
         visible: !results.count
         text: "No matching applications"
         color: Theme.text
-        font.family: Theme.uiFont
+        font.family: Theme.font
         font.pixelSize: 16
       }
       delegate: Rectangle {
@@ -136,7 +136,7 @@ PanelWindow {
           width: parent.width - 116
           anchors.verticalCenter: parent.verticalCenter
           color: Theme.text
-          font.family: Theme.uiFont
+          font.family: Theme.font
           font.pixelSize: 16
           font.weight: Font.Medium
           textFormat: Text.PlainText
@@ -146,6 +146,7 @@ PanelWindow {
         Text {
           anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
           text: "↵"
+          font.family: Theme.font
           visible: result.current
           color: Theme.text
           font.pixelSize: 19

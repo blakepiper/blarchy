@@ -12,7 +12,7 @@ Column {
     elide: Text.ElideRight
     textFormat: Text.PlainText
     text: group.title
-    font.family: Theme.uiFont
+    font.family: Theme.font
     font.pixelSize: 16
     font.weight: Font.DemiBold
     color: Theme.text

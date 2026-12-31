@@ -1,0 +1,23 @@
+/* Match the shell palette only in Files windows. */
+nautilus-window, window.nautilus-window {
+  --window-bg-color: #171717;
+  --window-fg-color: #ffffff;
+  --view-bg-color: #202023;
+  --view-fg-color: #ffffff;
+  --headerbar-bg-color: #171717;
+  --headerbar-fg-color: #ffffff;
+  --sidebar-bg-color: #171717;
+  --sidebar-fg-color: #c0caf5;
+  --accent-bg-color: #c0caf5;
+  --accent-fg-color: #171717;
+  --accent-color: #c0caf5;
+}
+nautilus-window headerbar button, window.nautilus-window headerbar button,
+nautilus-window entry, window.nautilus-window entry {
+  border-radius: 6px;
+}
+.nautilus-list-view row:selected,
+.nautilus-grid-view child:selected {
+  background-color: #c0caf5;
+  color: #171717;
+}

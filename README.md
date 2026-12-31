@@ -60,7 +60,7 @@ No package versions are pinned, and there is no repository self-updater.
 | Bar and controls | Quickshell |
 | Application launcher | Quickshell |
 | Quick action menus | Wofi |
-| File managers | Nautilus (Super + F) and Thunar |
+| File manager | Nautilus (Super + F) |
 | Settings | Quickshell with advanced GTK 3 controls |
 | Notifications | mako |
 | Terminal | Ghostty |
@@ -77,7 +77,7 @@ Ghostty synchronizes prompt redraws after ble.sh loads. The Linux console keeps 
 Neovim starts without a plugin manager or repository-provided settings.
 
 The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
-[Thunar styles](config/gtk-3.0/gtk.css) use the same dark surfaces, blue selection
+[Nautilus styles](config/gtk-4.0/gtk.css) use the same dark surfaces, blue selection
 and rounded controls. Existing custom GTK styles are preserved.
 
 Press **Super + Space** or **Super + D** to search installed applications by name,
@@ -132,6 +132,7 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
+| Super + W | Wallpaper picker |
 | Super + F / Super + B | Nautilus / Firefox |
 | Super + Y | YouTube web app |
 | Super + X | X web app |
@@ -191,7 +192,7 @@ manual arrangement after changing ports. Software cursors prevent leftover
 hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
-Open **Super + S → Wallpaper** to preview pictures or browse another folder.
+Press **Super + W** or open **Super + S → Wallpaper** to preview pictures or browse another folder.
 Click a thumbnail, then use Left and Right to compare images. Enter or
 **Apply wallpaper** copies the chosen image into the settings directory
 and fills all displays. The full-resolution image stays in the settings

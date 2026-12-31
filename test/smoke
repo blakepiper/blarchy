@@ -67,8 +67,8 @@ done
 check "Hyprland in official package list" grep -qx 'hyprland' "$repo_path/install/packages"
 check "Quickshell in official package list" grep -qx 'quickshell' "$repo_path/install/packages"
 check "Wofi in official package list" grep -qx 'wofi' "$repo_path/install/packages"
-check "Thunar in official package list" grep -qx thunar "$repo_path/install/packages"
-check "Thunar uses scoped GTK styles" grep -q "^\.thunar " "$repo_path/config/gtk-3.0/gtk.css"
+check "Nautilus in official package list" grep -qx nautilus "$repo_path/install/packages"
+check "Nautilus uses scoped GTK styles" grep -Fq "nautilus-window" "$repo_path/config/gtk-4.0/gtk.css"
 check "Ghostty in official package list" grep -qx 'ghostty' "$repo_path/install/packages"
 check "session preloads Ghostty without a window" grep -Fxq Wants=app-com.mitchellh.ghostty.service config/systemd/user/desktop-session.service
 check "Neovim in official package list" grep -qx 'neovim' "$repo_path/install/packages"
@@ -168,6 +168,7 @@ check "Super+Space launches applications" grep -Fq 'hl.bind("SUPER + Space", exe
 check "Super+D launches applications" grep -Fq 'hl.bind("SUPER + D", exec(launcher))' "$repo_path/config/hypr/hyprland.lua"
 check "Super+Shift+Space opens the control menu" grep -q 'SUPER + SHIFT + Space.*control-menu' "$repo_path/config/hypr/hyprland.lua"
 check "Super+S opens Desktop Settings" grep -q 'SUPER + S.*desktop-settings' "$repo_path/config/hypr/hyprland.lua"
+check "Super+W opens the wallpaper picker" grep -Fq 'hl.bind("SUPER + W", exec(home .. "/.local/bin/desktop-settings --page wallpaper")' "$repo_path/config/hypr/hyprland.lua"
 check "Hyprland loads session services on start" grep -q 'desktop-settings-idle.service hyprsunset.service' "$repo_path/config/hypr/hyprland.lua"
 check "desktop processes stop with the graphical session" grep -q '^PartOf=graphical-session.target$' \
   "$repo_path/config/systemd/user/desktop-session.service"

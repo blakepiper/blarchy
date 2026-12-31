@@ -1,6 +1,5 @@
 """Offline behavior checks for installer helpers and user setup."""
 
-import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -14,7 +13,6 @@ from unittest.mock import MagicMock, patch
 
 
 REPO = Path(__file__).resolve().parents[1]
-SCANNER_PATH = REPO / "bin/ai-usage-scanners/codex_usage_scanner.py"
 
 
 class RegressionTests(unittest.TestCase):
@@ -244,8 +242,8 @@ esac
       check=True, capture_output=True, text=True)
     self.assertEqual(console.stdout, r"[\u@\h \W]\$ ")
     for helper in (
-      "ai-usage", "control-menu", "desktop-session",
-      "desktop-settings", "desktop-settings-apply", "desktop-status", "dev",
+      "control-menu", "desktop-session",
+      "desktop-settings", "desktop-settings-apply", "desktop-status",
       "displays", "keep-awake", "screenshot", "session-controls", "settings-menu",
       "system-info",
     ):
@@ -253,11 +251,6 @@ esac
       self.assertTrue(installed.is_file(), helper)
       self.assertTrue(os.access(installed, os.X_OK), helper)
     self.assertFalse((self.root / ".local/bin/network-settings").exists())
-    self.assertEqual(
-      sorted(path.name for path in (self.root / ".local/bin/ai-usage-scanners").glob("*.py")),
-      ["codex_usage_scanner.py"],
-    )
-    self.assertFalse((self.root / ".local/bin/ai-usage-scanners/__pycache__").exists())
 
   def test_keyring_pam_rules_are_idempotent_for_tty_login(self):
     original = "# Keep the Arch authentication stack\nauth include system-local-login\n"
@@ -360,33 +353,6 @@ installer_nvidia_packages '2684 10de 1234'
       result = subprocess.run(command, env={**os.environ, **env}, capture_output=True, text=True)
       self.assertEqual(result.returncode, 0, result.stderr)
       self.assertEqual((state_home / "desktop-session/nightlight-level").read_text().strip(), level)
-
-  def test_codex_scanner_counts_latest_native_token_usage(self):
-    scanner = runpy.run_path(str(SCANNER_PATH))
-    now = dt.datetime.now(dt.timezone.utc).isoformat()
-    sessions = self.root / "sessions"
-    sessions.mkdir()
-    entry = {
-      "type": "event_msg",
-      "timestamp": now,
-      "payload": {
-        "type": "token_count",
-        "info": {
-          "last_token_usage": {
-            "input_tokens": 100,
-            "cached_input_tokens": 80,
-            "output_tokens": 20,
-          },
-        },
-      },
-    }
-    (sessions / "session.jsonl").write_text(
-      'null\n{"type":"token_count","info":1}\n' + json.dumps(entry) + "\n")
-    with patch.dict(os.environ, {"CODEX_HOME": str(self.root)}):
-      scanner["scan_native_codex_sessions"]()
-    state = scanner["scan_native_codex_sessions"].__globals__
-    self.assertEqual(state["today_total_tokens"], 120)
-    self.assertEqual(state["today_prompts"], 1)
 
 
 if __name__ == "__main__":

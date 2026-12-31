@@ -22,11 +22,10 @@ not a distribution or a branded desktop product.
   environment, second display manager, or bar.
 - SDDM launches the packaged Hyprland Wayland session.
   Keep password authentication and recovery TTYs available.
-- The terminal is Ghostty. `dev` uses tmux for project workspaces; do not add a
+- The terminal is Ghostty. Keep tmux and do not add a
   second general-purpose terminal multiplexer.
 - Neovim is vanilla and the repository's `config/nvim/init.lua` stays empty.
-- Fastfetch is the system-information command. The Codex usage helper may read
-  Codex data only; do not restore removed agent integrations.
+- Fastfetch is the system-information command.
 - Firefox policies live in `etc/firefox/policies/policies.json`. Profile-local
   defaults live in `config/firefox/` and seed missing files into Firefox
   profiles without replacing existing profile settings.
@@ -66,8 +65,8 @@ System files seed from `etc/` and converge on repository state.
 
 # Tests and verification
 
-Run `./test/smoke` for every change touching the installer, package manifests,
-desktop configs, or AI usage helper. It runs with Bash and Python 3.
+Run `./test/smoke` for every change touching the installer, package manifests, or
+desktop configs. It runs with Bash and Python 3.
 
 Full graphical acceptance happens in a disposable Arch VM installed through
 the current `./install.sh`.

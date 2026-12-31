@@ -150,7 +150,7 @@ fi
 BASHRC
 fi
 
-mkdir -p "$HOME/.local/bin" "$HOME/.local/bin/ai-usage-scanners"
+mkdir -p "$HOME/.local/bin"
 renderer=$(mktemp "$HOME/.local/bin/.cmatrix-render.XXXXXX")
 gcc -O2 "$repo/install/cmatrix-render.c" -lvterm -o "$renderer"
 chmod 755 "$renderer"
@@ -165,14 +165,12 @@ if [[ -f $picker && ! -L $picker ]]; then
   fi
 fi
 
-for helper in ai-usage cmatrix-lock control-menu desktop-session \
+for helper in cmatrix-lock control-menu desktop-session \
   desktop-settings desktop-settings-apply \
-  desktop-status dev displays keep-awake screenshot \
+  desktop-status displays keep-awake screenshot \
   session-controls settings-menu system-info; do
   cp -a "$repo/bin/$helper" "$HOME/.local/bin/$helper"
 done
-cp -a "$repo/bin/ai-usage-scanners/codex_usage_scanner.py" \
-  "$HOME/.local/bin/ai-usage-scanners/codex_usage_scanner.py"
 
 # Any web shortcut can start the shared Chromium process first.
 flags="$HOME/.config/chromium-flags.conf"

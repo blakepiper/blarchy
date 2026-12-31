@@ -45,7 +45,6 @@ shell_files=(
   "$repo_path/bin/desktop-session"
   "$repo_path/bin/desktop-settings"
   "$repo_path/bin/desktop-settings-apply"
-  "$repo_path/bin/dev"
   "$repo_path/bin/displays"
   "$repo_path/bin/keep-awake"
   "$repo_path/bin/screenshot"
@@ -158,7 +157,6 @@ check "Ghostty uses a neutral background" grep -qx 'background = #171717' "$repo
 check "Ghostty requests background blur" grep -qx "background-blur = true" "$repo_path/config/ghostty/config"
 check "Ghostty uses a translucent background" grep -Eq "^background-opacity = 0\.[0-9]*[1-9][0-9]*$" "$repo_path/config/ghostty/config"
 check "Glass rules match Ghostty" grep -Fq "com[.]mitchellh[.]ghostty" "$repo_path/config/hypr/hyprland.lua"
-check_fail "Quickshell omits the AI usage indicator" grep -rq 'ai-usage.*--json' "$repo_path/config/quickshell"
 check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/DesktopStatus.qml"
 check_fail "clipboard history is disabled" rg "cliphist|clipboard-history" config bin install/packages
 check "standard clipboard tools remain installed" grep -qx wl-clipboard install/packages
@@ -184,11 +182,10 @@ check_fail "no branded runtime names" rg -qi 'blarchy|blix' "$repo_path/bin" "$r
   "$repo_path/install/hardware.sh" "$repo_path/install/system.sh" "$repo_path/install/user.sh" "$repo_path/install/pam.sh"
 
 check "firefox policies are valid JSON" python3 -m json.tool "$repo_path/etc/firefox/policies/policies.json"
-check "AI helper and Python scanner compile" python3 -c '
+check "system-info compiles" python3 -c '
 from pathlib import Path
-root = Path(".")
-for path in [root / "bin/ai-usage", *root.glob("bin/ai-usage-scanners/*.py"), root / "bin/system-info"]:
-  compile(path.read_text(), str(path), "exec")
+path = Path("bin/system-info")
+compile(path.read_text(), str(path), "exec")
 '
 if command -v systemd-analyze >/dev/null 2>&1 && [[ -x /bin/bash && -x /usr/bin/systemd-inhibit ]]; then
   check "battery-limit unit verifies" systemd-analyze verify "$repo_path/etc/systemd/system/battery-charge-limit.service"

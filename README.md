@@ -66,7 +66,6 @@ No package versions are pinned, and there is no repository self-updater.
 | Lock and idle | hyprlock and hypridle |
 | Wallpaper | swaybg with a dark default or a custom image |
 | Editor | vanilla Neovim with an empty `init.lua` |
-| Project workspace | tmux through `dev` |
 | System information | fastfetch |
 
 The Ghostty defaults are in [`config/ghostty/config`](config/ghostty/config).

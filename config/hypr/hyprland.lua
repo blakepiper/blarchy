@@ -57,9 +57,10 @@ if hl.plugin.hyprglass then
     })
   end
 end
--- Both clients set background alpha themselves. Keep their foregrounds solid.
+-- These clients set background alpha themselves. Keep their foregrounds solid.
 for _, client in ipairs({
   { name = "ghostty", match = { class = "^com[.]mitchellh[.]ghostty$" } },
+  { name = "nautilus", match = { class = "^org[.]gnome[.]Nautilus$" } },
   { name = "settings", match = { class = "^org[.]quickshell$", title = "^Desktop Settings$" } },
 }) do
   hl.window_rule({
@@ -170,7 +171,7 @@ local opaqueBackgrounds = hl.window_rule({
   enabled = false,
   match = {
     float = false,
-    class = "^com[.]mitchellh[.]ghostty$",
+    class = "^(com[.]mitchellh[.]ghostty|org[.]gnome[.]Nautilus)$",
   },
   force_rgbx = true,
   opaque = true,

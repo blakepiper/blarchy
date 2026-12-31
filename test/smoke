@@ -161,6 +161,8 @@ check_fail "old fonts are absent from the package lists" rg -n 'tamsyn-font|term
 check "Ghostty uses a neutral background" grep -qx 'background = #171717' "$repo_path/config/ghostty/config"
 check "Ghostty requests background blur" grep -qx "background-blur = true" "$repo_path/config/ghostty/config"
 check "Ghostty uses a translucent background" grep -Eq "^background-opacity = 0\.[0-9]*[1-9][0-9]*$" "$repo_path/config/ghostty/config"
+check "Glass rules match Nautilus" grep -Fq 'name = "nautilus", match = { class = "^org[.]gnome[.]Nautilus$"' config/hypr/hyprland.lua
+check "Nautilus uses a translucent background" grep -Fq -- '--window-bg-color: rgba(23, 23, 23, 0.36);' config/gtk-4.0/gtk.css
 check "Glass rules match Ghostty" grep -Fq "com[.]mitchellh[.]ghostty" "$repo_path/config/hypr/hyprland.lua"
 check "Quickshell status helpers use absolute paths" grep -q 'HOME.*desktop-status' "$repo_path/config/quickshell/DesktopStatus.qml"
 check_fail "clipboard history is disabled" rg "cliphist|clipboard-history" config bin install/packages

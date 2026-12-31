@@ -77,9 +77,9 @@ Ghostty synchronizes prompt redraws after ble.sh loads. The Linux console keeps 
 Neovim starts without a plugin manager or repository-provided settings.
 
 The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
-Settings and the launcher match Ghostty’s 36% background opacity and glass preset.
-[Nautilus styles](config/gtk-4.0/gtk.css) use the same dark surfaces, blue selection
-and rounded controls. Existing custom GTK styles are preserved.
+Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s
+36% background opacity and glass preset. Nautilus adds a darker sidebar and
+a subtle header tint. The installer preserves existing GTK styles.
 
 Press **Super + Space** or **Super + D** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.

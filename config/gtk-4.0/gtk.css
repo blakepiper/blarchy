@@ -1,12 +1,15 @@
 /* Match the shell palette only in Files windows. */
 nautilus-window, window.nautilus-window {
-  --window-bg-color: #171717;
+  /* Tint the window once so nested views don't stack dark backgrounds. */
+  --window-bg-color: rgba(23, 23, 23, 0.36);
+  background-color: var(--window-bg-color);
   --window-fg-color: #ffffff;
-  --view-bg-color: #202023;
+  --view-bg-color: transparent;
   --view-fg-color: #ffffff;
-  --headerbar-bg-color: #171717;
+  --headerbar-bg-color: rgba(255, 255, 255, 0.05);
   --headerbar-fg-color: #ffffff;
-  --sidebar-bg-color: #171717;
+  --sidebar-bg-color: rgba(23, 23, 23, 0.22);
+  --sidebar-backdrop-color: var(--sidebar-bg-color);
   --sidebar-fg-color: #c0caf5;
   --accent-bg-color: #c0caf5;
   --accent-fg-color: #171717;

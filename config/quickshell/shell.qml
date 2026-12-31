@@ -10,10 +10,12 @@ Scope {
     monitoring: !root.barHidden || (preferences.visible && ["display", "power"].includes(preferences.page))
   }
   Launcher { id: apps }
+  WallpaperCarousel { id: wallpapers }
   SettingsWindow { id: preferences; desktop: status }
   IpcHandler {
     target: "desktop"
     function launcher(): void { apps.visible = !apps.visible }
+    function wallpaper(): void { wallpapers.visible = !wallpapers.visible }
     function settings(page: string): void { preferences.openPage(page) }
   }
   property bool barHidden: false

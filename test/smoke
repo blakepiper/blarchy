@@ -168,7 +168,7 @@ check "Super+Space launches applications" grep -Fq 'hl.bind("SUPER + Space", exe
 check "Super+D launches applications" grep -Fq 'hl.bind("SUPER + D", exec(launcher))' "$repo_path/config/hypr/hyprland.lua"
 check "Super+Shift+Space opens the control menu" grep -q 'SUPER + SHIFT + Space.*control-menu' "$repo_path/config/hypr/hyprland.lua"
 check "Super+S opens Desktop Settings" grep -q 'SUPER + S.*desktop-settings' "$repo_path/config/hypr/hyprland.lua"
-check "Super+W opens the wallpaper picker" grep -Fq 'hl.bind("SUPER + W", exec(home .. "/.local/bin/desktop-settings --page wallpaper")' "$repo_path/config/hypr/hyprland.lua"
+check "Super+W opens the wallpaper picker" grep -Fq 'hl.bind("SUPER + W", exec("qs ipc call desktop wallpaper")' "$repo_path/config/hypr/hyprland.lua"
 check "Hyprland loads session services on start" grep -q 'desktop-settings-idle.service hyprsunset.service' "$repo_path/config/hypr/hyprland.lua"
 check "desktop processes stop with the graphical session" grep -q '^PartOf=graphical-session.target$' \
   "$repo_path/config/systemd/user/desktop-session.service"

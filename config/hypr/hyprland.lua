@@ -249,7 +249,7 @@ hl.bind("SUPER + D", exec(launcher))
 hl.bind("SUPER + SHIFT + Space", exec(home .. "/.local/bin/control-menu"))
 hl.bind("SUPER + S", exec(home .. "/.local/bin/desktop-settings"),
   { description = "Open Desktop Settings" })
-hl.bind("SUPER + W", exec(home .. "/.local/bin/desktop-settings --page wallpaper"),
+hl.bind("SUPER + W", exec("qs ipc call desktop wallpaper"),
   { description = "Open wallpaper picker" })
 hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || exec nautilus"), { description = "Open Nautilus" })
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })

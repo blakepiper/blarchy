@@ -132,7 +132,7 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
 | Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
-| Super + W | Wallpaper picker |
+| Super + W | Wallpaper carousel |
 | Super + F / Super + B | Nautilus / Firefox |
 | Super + Y | YouTube web app |
 | Super + X | X web app |
@@ -192,7 +192,11 @@ manual arrangement after changing ports. Software cursors prevent leftover
 hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
-Press **Super + W** or open **Super + S → Wallpaper** to preview pictures or browse another folder.
+Press **Super + W** to browse a carousel of images from Pictures. Use Left and Right
+to move, Enter to apply, or Escape to cancel. The carousel adapts the
+[43PR wallpaper strip](https://github.com/43PR/dotfiles/tree/3a57363/.config/quickshell/modules/wallpapers).
+
+Open **Super + S → Wallpaper** to preview pictures or browse another folder.
 Click a thumbnail, then use Left and Right to compare images. Enter or
 **Apply wallpaper** copies the chosen image into the settings directory
 and fills all displays. The full-resolution image stays in the settings

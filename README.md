@@ -193,7 +193,9 @@ hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
 Press **Super + W** to browse a carousel of images from Pictures. Use Left and Right
-to move, Enter to apply, or Escape to cancel. The carousel adapts the
+to move, Enter to apply, or Escape to cancel. Private previews are cached under
+`$XDG_CACHE_HOME/desktop-wallpaper/cards` and loaded before opening. Selecting
+an image applies the full-resolution original. The carousel adapts the
 [43PR wallpaper strip](https://github.com/43PR/dotfiles/tree/3a57363/.config/quickshell/modules/wallpapers).
 
 Open **Super + S → Wallpaper** to preview pictures or browse another folder.

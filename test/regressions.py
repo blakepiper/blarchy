@@ -214,6 +214,29 @@ esac
       shell.read_page("audio", "sink", "speakers", "test")
       play.assert_called_once_with("speakers")
 
+  def test_carousel_reuses_previews_and_replaces_stale_crops(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import previews
+    try:
+      import gi
+    except ImportError:
+      self.skipTest("GdkPixbuf bindings unavailable")
+    image = self.root / "test #1.png"
+    shutil.copy(REPO / "config/quickshell/arch-white.png", image)
+    cache = self.root / "cards"
+    first = previews.prepare(self.root, cache)
+    card, = cache.glob("*.jpg")
+    self.assertEqual(first[image.name], card.as_uri())
+    stamp = card.stat().st_mtime_ns
+    self.assertEqual(first, previews.prepare(self.root, cache))
+    self.assertEqual(stamp, card.stat().st_mtime_ns)
+    os.utime(image, (10, 10))
+    self.assertNotEqual(first, previews.prepare(self.root, cache))
+    self.assertFalse(card.exists())
+    image.unlink()
+    self.assertEqual(previews.prepare(self.root, cache), {})
+    self.assertFalse(list(cache.glob("*.jpg")))
+
   def test_wallpaper_picker_local_files(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import shell

@@ -19,6 +19,22 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+  property var previews: ({})
+  Timer {
+    id: rebuild
+    interval: 150
+    onTriggered: {
+      if (builder.running) restart()
+      else builder.exec(["python3", "-B", Quickshell.shellPath("../hypr/desktop-settings/previews.py"), files.folder.toString()])
+    }
+  }
+  Process {
+    id: builder
+    stdout: StdioCollector {
+      onStreamFinished: if (text.trim()) picker.previews = JSON.parse(text)
+    }
+  }
+  onCountChanged: if (count) rebuild.restart()
   property int selection: 0
   property real position: selection
   property string error: ""
@@ -43,6 +59,7 @@ PanelWindow {
   }
   onVisibleChanged: if (visible) {
     error = ""
+    rebuild.restart()
     stage.forceActiveFocus()
   }
   FolderListModel {
@@ -83,7 +100,7 @@ PanelWindow {
     // Recycle a fixed number of cards beyond the faded edges of the strip.
     Repeater {
       id: strip
-      model: picker.visible && picker.count ? (picker.count === 1 ? 1 : 17) : 0
+      model: picker.count && (picker.visible || Object.keys(picker.previews).length) ? (picker.count === 1 ? 1 : 17) : 0
       delegate: Item {
         id: card
         required property int index
@@ -118,8 +135,10 @@ PanelWindow {
         Rectangle { anchors.fill: parent; color: Theme.raised }
         Image {
           anchors.fill: parent
-          source: picker.count ? files.get(picker.wrap(card.slot, picker.count), "fileUrl") : ""
-          sourceSize.height: Math.ceil(Math.min(stage.height * 0.52, card.step * 3.7) * picker.screen.devicePixelRatio)
+          readonly property int fileIndex: picker.wrap(card.slot, picker.count)
+          source: picker.count ? picker.previews[files.get(fileIndex, "fileName")] ||
+            (picker.visible ? files.get(fileIndex, "fileUrl") : "") : ""
+          sourceSize.height: 800
           asynchronous: true
           autoTransform: true
           fillMode: Image.PreserveAspectCrop

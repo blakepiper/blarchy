@@ -195,6 +195,16 @@ esac
     result = subprocess.check_output([REPO / "bin/desktop-settings-apply", "--help"], env=env, text=True)
     self.assertIn("display-preview", result)
 
+  def test_shell_background_matches_ghostty(self):
+    ghostty = dict(line.split(" = ", 1) for line in
+                   (REPO / "config/ghostty/config").read_text().splitlines() if " = " in line)
+    shell = REPO / "config/quickshell"
+    theme = (shell / "Theme.qml").read_text()
+    self.assertIn(f'property color surface: "{ghostty["background"]}"', theme)
+    self.assertIn(f'property real windowOpacity: {ghostty["background-opacity"]}\n', theme)
+    for window in ("SettingsWindow.qml", "Launcher.qml"):
+      self.assertIn("Theme.surface : Theme.windowGlass", (shell / window).read_text())
+
   def test_shortcuts_show_physical_keys_and_descriptions(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import hyprland

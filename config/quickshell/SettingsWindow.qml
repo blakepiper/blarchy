@@ -13,7 +13,8 @@ FloatingWindow {
   implicitWidth: 960
   implicitHeight: 740
   minimumSize: Qt.size(420, 300)
-  color: "#191a20"
+  property bool opaque: false
+  color: opaque ? Theme.surface : Theme.windowGlass
   readonly property var pages: ({
     display: "Display", wallpaper: "Wallpaper", audio: "Audio", network: "Network",
     bluetooth: "Bluetooth", power: "Power", timezone: "Time Zone", input: "Input",
@@ -74,7 +75,7 @@ FloatingWindow {
     id: sidebar
     width: win.narrow ? 68 : 200
     height: parent.height
-    color: "#202127"
+    color: win.opaque ? Theme.raised : "transparent"
     Rectangle { anchors.right: parent.right; height: parent.height; width: 1; color: Theme.line }
     ListView {
       id: navigation

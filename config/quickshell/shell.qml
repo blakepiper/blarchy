@@ -9,9 +9,9 @@ Scope {
     id: status
     monitoring: !root.barHidden || (preferences.visible && ["display", "power"].includes(preferences.page))
   }
-  Launcher { id: apps }
+  Launcher { id: apps; opaque: root.barOpaque }
   WallpaperCarousel { id: wallpapers }
-  SettingsWindow { id: preferences; desktop: status }
+  SettingsWindow { id: preferences; desktop: status; opaque: root.barOpaque }
   IpcHandler {
     target: "desktop"
     function launcher(): void { apps.visible = !apps.visible }

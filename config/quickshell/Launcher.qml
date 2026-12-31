@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 
 PanelWindow {
   id: launcher
+  property bool opaque: false
   visible: false
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
   implicitWidth: Math.min(570, screen.width - 32)
@@ -33,11 +34,7 @@ PanelWindow {
     anchors.fill: parent
     radius: 24
     antialiasing: true
-    gradient: Gradient {
-      GradientStop { position: 0; color: "#70333a49" }
-      GradientStop { position: 0.28; color: "#86181b25" }
-      GradientStop { position: 1; color: "#9610121b" }
-    }
+    color: launcher.opaque ? Theme.surface : Theme.windowGlass
     border.color: "#60ffffff"
     Rectangle {
       anchors.fill: parent

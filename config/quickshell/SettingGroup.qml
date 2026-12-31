@@ -21,8 +21,8 @@ Column {
     width: parent.width
     height: body.implicitHeight + 8
     radius: 14
-    color: Theme.card
-    border.color: "#0effffff"
+    color: "transparent"
+    border.color: Theme.line
     Column {
       id: body
       x: 18

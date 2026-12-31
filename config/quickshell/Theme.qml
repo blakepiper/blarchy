@@ -4,6 +4,9 @@ import QtQuick
 QtObject {
   readonly property color text: "#ffffff"
   readonly property color surface: "#171717"
+  // Match Ghostty's background without fading text or controls.
+  readonly property real windowOpacity: 0.36
+  readonly property color windowGlass: Qt.rgba(surface.r, surface.g, surface.b, windowOpacity)
   readonly property color raised: "#202023"
   readonly property color accent: "#c0caf5"
   readonly property color muted: "#77819d"

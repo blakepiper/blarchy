@@ -77,6 +77,7 @@ Ghostty synchronizes prompt redraws after ble.sh loads. The Linux console keeps 
 Neovim starts without a plugin manager or repository-provided settings.
 
 The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
+Settings and the launcher match Ghostty’s 36% background opacity and glass preset.
 [Nautilus styles](config/gtk-4.0/gtk.css) use the same dark surfaces, blue selection
 and rounded controls. Existing custom GTK styles are preserved.
 
@@ -127,7 +128,7 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Shortcut | Action |
 | --- | --- |
 | Super + T | Hide the top bar and remove window gaps on all monitors. Press again to restore both. |
-| Super + O | Set windows and the top bar to full opacity. Preserve menu and dialog shadows by forcing solid backgrounds only for tiled Ghostty windows. Press again to restore their usual transparency. |
+| Super + O | Set windows, the launcher, and the top bar to full opacity. Press again to restore their usual transparency. |
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |

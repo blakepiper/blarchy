@@ -1,10 +1,12 @@
 """JSON bridge for the desktop settings window."""
 import json
+import shutil
 from pathlib import Path
 import sys
 import tempfile
 from urllib.parse import unquote, urlsplit
 
+import background
 import core
 import hyprland
 
@@ -16,14 +18,26 @@ def set_wallpaper(uri):
   url = urlsplit(uri)
   if url.scheme != "file" or url.netloc:
     raise ValueError("Choose a local image.")
-  image = GdkPixbuf.Pixbuf.new_from_file(unquote(url.path)).apply_embedded_orientation()
+  source = Path(unquote(url.path))
+  original = GdkPixbuf.Pixbuf.new_from_file(str(source))
+  image = original.apply_embedded_orientation()
   target = core.config_root() / "wallpaper.png"
   target.parent.mkdir(parents=True, exist_ok=True)
   with tempfile.TemporaryDirectory(dir=target.parent) as directory:
     temporary = Path(directory) / "image.png"
-    image.savev(str(temporary), "png", ["compression"], ["2"])
+    # Most carousel images are already PNGs. Avoid recompressing those pixels.
+    with source.open("rb") as stream:
+      png = stream.read(8) == b"\x89PNG\r\n\x1a\n"
+    if png and original.get_option("orientation") in (None, "1"):
+      shutil.copyfile(source, temporary)
+    else:
+      image.savev(str(temporary), "png", ["compression"], ["1"])
     temporary.replace(target)
-  core.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
+  try:
+    background.display_copy(target, image)
+  except (core.SettingsError, OSError, ValueError) as error:
+    print(f"Could not cache wallpaper: {error}", file=sys.stderr)
+  core.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
 
 
 def read_page(page, *args):

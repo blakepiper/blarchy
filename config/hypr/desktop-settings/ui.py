@@ -771,7 +771,7 @@ class Window(Gtk.ApplicationWindow):
                 background.display_copy(path, image)
             except Exception as error:
                 print(f"Could not cache wallpaper: {error}", file=sys.stderr)
-            self.command("systemctl", "--user", "restart", "desktop-wallpaper.service")
+            self.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
 
         def apply(source):
             if self.demo:

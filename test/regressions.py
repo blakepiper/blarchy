@@ -55,6 +55,37 @@ class RegressionTests(unittest.TestCase):
     self.assertGreater(min(red, blue), 0.25)
     self.assertLess(green, 0.05)
 
+  def test_wallpaper_handoff_requires_complete_coverage(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import background
+    layer = dict(pid=12, alpha=1, w=1920, h=1080)
+    def frame(*layers):
+      return json.dumps({str(i): {"levels": {"0": [item]}} for i, item in enumerate(layers)})
+    monitors = json.dumps([{"name": "0"}, {"name": "1"}])
+    events = []
+    with patch.object(background, "display_copy", return_value="image"), \
+         patch.object(background.subprocess, "Popen") as start, \
+         patch.object(background.os, "kill", side_effect=lambda pid, sig: events.append(pid)), \
+         patch.object(background.core, "command") as run:
+      child = start.return_value
+      child.pid = 12
+      child.poll.return_value = None
+      frames = iter([frame(layer, dict(layer, alpha=0)), monitors,
+                     frame(layer, dict(layer, pid=10)), monitors,
+                     frame(layer, layer), monitors, "", "12", ""])
+      def command(*args):
+        events.append(args[0])
+        return next(frames)
+      run.side_effect = command
+      background.handoff("image", 10)
+      self.assertEqual(events, ["hyprctl"] * 6 + ["systemd-notify", "systemctl", 10, "systemctl"])
+      events.clear()
+      child.poll.return_value = 1
+      with self.assertRaises(background.core.SettingsError):
+        background.handoff("image", 10)
+      self.assertEqual(events, [])
+      child.terminate.assert_called_once()
+
   def test_wallpaper_cache_tracks_source_and_rotated_displays(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import background
@@ -173,9 +204,10 @@ esac
       self.skipTest("GdkPixbuf bindings unavailable")
     image = self.root / "sky #1.png"
     shutil.copy(REPO / "config/quickshell/arch-white.png", image)
-    with patch.object(shell.core, "config_root", return_value=self.root), patch.object(shell.core, "command") as run:
+    with patch.object(shell.core, "config_root", return_value=self.root), \
+         patch.object(shell.background, "display_copy"), patch.object(shell.core, "command") as run:
       uri = shell.read_page("wallpaper", image.as_uri())
-      run.assert_called_once_with("systemctl", "--user", "restart", "desktop-wallpaper.service")
+      run.assert_called_once_with("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
       self.assertEqual(uri, (self.root / "wallpaper.png").as_uri())
       with self.assertRaises(ValueError):
         shell.set_wallpaper("https://example.org/image.png")

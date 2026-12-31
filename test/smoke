@@ -164,8 +164,8 @@ check_fail "clipboard history is disabled" rg "cliphist|clipboard-history" confi
 check "standard clipboard tools remain installed" grep -qx wl-clipboard install/packages
 check "Super+Space uses the application launcher" grep -q 'SUPER + Space.*exec(launcher)' "$repo_path/config/hypr/hyprland.lua"
 check "application launcher uses Quickshell" grep -q 'local launcher = "qs ipc call desktop launcher' "$repo_path/config/hypr/hyprland.lua"
-check "Super+Space launches applications" grep -Fq 'hl.bind("SUPER + Space", exec(launcher))' "$repo_path/config/hypr/hyprland.lua"
-check "Super+D launches applications" grep -Fq 'hl.bind("SUPER + D", exec(launcher))' "$repo_path/config/hypr/hyprland.lua"
+check "Super+Space launches applications" grep -Fq 'hl.bind("SUPER + Space", exec(launcher),' "$repo_path/config/hypr/hyprland.lua"
+check "Super+D launches applications" grep -Fq 'hl.bind("SUPER + D", exec(launcher),' "$repo_path/config/hypr/hyprland.lua"
 check "Super+Shift+Space opens the control menu" grep -q 'SUPER + SHIFT + Space.*control-menu' "$repo_path/config/hypr/hyprland.lua"
 check "Super+S opens Desktop Settings" grep -q 'SUPER + S.*desktop-settings' "$repo_path/config/hypr/hyprland.lua"
 check "Super+W opens the wallpaper picker" grep -Fq 'hl.bind("SUPER + W", exec("qs ipc call desktop wallpaper")' "$repo_path/config/hypr/hyprland.lua"

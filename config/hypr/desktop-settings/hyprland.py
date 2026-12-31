@@ -718,6 +718,10 @@ def shortcut_reference():
     result = []
     for binding in hypr_json("binds"):
         key = binding["key"] or (f"Keycode {binding['keycode']}" if binding["keycode"] else "")
+        if 10 <= binding.get("keycode", 0) <= 19:
+            key = str((binding["keycode"] - 9) % 10)
+        elif binding.get("keycode") == 24:
+            key = "Q"
         if not key:
             continue
         chord = " + ".join([name for mask, name in modifiers if binding["modmask"] & mask] + [key])

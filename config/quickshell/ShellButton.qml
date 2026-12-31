@@ -1,24 +1,32 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 Button {
   id: button
   property bool selected: false
-  font.family: Theme.font
-  font.pixelSize: 13
-  padding: 10
-  opacity: enabled ? 1 : 0.5
+  property bool quiet: false
+  font.family: Theme.uiFont
+  font.pixelSize: 14
+  font.weight: Font.Medium
+  horizontalPadding: 15
+  verticalPadding: 8
+  hoverEnabled: true
+  opacity: enabled ? 1 : 0.45
   contentItem: Text {
     text: button.text
+    textFormat: Text.PlainText
     font: button.font
-    color: button.selected ? Theme.surface : Theme.text
+    color: button.selected ? "#171b2c" : button.quiet ? Theme.accent : Theme.text
     elide: Text.ElideRight
+    verticalAlignment: Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
   }
   background: Rectangle {
-    radius: Theme.radius
-    color: button.selected ? Theme.accent : button.hovered || button.down ? Theme.selected : Theme.hover
-    border.color: button.visualFocus ? Theme.accent : "transparent"
+    implicitHeight: 36
+    radius: 9
+    color: button.selected ? (button.hovered ? "#dbe1ff" : Theme.accent)
+      : button.down ? Theme.selected : button.hovered ? "#454854" : button.quiet ? "transparent" : Theme.field
+    border.color: button.visualFocus ? Theme.text : button.quiet ? "transparent" : Theme.line
     Behavior on color { ColorAnimation { duration: Theme.quick } }
   }
 }

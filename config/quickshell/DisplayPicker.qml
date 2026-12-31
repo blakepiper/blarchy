@@ -8,7 +8,7 @@ Column {
   required property var outputs
   signal refresh()
   width: parent.width
-  spacing: Theme.gap
+  spacing: 20
   readonly property string connected: Quickshell.screens.map(s => s.name).sort().join(",")
   onConnectedChanged: if (settle) settle.restart()
   Timer {
@@ -48,123 +48,141 @@ Column {
       picker.refresh()
     }
   }
+  ButtonGroup { id: mainGroup }
   Repeater {
     id: cards
     model: picker.outputs
-    Column {
+    SettingGroup {
       id: card
       required property var modelData
+      readonly property bool multiple: picker.outputs.length > 1
+      title: modelData.identity || modelData.name
       function settings() {
         return {name: modelData.name, enabled: active.checked, primary: primary.checked && active.checked,
-          mode: resolution.currentText, rate: rate.currentText, rotation: rotation.currentText,
+          mode: resolution.currentText, rate: rate.currentText, rotation: rotation.model[rotation.currentIndex],
           scale: scaleBox.value / 100, x: leftPos.value, y: topPos.value}
       }
-      width: picker.width
-      spacing: Theme.gap
-      Text {
-        width: parent.width
-        text: (parent.modelData.identity || parent.modelData.name) + "   " +
-          (parent.modelData.enabled ? parent.modelData.mode + "  ·  " + parent.modelData.rate + " Hz" : "Off")
-        color: Theme.text
-        font.family: Theme.font
-        wrapMode: Text.Wrap
-      }
-      Flow {
-        width: parent.width
-        spacing: Theme.gap
-        enabled: !change.running && Object.keys(card.modelData.modes).length > 0
-        ShellButton {
-          id: active
-          text: "Enabled"
-          checkable: true
-          checked: card.modelData.enabled
-          selected: checked
-        }
+      enabled: !change.running && Object.keys(modelData.modes).length > 0
+      SettingRow {
+        visible: card.multiple
+        label: card.modelData.name
+        detail: primary.checked ? "Main display" : active.checked ? "Connected" : "Off"
         ShellButton {
           id: primary
-          text: "Main"
-          enabled: active.checked
+          visible: !checked && active.checked
           checkable: true
           ButtonGroup.group: mainGroup
           checked: card.modelData.primary
-          selected: checked
+          text: "Make main"
         }
-        ComboBox {
+        SettingToggle { id: active; enabled: !primary.checked; checked: card.modelData.enabled }
+      }
+      SettingRow {
+        visible: card.multiple
+        label: "Quick layout"
+        Choice {
+          model: ["Choose layout…", "Use only this display", "Extend from here", "Mirror from here"]
+          onActivated: i => {
+            if (i) picker.preview(card.modelData.name, ["", "only", "extend", "mirror"][i])
+            currentIndex = 0
+          }
+        }
+      }
+      SettingRow {
+        visible: active.checked
+        label: "Resolution"
+        Choice {
           id: resolution
-          width: 156
           model: Object.keys(card.modelData.modes)
           currentIndex: Math.max(0, model.indexOf(card.modelData.mode))
         }
-        ComboBox {
+      }
+      SettingRow {
+        visible: active.checked
+        label: "Refresh rate"
+        ShellButton {
+          visible: rate.count > 1 && rate.currentIndex !== 0
+          text: "Fastest"
+          quiet: true
+          onClicked: rate.currentIndex = 0
+        }
+        Choice {
           id: rate
           model: (card.modelData.modes[resolution.currentText] || []).slice().sort((a,b) => Number(b) - Number(a))
           currentIndex: Math.max(0, model.indexOf(card.modelData.rate))
           displayText: currentText + " Hz"
         }
-        ShellButton { text: "Fastest"; onClicked: rate.currentIndex = 0 }
-        ComboBox {
+      }
+      SettingRow {
+        label: "Scale"
+        visible: active.checked
+        Stepper {
+          id: scaleBox
+          from: 50
+          to: 400
+          stepSize: 5
+          value: Math.round(card.modelData.scale * 100)
+          suffix: "%"
+        }
+      }
+      SettingRow {
+        label: "Rotation"
+        visible: active.checked
+        Choice {
           id: rotation
           model: ["normal", "left", "right", "inverted", "flipped", "flipped-left", "flipped-right", "flipped-inverted"]
           currentIndex: model.indexOf(card.modelData.rotation)
-        }
-        SpinBox {
-          id: scaleBox
-          from: 50; to: 400; stepSize: 5; value: Math.round(card.modelData.scale * 100)
-          textFromValue: v => v + "%"
-        }
-        SpinBox {
-          id: leftPos
-          visible: !mirror.checked
-          from: -16384; to: 16384; editable: true; value: card.modelData.x
-          textFromValue: v => "X " + v
-          valueFromText: t => parseInt(t.replace("X ", ""))
-        }
-        SpinBox {
-          id: topPos
-          visible: !mirror.checked
-          from: -16384; to: 16384; editable: true; value: card.modelData.y
-          textFromValue: v => "Y " + v
-          valueFromText: t => parseInt(t.replace("Y ", ""))
+          displayText: currentText.charAt(0).toUpperCase() + currentText.slice(1)
         }
       }
-      Flow {
-        width: parent.width
-        spacing: Theme.gap
-        enabled: !change.running && Object.keys(parent.modelData.modes).length > 0
-        visible: picker.outputs.length > 1
-        ShellButton { text: "Use only this display"; onClicked: picker.preview(parent.parent.modelData.name, "only") }
-        ShellButton { text: "Extend from here"; onClicked: picker.preview(parent.parent.modelData.name, "extend") }
-        ShellButton { text: "Mirror from here"; onClicked: picker.preview(parent.parent.modelData.name, "mirror") }
+      SettingRow {
+        visible: active.checked && card.multiple && !mirror.checked
+        label: "Horizontal position"
+        Stepper { id: leftPos; from: -16384; to: 16384; value: card.modelData.x }
+      }
+      SettingRow {
+        visible: active.checked && card.multiple && !mirror.checked
+        label: "Vertical position"
+        Stepper { id: topPos; from: -16384; to: 16384; value: card.modelData.y }
       }
     }
   }
-  ButtonGroup { id: mainGroup }
-  Flow {
-    width: parent.width
-    spacing: Theme.gap
-    enabled: !change.running
-    ShellButton {
-      id: mirror
-      text: "Mirror"
-      checkable: true
-      checked: picker.outputs.some(o => !!o.mirror)
-      selected: checked
+  SettingGroup {
+    visible: picker.outputs.length > 1
+    SettingRow {
+      label: "Mirror displays"
+      SettingToggle { id: mirror; checked: picker.outputs.some(o => !!o.mirror) }
     }
-    ShellButton { text: "Apply layout"; enabled: !!mainGroup.checkedButton; onClicked: picker.applyLayout() }
-    ShellButton { text: "Restore defaults"; onClicked: picker.request({restore: true}) }
   }
   Text {
     width: parent.width
     color: Theme.accent
-    font.family: Theme.font
+    font.family: Theme.uiFont
     wrapMode: Text.Wrap
-    text: picker.confirming ? "Keep this layout? It will revert automatically after 15 seconds." : picker.error
-    visible: text !== ""
+    text: picker.error
+    visible: !!text
   }
-  Row {
-    spacing: Theme.gap
-    ShellButton { visible: !change.running; text: "Refresh displays"; onClicked: picker.refresh() }
-    ShellButton { visible: picker.confirming; text: "Keep"; selected: true; onClicked: change.write("keep\n") }
-    ShellButton { visible: picker.confirming; text: "Revert"; onClicked: change.write("revert\n") }
+  Flow {
+    width: parent.width
+    spacing: 12
+    enabled: !change.running
+    ShellButton { text: "Apply layout"; selected: true; enabled: !!mainGroup.checkedButton; onClicked: picker.applyLayout() }
+    ShellButton { text: "Restore defaults"; onClicked: picker.request({restore: true}) }
+    ShellButton { quiet: true; text: "Refresh displays"; onClicked: picker.refresh() }
+  }
+  Dialog {
+    id: confirmation
+    parent: Overlay.overlay
+    anchors.centerIn: parent
+    modal: true
+    visible: picker.confirming
+    title: "Keep this display layout?"
+    standardButtons: Dialog.Yes | Dialog.No
+    property int seconds: 15
+    onOpened: seconds = 15
+    onAccepted: change.write("keep\n")
+    onRejected: change.write("revert\n")
+    Timer { interval: 1000; running: confirmation.visible; repeat: true; onTriggered: confirmation.seconds-- }
+    Label { text: "Reverting in " + Math.max(0, confirmation.seconds) + " seconds." }
   }
 }

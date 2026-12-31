@@ -8,7 +8,7 @@ Column {
   required property string current
   property url chosen: ""
   signal applyImage(string uri)
-  spacing: Theme.gap * 2
+  spacing: 20
   FolderListModel {
     id: pictures
     folder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
@@ -55,7 +55,7 @@ Column {
     height: count ? 90 : 0
     model: pictures
     orientation: ListView.Horizontal
-    spacing: Theme.gap
+    spacing: 12
     clip: true
     activeFocusOnTab: true
     highlightMoveDuration: Theme.motion
@@ -92,9 +92,9 @@ Column {
   }
   Flow {
     width: parent.width
-    spacing: Theme.gap
-    ShellButton { text: "Browse folder"; onClicked: folderDialog.open() }
-    ShellButton { text: "Choose image"; onClicked: fileDialog.open() }
+    spacing: 12
+    ShellButton { text: "Open folder"; quiet: true; onClicked: folderDialog.open() }
+    ShellButton { text: "Choose file"; onClicked: fileDialog.open() }
     ShellButton {
       text: "Apply wallpaper"
       selected: true

@@ -195,6 +195,23 @@ esac
     result = subprocess.check_output([REPO / "bin/desktop-settings-apply", "--help"], env=env, text=True)
     self.assertIn("display-preview", result)
 
+  def test_shortcuts_show_physical_keys_and_descriptions(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import hyprland
+    bindings = [
+      dict(key="", keycode=10, modmask=64, description="Switch to workspace 1", arg="81"),
+      dict(key="", keycode=19, modmask=65, description="Move focused window to workspace 10"),
+      dict(key="", keycode=24, modmask=65, description="Switch to TTY6"),
+      dict(key="Space", keycode=0, modmask=64, description="Search applications", arg="14"),
+    ]
+    with patch.object(hyprland, "hypr_json", return_value=bindings):
+      self.assertEqual(hyprland.shortcut_reference(), [
+        ("Super + 1", "Switch to workspace 1"),
+        ("Super + Shift + 0", "Move focused window to workspace 10"),
+        ("Super + Shift + Q", "Switch to TTY6"),
+        ("Super + Space", "Search applications"),
+      ])
+
   def test_settings_never_falls_back_to_a_second_app(self):
     qs = self.root / "qs"
     qs.write_text("#!/bin/bash\nexit 17\n")

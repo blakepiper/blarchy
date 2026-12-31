@@ -238,20 +238,20 @@ end
 hl.on("hyprland.start", prepare_terminal)
 hl.bind("SUPER + Return", open_terminal, { description = "Open Ghostty" })
 
-hl.bind("SUPER + Space", exec(launcher))
-hl.bind("SUPER + D", exec(launcher))
-hl.bind("SUPER + SHIFT + Space", exec(home .. "/.local/bin/control-menu"))
+hl.bind("SUPER + Space", exec(launcher), { description = "Search applications" })
+hl.bind("SUPER + D", exec(launcher), { description = "Search applications" })
+hl.bind("SUPER + SHIFT + Space", exec(home .. "/.local/bin/control-menu"), { description = "Open session controls" })
 hl.bind("SUPER + S", exec(home .. "/.local/bin/desktop-settings"),
   { description = "Open Desktop Settings" })
 hl.bind("SUPER + W", exec("qs ipc call desktop wallpaper"),
   { description = "Open wallpaper picker" })
 hl.bind("SUPER + F", exec("gapplication action org.gnome.Nautilus new-window || exec nautilus"), { description = "Open Nautilus" })
 hl.bind("SUPER + B", exec("firefox"), { description = "Open Firefox" })
-hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"))
+hl.bind("SUPER + SHIFT + B", exec("firefox --private-window"), { description = "Open a private Firefox window" })
 hl.bind("SUPER + Y", exec("chromium --app=https://www.youtube.com/"), { description = "Open YouTube" })
 hl.bind("SUPER + X", exec("chromium --app=https://x.com/"), { description = "Open X" })
 hl.bind("SUPER + C", exec("chromium --app=https://chatgpt.com/"), { description = "Open ChatGPT" })
-hl.bind("SUPER + Q", hl.dsp.window.close())
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close focused window" })
 -- Give an overlapping workspace move priority over the physical Q key.
 local pending_tty
 hl.bind("SUPER + SHIFT + code:24", function()
@@ -267,14 +267,14 @@ hl.bind("SUPER + SHIFT + code:24", function()
     hl.exec_cmd(home .. "/.local/bin/control-menu tty")
   end, { timeout = 180, type = "oneshot" })
 end, { description = "Switch to TTY6" })
-hl.bind("SUPER + P", hl.dsp.window.float())
-hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen())
-hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }))
-hl.bind("SUPER + N", exec(home .. "/.local/bin/session-controls nightlight-cycle"))
-hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"))
-hl.bind("switch:on:Lid Switch", exec("loginctl lock-session"))
-hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"))
-hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"))
+hl.bind("SUPER + P", hl.dsp.window.float(), { description = "Toggle floating window" })
+hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen" })
+hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }), { description = "Switch to previous workspace" })
+hl.bind("SUPER + N", exec(home .. "/.local/bin/session-controls nightlight-cycle"), { description = "Cycle night light" })
+hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"), { description = "Lock screen" })
+hl.bind("switch:on:Lid Switch", exec("loginctl lock-session"), { description = "Lock when lid closes" })
+hl.bind("SUPER + SHIFT + S", exec(home .. "/.local/bin/screenshot"), { description = "Capture region" })
+hl.bind("Print", exec(home .. "/.local/bin/screenshot --full"), { description = "Capture screen" })
 
 local function tile_focused(axis, first)
   local window = hl.get_active_window()
@@ -320,17 +320,17 @@ for _, binding in ipairs({
   { "Up", "y", true }, { "Down", "y", false },
 }) do
   local key, axis, first = table.unpack(binding)
-  hl.bind("SUPER + " .. key, hl.dsp.focus({ direction = key:lower() }))
-  hl.bind("SUPER + SHIFT + " .. key, function() tile_focused(axis, first) end)
+  hl.bind("SUPER + " .. key, hl.dsp.focus({ direction = key:lower() }), { description = "Focus window" .. " " .. key:lower() })
+  hl.bind("SUPER + SHIFT + " .. key, function() tile_focused(axis, first) end, { description = "Tile focused window" .. " " .. key:lower() })
 end
 for _, pair in ipairs({ { "Left", "-1" }, { "Right", "+1" } }) do
-  hl.bind("SUPER + CTRL + " .. pair[1], hl.dsp.focus({ monitor = pair[2] }))
-  hl.bind("SUPER + CTRL + SHIFT + " .. pair[1], hl.dsp.window.move({ monitor = pair[2] }))
+  hl.bind("SUPER + CTRL + " .. pair[1], hl.dsp.focus({ monitor = pair[2] }), { description = "Focus monitor" .. " " .. pair[1]:lower() })
+  hl.bind("SUPER + CTRL + SHIFT + " .. pair[1], hl.dsp.window.move({ monitor = pair[2] }), { description = "Move window to monitor" .. " " .. pair[1]:lower() })
 end
 -- XKB codes 10–19 are the number row (1–9, 0), independent of Shift.
 for i = 1, 10 do
   local key = "code:" .. (9 + i)
-  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
+  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), { description = "Switch to workspace " .. i })
   hl.bind("SUPER + SHIFT + " .. key, function()
     pending_tty = nil
     hl.dispatch(hl.dsp.window.move({ workspace = i }))
@@ -373,21 +373,21 @@ for _, binding in ipairs({
     { description = step > 0 and "Zoom in" or "Zoom out" })
 end
 
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move window" })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
 hl.bind("XF86AudioRaiseVolume", exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-  { repeating = true, locked = true })
+  { repeating = true, locked = true, description = "Raise volume" })
 hl.bind("XF86AudioLowerVolume", exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-  { repeating = true, locked = true })
-hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
-hl.bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioNext", exec("playerctl next"), { locked = true })
-hl.bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
+  { repeating = true, locked = true, description = "Lower volume" })
+hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, description = "Toggle mute" })
+hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, description = "Toggle microphone" })
+hl.bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true, description = "Play or pause" })
+hl.bind("XF86AudioNext", exec("playerctl next"), { locked = true, description = "Next track" })
+hl.bind("XF86AudioPrev", exec("playerctl previous"), { locked = true, description = "Previous track" })
 hl.bind("XF86MonBrightnessUp", exec("brightnessctl --class=backlight set 5%+"),
-  { repeating = true, locked = true })
+  { repeating = true, locked = true, description = "Increase brightness" })
 hl.bind("XF86MonBrightnessDown", exec("brightnessctl --class=backlight set 5%-"),
-  { repeating = true, locked = true })
+  { repeating = true, locked = true, description = "Decrease brightness" })
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("hyprctl setcursor capitaine-cursors 24")

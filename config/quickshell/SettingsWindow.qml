@@ -10,9 +10,10 @@ FloatingWindow {
   title: "Desktop Settings"
   visible: false
   onClosed: visible = false
-  implicitWidth: 880
-  implicitHeight: 650
-  color: Theme.surface
+  implicitWidth: 960
+  implicitHeight: 740
+  minimumSize: Qt.size(420, 300)
+  color: "#191a20"
   readonly property var pages: ({
     display: "Display", wallpaper: "Wallpaper", audio: "Audio", network: "Network",
     bluetooth: "Bluetooth", power: "Power", timezone: "Time Zone", input: "Input",
@@ -23,9 +24,11 @@ FloatingWindow {
   property string message: ""
   property string requested: ""
   function openPage(name) {
+    if (visible && page === name) { contentItem.Window.window.requestActivate(); return }
     dataValue = null
     page = Object.keys(pages).includes(name) ? name : "display"
     visible = true
+    scroll.contentItem.contentY = 0
     contentItem.Window.window.requestActivate()
     message = ""
     if (page === "display") desktop.refreshNightlight()
@@ -54,66 +57,129 @@ FloatingWindow {
     }
     onExited: if (win.page !== win.requested) Qt.callLater(win.refresh)
   }
+  readonly property var icons: ({
+    display: "", wallpaper: "", audio: "", network: "", bluetooth: "",
+    power: "", timezone: "", input: "", shortcuts: "", about: ""
+  })
+  readonly property bool narrow: width < 740
   component Caption: Text {
     color: Theme.text
-    font.family: Theme.font
+    font.family: Theme.uiFont
     font.pixelSize: 14
+    textFormat: Text.PlainText
     wrapMode: Text.Wrap
     width: parent.width
   }
   Rectangle {
-    width: 178
+    id: sidebar
+    width: win.narrow ? 68 : 200
     height: parent.height
-    color: Theme.raised
-    Column {
+    color: "#202127"
+    Rectangle { anchors.right: parent.right; height: parent.height; width: 1; color: Theme.line }
+    ListView {
+      id: navigation
       anchors.fill: parent
-      anchors.margins: 14
-      spacing: Theme.gap
-      Caption { text: "SETTINGS"; color: Theme.accent; height: 36; verticalAlignment: Text.AlignVCenter }
-      Repeater {
-        model: Object.keys(win.pages)
-        ShellButton {
-          required property string modelData
-          width: parent.width
-          text: win.pages[modelData]
-          selected: win.page === modelData
-          onClicked: win.openPage(modelData)
+      anchors.margins: 12
+      clip: true
+      spacing: 4
+      currentIndex: Object.keys(win.pages).indexOf(win.page)
+      model: Object.keys(win.pages)
+      header: Item {
+        width: navigation.width
+        height: 66
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          x: 13
+          text: win.narrow ? "" : "Settings"
+          color: Theme.text
+          font.family: win.narrow ? Theme.symbols : Theme.uiFont
+          font.pixelSize: 20
+          font.weight: Font.DemiBold
+        }
+      }
+      delegate: ItemDelegate {
+        id: nav
+        required property string modelData
+        required property int index
+        width: navigation.width
+        height: 44
+        highlighted: win.page === modelData
+        Accessible.name: win.pages[modelData]
+        ToolTip.visible: win.narrow && hovered
+        ToolTip.text: win.pages[modelData]
+        onClicked: win.openPage(modelData)
+        background: Rectangle {
+          radius: 10
+          color: nav.highlighted ? "#353c51" : nav.hovered ? Theme.hover : "transparent"
+          border.color: nav.visualFocus ? Theme.accent : "transparent"
+        }
+        contentItem: Item {
+          Text {
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: win.narrow ? 0 : -65
+            text: win.icons[nav.modelData]
+            font.family: Theme.symbols
+            font.pixelSize: 17
+            color: nav.highlighted ? Theme.accent : Theme.secondary
+          }
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            x: 38
+            visible: !win.narrow
+            text: win.pages[nav.modelData]
+            font.family: Theme.uiFont
+            font.pixelSize: 15
+            font.weight: nav.highlighted ? Font.DemiBold : Font.Normal
+            color: nav.highlighted ? Theme.accent : Theme.text
+          }
         }
       }
     }
   }
-  Column {
-    anchors.fill: parent
-    anchors.leftMargin: 202
-    anchors.rightMargin: 24
-    anchors.topMargin: 24
-    spacing: Theme.gap * 2
-    Caption { text: win.pages[win.page]; font.pixelSize: 24; font.bold: true }
-    Caption {
-      id: feedback
-      visible: text !== ""
-      text: backend.running ? "Working…" : win.message
-      maximumLineCount: 3
-      elide: Text.ElideRight
-      color: Theme.accent
-    }
-    ScrollView {
-      width: parent.width
-      height: Math.max(120, parent.height - 72 - (feedback.visible ? feedback.height + 12 : 0))
-      palette.base: Theme.raised
-      palette.window: Theme.surface
-      palette.text: Theme.text
-      palette.button: Theme.raised
-      palette.buttonText: Theme.text
-      palette.highlight: Theme.accent
-      palette.highlightedText: Theme.surface
-      contentWidth: availableWidth
-      clip: true
-      Column {
+  Item {
+    anchors { left: sidebar.right; top: parent.top; bottom: parent.bottom; right: parent.right }
+    Column {
+      width: Math.min(680, parent.width - (win.narrow ? 32 : 64))
+      anchors.horizontalCenter: parent.horizontalCenter
+      height: parent.height
+      spacing: 16
+      Item {
         width: parent.width
-        spacing: Theme.gap * 3
+        height: 68
+        Caption {
+          anchors.bottom: parent.bottom
+          text: win.pages[win.page]
+          font.pixelSize: 26
+          font.weight: Font.DemiBold
+        }
+        BusyIndicator {
+          running: backend.running
+          visible: running
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          width: 28
+          height: 28
+        }
+      }
+      Caption {
+        id: feedback
+        visible: text !== ""
+        text: win.message
+        maximumLineCount: 3
+        elide: Text.ElideRight
+        color: "#ffbcab"
+      }
+      ScrollView {
+        id: scroll
+        width: parent.width
+        height: Math.max(1, parent.height - 84 - (feedback.visible ? feedback.height + 16 : 0))
+        contentWidth: availableWidth
+        contentHeight: pageLoader.height + 32
+        clip: true
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         Loader {
-          width: parent.width
+          id: pageLoader
+          width: scroll.availableWidth - 10
           active: win.visible
           sourceComponent: ({
             display: displays, wallpaper: wallpapers, audio: sound, power: powerPage,
@@ -127,10 +193,30 @@ FloatingWindow {
   Component {
     id: displays
     Column {
-      spacing: 16
-      BrightnessMenu {
-        desktop: win.desktop
-        visible: desktop.brightness !== "" || desktop.canSetNightlight
+      spacing: 24
+      SettingGroup {
+        title: "Lighting"
+        visible: win.desktop.brightness !== "" || win.desktop.canSetNightlight
+        SettingRow {
+          visible: win.desktop.brightness !== ""
+          label: "Brightness"
+          detail: win.desktop.brightness + "%"
+          Level {
+            enabled: win.desktop.canSetBrightness
+            from: 1
+            value: Number(win.desktop.brightness)
+            onMoved: win.desktop.setBrightness(Math.round(value) + "%")
+          }
+        }
+        SettingRow {
+          visible: win.desktop.canSetNightlight
+          label: "Night light"
+          detail: win.desktop.nightlightLevel ? win.desktop.nightlightLevel + "% warmth" : "Off"
+          Level {
+            value: win.desktop.nightlightLevel
+            onMoved: win.desktop.setNightlight(Math.round(value))
+          }
+        }
       }
       DisplayPicker { outputs: win.dataValue || []; onRefresh: win.refresh() }
     }
@@ -146,74 +232,112 @@ FloatingWindow {
   Component {
     id: sound
     Column {
-      spacing: Theme.gap * 2
+      spacing: 24
       PwObjectTracker { objects: [Pipewire.defaultAudioSource] }
-      PwNodePeakMonitor {
-        id: meter
-        enabled: micTest.checked
-        node: micTest.checked ? Pipewire.defaultAudioSource : null
-      }
       Repeater {
         model: ["sink", "source"]
-        Column {
+        SettingGroup {
           id: devices
           required property string modelData
-          width: parent.width
-          spacing: Theme.gap
-          Caption { text: devices.modelData === "sink" ? "Output" : "Microphone" }
-          VolumeMenu {
-            audio: (devices.modelData === "sink" ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)?.audio ?? null
-          }
-          Repeater {
-            model: win.dataValue?.[devices.modelData + "s"] || []
-            ShellButton {
-              required property var modelData
-              width: parent.width
-              enabled: !backend.running
-              text: modelData.description
-              selected: win.dataValue?.[devices.modelData] === modelData.name
-              onClicked: win.refresh([devices.modelData, modelData.name])
+          readonly property bool output: modelData === "sink"
+          readonly property var options: win.dataValue?.[modelData + "s"] || []
+          readonly property var audio: (output ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)?.audio ?? null
+          title: output ? "Output" : "Microphone"
+          SettingRow {
+            label: "Device"
+            Choice {
+              width: Math.max(150, Math.min(335, pageLoader.width - 48))
+              enabled: count > 1 && !backend.running
+              model: devices.options
+              textRole: "description"
+              currentIndex: devices.options.findIndex(d => d.name === win.dataValue?.[devices.modelData])
+              displayText: count ? currentText : "No device"
+              ToolTip.visible: hovered && !!currentText
+              ToolTip.text: currentText
+              onActivated: i => win.refresh([devices.modelData, model[i].name])
             }
           }
+          SettingRow {
+            label: "Volume"
+            detail: devices.audio ? Math.round(devices.audio.volume * 100) + "%" : "Unavailable"
+            Level {
+              enabled: !!devices.audio
+              value: devices.audio ? devices.audio.volume * 100 : 0
+              onMoved: if (devices.audio) devices.audio.volume = value / 100
+            }
+          }
+          SettingRow {
+            label: "Mute"
+            SettingToggle {
+              enabled: !!devices.audio
+              checked: !!devices.audio?.muted
+              onToggled: if (devices.audio) devices.audio.muted = checked
+            }
+          }
+          SettingRow {
+            label: devices.output ? "Speaker test" : "Input level"
+            ShellButton {
+              id: test
+              enabled: !!devices.audio && !backend.running
+              checkable: !devices.output
+              text: devices.output ? "Play sound" : checked ? "Stop test" : "Test microphone"
+              onClicked: if (devices.output) win.refresh(["sink", win.dataValue.sink, "test"])
+            }
+          }
+          PwNodePeakMonitor {
+            id: meter
+            enabled: test.checked
+            node: test.checked ? Pipewire.defaultAudioSource : null
+          }
+          ProgressBar { width: parent.width; visible: test.checked; value: meter.peak }
         }
       }
-      Flow {
-        spacing: Theme.gap
-        width: parent.width
-        ShellButton {
-          text: "Test speakers"
-          enabled: !!win.dataValue?.sink && !backend.running
-          onClicked: win.refresh(["sink", win.dataValue.sink, "test"])
-        }
-        ShellButton {
-          id: micTest
-          checkable: true
-          selected: checked
-          text: checked ? "Stop microphone test" : "Test microphone"
-          enabled: !!Pipewire.defaultAudioSource
-        }
-        ShellButton { text: "Refresh devices"; onClicked: win.refresh() }
-      }
-      ProgressBar { width: parent.width; visible: micTest.checked; value: meter.peak }
+      ShellButton { text: "Refresh devices"; onClicked: win.refresh() }
     }
   }
   Component {
     id: powerPage
     Column {
-      spacing: 15
-      BatteryMenu { desktop: win.desktop; visible: desktop.battery !== "" }
-      Repeater {
-        model: win.dataValue?.batteries || []
-        Caption {
-          required property var modelData
-          text: modelData.name + "   " + modelData.status + "   " + modelData.capacity + "%" +
-            (modelData.charge_limit ? "   Charge limit " + modelData.charge_limit + "%" : "")
+      spacing: 24
+      SettingGroup {
+        title: "Battery and performance"
+        Repeater {
+          model: win.dataValue?.batteries || []
+          SettingRow {
+            required property var modelData
+            label: "Battery  ·  " + modelData.capacity + "%"
+            detail: modelData.status + (modelData.charge_limit ? "   ·   Charge limit " + modelData.charge_limit + "%" : "")
+          }
+        }
+        SettingRow {
+          label: "Power mode"
+          detail: win.desktop.profileButtons.length ? "" : "Profiles unavailable"
+          Choice {
+            visible: count > 0
+            model: win.desktop.profileButtons
+            textRole: "label"
+            currentIndex: model.findIndex(p => p.value === win.desktop.powerMode)
+            onActivated: i => win.desktop.setPowerMode(model[i].value)
+          }
         }
       }
-      Row {
-        spacing: Theme.gap
-        ShellButton { text: "Lock"; onClicked: Quickshell.execDetached([win.desktop.settingsCommand, "lock"]) }
-        ShellButton { text: "Suspend"; onClicked: confirmSleep.open() }
+      SettingGroup {
+        title: "Security"
+        SettingRow {
+          label: "CMatrix screensaver"
+          detail: win.dataValue?.autolock_error || "Lock after inactivity"
+          Choice {
+            model: (win.dataValue?.delays || []).map(d => d[1])
+            currentIndex: (win.dataValue?.delays || []).findIndex(d => d[0] === win.dataValue.autolock_seconds)
+            enabled: !!count && !backend.running && !win.dataValue?.autolock_error
+            onActivated: i => win.refresh([String(win.dataValue.delays[i][0])])
+          }
+        }
+        SettingRow {
+          label: "Session"
+          ShellButton { text: "Lock"; onClicked: Quickshell.execDetached([win.desktop.settingsCommand, "lock"]) }
+          ShellButton { text: "Suspend"; onClicked: confirmSleep.open() }
+        }
       }
       Dialog {
         id: confirmSleep
@@ -222,46 +346,40 @@ FloatingWindow {
         standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: Quickshell.execDetached([win.desktop.settingsCommand, "suspend"])
       }
-      Caption { text: "CMatrix screensaver" }
-      Caption { text: win.dataValue?.autolock_error || "Lock automatically after inactivity. Never disables automatic locking." }
-      Flow {
-        width: parent.width
-        spacing: Theme.gap
-        Repeater {
-          model: win.dataValue?.delays || []
-          ShellButton {
-            required property var modelData
-            text: modelData[1]
-            enabled: !backend.running && !win.dataValue?.autolock_error
-            selected: win.dataValue?.autolock_seconds === modelData[0]
-            onClicked: win.refresh([String(modelData[0])])
-          }
-        }
-      }
     }
   }
   Component {
     id: systemPage
     Column {
-      spacing: Theme.gap * 2
-      Repeater {
-        model: win.dataValue || []
-        Caption {
-          required property var modelData
-          text: modelData.join("    ")
+      spacing: 24
+      SettingGroup {
+        title: "Device"
+        Repeater {
+          model: win.dataValue || []
+          SettingRow {
+            required property var modelData
+            label: modelData[0]
+            Caption { width: Math.min(260, implicitWidth); text: modelData[1]; color: Theme.secondary }
+          }
         }
       }
-      SystemMenu { subscribed: win.visible && win.page === "about"; availableHeight: 400 }
+      SettingGroup {
+        title: "Live readings"
+        Repeater {
+          model: Stats.snapshot.rows
+          SettingRow {
+            required property var modelData
+            label: modelData.label
+            Caption { width: Math.min(225, implicitWidth); text: modelData.value; color: Theme.accent }
+          }
+        }
+      }
+      Component.onCompleted: Stats.subscribers++
+      Component.onDestruction: Stats.subscribers--
     }
   }
-  Component {
-    id: wifi
-    RadioPage { page: "network" }
-  }
-  Component {
-    id: bluetoothPage
-    RadioPage { page: "bluetooth" }
-  }
+  Component { id: wifi; RadioPage { page: "network" } }
+  Component { id: bluetoothPage; RadioPage { page: "bluetooth" } }
   Component {
     id: keyboard
     InputPage {
@@ -273,35 +391,60 @@ FloatingWindow {
   Component {
     id: lists
     Column {
-      spacing: Theme.gap
+      id: browser
+      spacing: 16
       property string selection: ""
       readonly property bool zones: win.page === "timezone"
-      Caption { visible: parent.zones; text: "Current zone  " + (win.dataValue?.current || "") }
+      SettingGroup {
+        visible: browser.zones
+        SettingRow {
+          label: browser.selection || win.dataValue?.current || "Time zone"
+          detail: browser.selection ? "Current zone  ·  " + win.dataValue?.current : "Current time zone"
+          ShellButton {
+            enabled: !!browser.selection && !backend.running && browser.selection !== win.dataValue?.current
+            selected: true
+            text: "Apply"
+            onClicked: win.refresh([browser.selection])
+          }
+        }
+      }
       SearchBox {
         id: filter
         width: parent.width
-        placeholderText: parent.zones ? "Search cities and regions" : "Search shortcuts"
-      }
-      ShellButton {
-        visible: parent.zones
-        enabled: !!parent.selection && !backend.running
-        text: parent.selection ? "Apply  " + parent.selection : "Select a time zone"
-        onClicked: win.refresh([parent.selection])
+        placeholderText: browser.zones ? "Search cities and regions" : "Search shortcuts"
       }
       ListView {
+        id: entries
         width: parent.width
-        height: Math.max(150, win.height - 300)
+        height: Math.max(140, scroll.height - y - 12)
         clip: true
-        model: (parent.zones ? win.dataValue?.zones || [] : Array.isArray(win.dataValue) ? win.dataValue : [])
+        ScrollBar.vertical: ScrollBar {}
+        model: (browser.zones ? win.dataValue?.zones || [] : Array.isArray(win.dataValue) ? win.dataValue : [])
           .filter(item => String(item).replace(/_/g, " ").toLowerCase().includes(filter.text.toLowerCase()))
-        delegate: ShellButton {
+        delegate: SettingRow {
+          id: parentRow
           required property var modelData
-          width: ListView.view.width
-          text: typeof modelData === "string" ? modelData : modelData.join("    ")
-          enabled: !backend.running
-          selected: modelData === ListView.view.parent.selection
-          onClicked: if (win.page === "timezone") ListView.view.parent.selection = modelData
+          width: entries.width - 12
+          label: browser.zones ? modelData.replace(/_/g, " ") : modelData[1]
+          Caption {
+            visible: !browser.zones
+            width: Math.min(230, implicitWidth)
+            text: browser.zones ? "" : modelData[0]
+            color: Theme.accent
+          }
+          RadioButton {
+            visible: browser.zones
+            checked: modelData === (browser.selection || win.dataValue?.current)
+            Accessible.name: modelData.toString()
+            onClicked: browser.selection = modelData
+          }
+          TapHandler {
+            parent: parentRow
+            enabled: browser.zones
+            onTapped: browser.selection = parentRow.modelData
+          }
         }
+        Caption { visible: !entries.count && !backend.running; text: "No matches"; color: Theme.secondary }
       }
     }
   }

@@ -18,8 +18,8 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         x: 12
         text: modelData[1]
-        color: "white"
-        font.family: "JetBrainsMono Nerd Font"
+        color: Theme.text
+        font.family: Theme.font
         font.pixelSize: 14
       }
       MouseArea {

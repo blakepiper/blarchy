@@ -15,7 +15,7 @@ PanelWindow {
   color: "transparent"
   property real expansion: calendarPopup.visible ? 1 : 0
   Behavior on expansion {
-    NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
   }
   // Keep the Wayland buffer stable; animate only the card inside it.
   implicitWidth: 264
@@ -29,9 +29,9 @@ PanelWindow {
       + (264 - centerClock.implicitWidth - 28) * clockGlass.expansion
     height: 30 + 270 * clockGlass.expansion
     clip: true
-    radius: 15
-    color: ownerPanel.barOpaque ? "#171717" : "#18141414"
-    border.color: "#40ffffff"
+    radius: Theme.panelRadius
+    color: ownerPanel.barOpaque ? Theme.surface : Theme.glass
+    border.color: Theme.border
     border.width: 1
     Text {
       id: centerClock
@@ -39,8 +39,8 @@ PanelWindow {
       y: (30 - height) / 2
       readonly property string currentTime: Qt.formatDateTime(desktop.currentDate, "HH:mm")
       text: currentTime
-      color: "white"
-      font.family: "JetBrainsMono Nerd Font"
+      color: Theme.text
+      font.family: Theme.font
       font.bold: true
       font.pixelSize: 16
 
@@ -68,13 +68,13 @@ PanelWindow {
         Rectangle {
           width: 26
           height: 26
-          radius: 6
-          color: "#15ffffff"
+          radius: Theme.radius
+          color: Theme.hover
           Text {
             anchors.centerIn: parent
             text: "‹"
-            color: "white"
-            font.family: "JetBrainsMono Nerd Font"
+            color: Theme.text
+            font.family: Theme.font
             font.pixelSize: 20
           }
           MouseArea {
@@ -88,8 +88,8 @@ PanelWindow {
           width: parent.width - 68
           height: 26
           text: Qt.formatDateTime(calendarPopup.displayedMonth, "MMMM yyyy")
-          color: "white"
-          font.family: "JetBrainsMono Nerd Font"
+          color: Theme.text
+          font.family: Theme.font
           font.bold: true
           font.pixelSize: 14
           horizontalAlignment: Text.AlignHCenter
@@ -99,13 +99,13 @@ PanelWindow {
         Rectangle {
           width: 26
           height: 26
-          radius: 6
-          color: "#15ffffff"
+          radius: Theme.radius
+          color: Theme.hover
           Text {
             anchors.centerIn: parent
             text: "›"
-            color: "white"
-            font.family: "JetBrainsMono Nerd Font"
+            color: Theme.text
+            font.family: Theme.font
             font.pixelSize: 20
           }
           MouseArea {
@@ -131,8 +131,8 @@ PanelWindow {
             Text {
               anchors.fill: parent
               text: modelData
-              color: "white"
-              font.family: "JetBrainsMono Nerd Font"
+              color: Theme.text
+              font.family: Theme.font
               font.bold: true
               font.pixelSize: 11
               horizontalAlignment: Text.AlignHCenter
@@ -163,16 +163,16 @@ PanelWindow {
               && calendarPopup.displayedMonth.getFullYear() === desktop.currentDate.getFullYear()
             width: (calendarGrid.width - 12) / 7
             height: 28
-            radius: 6
-            color: isToday ? "#38ffffff" : "transparent"
+            radius: Theme.radius
+            color: isToday ? Theme.selected : "transparent"
             border.color: isToday ? "#aaffffff" : "transparent"
             border.width: 1
 
             Text {
               anchors.fill: parent
               text: parent.inDisplayedMonth ? parent.dayNumber : ""
-              color: "white"
-              font.family: "JetBrainsMono Nerd Font"
+              color: Theme.text
+              font.family: Theme.font
               font.pixelSize: 13
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter

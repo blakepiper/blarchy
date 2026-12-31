@@ -8,17 +8,17 @@ Item {
   Text {
     visible: desktop.brightness !== ""
     text: "BRIGHTNESS"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
-    font.pixelSize: 12
+    font.pixelSize: Theme.small
   }
   Text {
     visible: desktop.brightness !== ""
     anchors.right: parent.right
     text: desktop.brightness + "%"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
     font.pixelSize: 14
   }
@@ -42,12 +42,12 @@ Item {
       width: brightnessSlider.availableWidth
       height: 6
       radius: 3
-      color: "#38ffffff"
+      color: Theme.selected
       Rectangle {
         width: brightnessSlider.visualPosition * parent.width
         height: parent.height
         radius: 3
-        color: "white"
+        color: Theme.text
       }
     }
     handle: Rectangle {
@@ -56,26 +56,26 @@ Item {
       width: 16
       height: 16
       radius: 8
-      color: "white"
-      border.color: "white"
+      color: Theme.text
+      border.color: Theme.text
     }
   }
   Text {
     visible: desktop.canSetNightlight
     y: desktop.brightness !== "" ? 66 : 0
     text: "NIGHT LIGHT"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
-    font.pixelSize: 12
+    font.pixelSize: Theme.small
   }
   Text {
     visible: desktop.canSetNightlight
     y: desktop.brightness !== "" ? 66 : 0
     anchors.right: parent.right
     text: desktop.nightlightLevel === 0 ? "OFF" : desktop.nightlightLevel + "%"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
     font.pixelSize: 14
   }
@@ -97,12 +97,12 @@ Item {
       width: nightlightSlider.availableWidth
       height: 6
       radius: 3
-      color: "#38ffffff"
+      color: Theme.selected
       Rectangle {
         width: nightlightSlider.visualPosition * parent.width
         height: parent.height
         radius: 3
-        color: "white"
+        color: Theme.text
       }
     }
     handle: Rectangle {
@@ -111,8 +111,8 @@ Item {
       width: 16
       height: 16
       radius: 8
-      color: "white"
-      border.color: "white"
+      color: Theme.text
+      border.color: Theme.text
     }
   }
 }

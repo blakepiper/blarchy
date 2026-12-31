@@ -58,8 +58,10 @@ No package versions are pinned, and there is no repository self-updater.
 | Pointer | Capitaine cursors |
 | Compositor | Hyprland |
 | Bar and controls | Quickshell |
-| Launcher and menus | Wofi |
-| Settings | GTK 3 Desktop Settings |
+| Application launcher | Quickshell |
+| Quick action menus | Wofi |
+| File managers | Nautilus (Super + F) and Thunar |
+| Settings | Quickshell with advanced GTK 3 controls |
 | Notifications | mako |
 | Terminal | Ghostty |
 | Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
@@ -74,11 +76,16 @@ The Starship prompt is configured in [`config/starship.toml`](config/starship.to
 Ghostty synchronizes prompt redraws after ble.sh loads. The Linux console keeps plain Bash.
 Neovim starts without a plugin manager or repository-provided settings.
 
-Desktop Settings is bundled in [`config/hypr/desktop-settings`](config/hypr/desktop-settings)
-and opens as a native GTK window. Its pages manage Hyprland displays and input,
-audio, networking, Bluetooth, power, the automatic lock timer, shortcuts, and system
-information. It is an in-repository Hyprland adaptation of the [Blix settings
-application](https://github.com/blakepiper/blix/tree/main/packaging/blix-settings).
+The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
+[Thunar styles](config/gtk-3.0/gtk.css) use the same dark surfaces, blue selection
+and rounded controls. Existing custom GTK styles are preserved.
+
+Press **Super + Space** or **Super + D** to search installed applications by name,
+keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.
+**Super + S** opens Desktop Settings. Its advanced controls and fallback window
+use the [GTK settings backend](config/hypr/desktop-settings), adapted from
+[Blix](https://github.com/blakepiper/blix/tree/main/packaging/blix-settings).
+The About page and bar share one sensor stream that stops when the last view closes.
 
 Open **Settings → Time Zone** with Super+S, search for a city or region,
 choose a time zone, and click **Apply**. This changes the system time zone
@@ -166,10 +173,13 @@ keyboard. Right-side modifiers are unchanged.
 
 ## Displays and dock behavior
 
-Open **Super + S → Display** and choose **Extend** to place enabled screens
-side by side, starting with the main display. **Mirror** duplicates the main
+Open **Super + S → Display** and choose **Extend from here** to place enabled screens
+side by side, starting with the main display. **Mirror from here** duplicates the main
 display. Apply and keep changes within 15 seconds to save them across reloads
-and dock reconnects. Restore defaults returns control to Hyprland.
+and dock reconnects. **Use only this display** remembers a docked preference.
+When the external screen disappears, the laptop display comes back on.
+Advanced display settings include resolution, refresh rate, rotation and scale.
+Restore defaults returns control to Hyprland.
 
 By default, the laptop mirrors the first external display at 8-bit depth.
 The external display uses Hyprland’s highest refresh mode, which may reduce
@@ -181,7 +191,9 @@ manual arrangement after changing ports. Software cursors prevent leftover
 hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
 
-**Super + S → Wallpaper** copies the chosen image into the settings directory
+Open **Super + S → Wallpaper** to preview pictures or browse another folder.
+Click a thumbnail, then use Left and Right to compare images. Enter or
+**Apply wallpaper** copies the chosen image into the settings directory
 and fills all displays. The full-resolution image stays in the settings
 directory. A private copy in the user cache is sized for the connected
 displays and refreshed after resolution changes. A separate user service

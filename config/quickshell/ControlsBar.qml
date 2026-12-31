@@ -19,14 +19,14 @@ PanelWindow {
   property real expansion: controlPopup.visible ? 1 : 0
   property real expandedWidth: ownerPanel.activeControl === "system" ? 264 : 190
   Behavior on expandedWidth {
-    NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.motion; easing.type: Easing.OutCubic }
   }
   property real menuHeight: cardColumn.implicitHeight + 24
   Behavior on expansion {
-    NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
   }
   Behavior on menuHeight {
-    NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.motion; easing.type: Easing.OutCubic }
   }
   // The input mask follows the card, including when the menu is closed.
   implicitWidth: Math.max(264, controlsRow.implicitWidth + 24)
@@ -47,7 +47,7 @@ PanelWindow {
     readonly property real tabCenter: controlsRow.x + tabOffset
     property real tabOffset: selectedButton.x + selectedButton.width / 2
     Behavior on tabOffset {
-      NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+      NumberAnimation { duration: Theme.motion; easing.type: Easing.OutCubic }
     }
     // Keep the menu edge flat while joining the selected tab without a seam.
     readonly property string outline: {
@@ -82,8 +82,8 @@ PanelWindow {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       ShapePath {
-        fillColor: ownerPanel.barOpaque ? "#171717" : "#18141414"
-        strokeColor: "#40ffffff"
+        fillColor: ownerPanel.barOpaque ? Theme.surface : Theme.glass
+        strokeColor: Theme.border
         strokeWidth: 1
         PathSvg { path: controlsCard.outline }
       }
@@ -175,7 +175,7 @@ PanelWindow {
       }
       SystemMenu {
         visible: ownerPanel.activeControl === "system"
-        stats: ownerPanel.systemStats
+        subscribed: controlPopup.visible && ownerPanel.activeControl === "system"
         availableHeight: controlsGlass.height
       }
       BatteryMenu {

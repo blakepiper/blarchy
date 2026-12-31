@@ -6,6 +6,7 @@ import Quickshell.Services.UPower
 
 Scope {
   id: root
+  required property bool monitoring
   readonly property int barHeight: 36
   readonly property string settingsCommand: Quickshell.env("HOME") + "/.local/bin/desktop-settings-apply"
 
@@ -58,7 +59,6 @@ Scope {
   Process {
     id: statusProcess
     command: [Quickshell.env("HOME") + "/.local/bin/desktop-status"]
-    running: true
     stdout: StdioCollector {
       onStreamFinished: {
         const status = {};
@@ -78,10 +78,12 @@ Scope {
     }
   }
 
+  onMonitoringChanged: if (monitoring) updateStatus.restart()
+  Component.onCompleted: if (monitoring) updateStatus.restart()
   Timer {
     id: updateStatus
     interval: 80
-    onTriggered: statusProcess.running = true
+    onTriggered: if (root.monitoring) statusProcess.running = true
   }
   Connections {
     target: UPower.displayDevice
@@ -97,7 +99,7 @@ Scope {
   Process {
     id: deviceEvents
     command: ["udevadm", "monitor", "--udev", "--subsystem-match=backlight", "--subsystem-match=power_supply"]
-    running: true
+    running: root.monitoring
     stdout: SplitParser {
       onRead: data => { if (data.startsWith("UDEV")) updateStatus.restart(); }
     }
@@ -105,7 +107,7 @@ Scope {
   // Reconcile missed events, including devices without a working event source.
   Timer {
     interval: deviceEvents.running && (!root.battery || UPower.displayDevice.ready) ? 60000 : 5000
-    running: true
+    running: root.monitoring
     repeat: true
     onTriggered: updateStatus.restart()
   }

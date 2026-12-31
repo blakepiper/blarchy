@@ -134,6 +134,52 @@ esac
     self.assertNotIn("SwitchTo", unavailable)
     self.assertNotIn("SwitchTo", run("signout"))
 
+  def test_quick_layout_recovers_without_losing_docked_choice(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import hyprland
+    panel = dict(name="panel", identity="Internal", enabled=True, rotation="normal", scale=1.5,
+                 mode="1920x1080", rate="60", modes={"1920x1080": ["60"]})
+    dock = dict(panel, name="external", identity="External", scale=1)
+    live = [panel, dock]
+    saved = hyprland.validate_display(hyprland.quick_layout(live, "external", "only"), live)
+    disabled = dict(panel, enabled=False, mode=None, rate=None)
+    self.assertTrue(hyprland.saved_display([disabled], saved)["outputs"][0]["enabled"])
+    restored = hyprland.saved_display([panel, dict(dock, name="new")], saved)
+    self.assertFalse(restored["outputs"][0]["enabled"])
+    self.assertTrue(restored["outputs"][1]["primary"])
+    extended = hyprland.quick_layout(live, "panel", "extend")
+    self.assertEqual(extended["outputs"][1]["x"], 1280)
+    with patch.object(hyprland, "outputs", return_value=[disabled]), patch.object(hyprland, "hypr_change") as change:
+      hyprland.restore_display(saved["outputs"])
+    self.assertIn('output = "panel", disabled = false', change.call_args.args[1])
+
+  def test_settings_dispatch_preserves_page_and_runtime(self):
+    qs = self.root / "qs"
+    qs.write_text('#!/bin/bash\nprintf "%s " "$@"\n')
+    qs.chmod(0o755)
+    env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}")
+    for args, page in (([], "display"), (["--page", "input"], "input")):
+      output = subprocess.check_output([REPO / "bin/desktop-settings", *args], env=env, text=True)
+      self.assertEqual(output.strip(), f"ipc call desktop settings {page}")
+    result = subprocess.check_output([REPO / "bin/desktop-settings-apply", "--help"], env=env, text=True)
+    self.assertIn("display-preview", result)
+
+  def test_wallpaper_picker_local_files(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import shell
+    try:
+      import gi
+    except ImportError:
+      self.skipTest("GdkPixbuf bindings unavailable")
+    image = self.root / "sky #1.png"
+    shutil.copy(REPO / "config/quickshell/arch-white.png", image)
+    with patch.object(shell.core, "config_root", return_value=self.root), patch.object(shell.core, "command") as run:
+      uri = shell.read_page("wallpaper", image.as_uri())
+      run.assert_called_once_with("systemctl", "--user", "restart", "desktop-wallpaper.service")
+      self.assertEqual(uri, (self.root / "wallpaper.png").as_uri())
+      with self.assertRaises(ValueError):
+        shell.set_wallpaper("https://example.org/image.png")
+
   def test_extended_display_from_integer_scale_mirror(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import hyprland

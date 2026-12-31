@@ -16,10 +16,10 @@ Item {
     width: 24
     height: 24
     scale: hit.pressed ? 0.72 : hit.containsMouse ? 0.91 : 0.81
-    Behavior on scale { NumberAnimation { duration: 110 } }
+    Behavior on scale { NumberAnimation { duration: Theme.quick } }
     preferredRendererType: Shape.CurveRenderer
     ShapePath {
-      fillColor: "white"
+      fillColor: Theme.text
       strokeWidth: -1
       fillRule: ShapePath.OddEvenFill
       PathSvg { path: control.outline }

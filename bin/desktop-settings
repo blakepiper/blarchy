@@ -2,6 +2,14 @@
 
 set -euo pipefail
 
+if (( $# == 0 )); then
+  qs ipc call desktop settings display && exit 0
+elif (( $# == 2 )) && [[ $1 == "--page" ]]; then
+  qs ipc call desktop settings "$2" && exit 0
+elif [[ ${1-} == "--advanced" ]]; then
+  shift
+fi
+
 launcher=$(readlink -f -- "${BASH_SOURCE[0]}")
 settings_dir=${DESKTOP_SETTINGS_DIR:-${launcher%/*}/../config/hypr/desktop-settings}
 if [[ ! -f $settings_dir/main.py ]]; then

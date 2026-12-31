@@ -27,8 +27,8 @@ PanelWindow {
     anchors.verticalCenter: parent.verticalCenter
     width: 44 + workspaceList.width + 8
     height: 30
-    radius: 15
-    color: ownerPanel.barOpaque ? "#171717" : "#18101827"
+    radius: Theme.panelRadius
+    color: ownerPanel.barOpaque ? Theme.surface : Theme.glass
     border.color: "#40c0caf5"
     border.width: 1
 
@@ -83,8 +83,8 @@ PanelWindow {
           id: workspaceLabel
           anchors.centerIn: parent
           text: workspaceButton.workspaceName
-          color: workspaceButton.workspaceId === workspaceGlass.currentWorkspaceId ? "#ffffff" : workspaceMouse.containsMouse ? "#c0caf5" : "#77819d"
-          font.family: "JetBrainsMono Nerd Font"
+          color: workspaceButton.workspaceId === workspaceGlass.currentWorkspaceId ? Theme.text : workspaceMouse.containsMouse ? Theme.accent : Theme.muted
+          font.family: Theme.font
           font.bold: true
           font.pixelSize: 16
         }

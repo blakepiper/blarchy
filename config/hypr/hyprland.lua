@@ -48,7 +48,7 @@ if hl.plugin.hyprglass then
       saturation = 0.85,
     },
   })
-  for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "wofi" }) do
+  for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "wofi", "desktop-launcher" }) do
     hg.layer(namespace, {
       preset = "desktop-bar-glass",
       mask_mode = "contour",
@@ -130,7 +130,7 @@ hl.layer_rule({
   blur = true,
   ignore_alpha = 0.0,
 })
-for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass" }) do
+for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "desktop-launcher" }) do
   hl.layer_rule({
     name = namespace,
     match = { namespace = "^" .. namespace .. "$" },
@@ -189,7 +189,7 @@ function toggle_opacity()
 end
 hl.bind("SUPER + O", toggle_opacity, { description = "Toggle full opacity for windows and the top bar" })
 
-local launcher = "wofi --show drun --allow-images --prompt 'Search applications'"
+local launcher = "qs ipc call desktop launcher"
 local compact = false
 local function sync_bar()
   hl.exec_cmd("qs ipc call bar setHidden " .. tostring(compact))

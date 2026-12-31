@@ -7,17 +7,17 @@ Item {
   height: 62
   Text {
     text: "VOLUME"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
-    font.pixelSize: 12
+    font.pixelSize: Theme.small
   }
   Text {
     anchors.right: muteButton.left
     anchors.rightMargin: 7
     text: audio ? Math.round(audio.volume * 100) + "%" : "--"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
     font.pixelSize: 14
   }
@@ -27,13 +27,13 @@ Item {
     y: -3
     width: 46
     height: 23
-    radius: 6
+    radius: Theme.radius
     color: audio && audio.muted ? "#42ffffff" : "#18ffffff"
     Text {
       anchors.centerIn: parent
       text: audio && audio.muted ? "MUTED" : "MUTE"
-      color: "white"
-      font.family: "JetBrainsMono Nerd Font"
+      color: Theme.text
+      font.family: Theme.font
       font.bold: true
       font.pixelSize: 11
     }
@@ -59,12 +59,12 @@ Item {
       width: volumeSlider.availableWidth
       height: 6
       radius: 3
-      color: "#38ffffff"
+      color: Theme.selected
       Rectangle {
         width: volumeSlider.visualPosition * parent.width
         height: parent.height
         radius: 3
-        color: "white"
+        color: Theme.text
       }
     }
     handle: Rectangle {
@@ -73,8 +73,8 @@ Item {
       width: 16
       height: 16
       radius: 8
-      color: "white"
-      border.color: "white"
+      color: Theme.text
+      border.color: Theme.text
     }
   }
 }

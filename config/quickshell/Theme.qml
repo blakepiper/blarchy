@@ -1,0 +1,22 @@
+pragma Singleton
+import QtQuick
+
+QtObject {
+  readonly property color text: "#ffffff"
+  readonly property color surface: "#171717"
+  readonly property color raised: "#202023"
+  readonly property color accent: "#c0caf5"
+  readonly property color muted: "#77819d"
+  readonly property color selected: "#38ffffff"
+  readonly property color hover: "#15ffffff"
+  readonly property color border: "#40ffffff"
+  readonly property color glass: "#18141414"
+  readonly property string font: "JetBrainsMono Nerd Font"
+  readonly property int small: 12
+  readonly property int gap: 6
+  readonly property int radius: 6
+  readonly property int panelRadius: 15
+  readonly property int quick: 110
+  readonly property int motion: 240
+  readonly property int slow: 300
+}

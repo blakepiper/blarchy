@@ -7,16 +7,16 @@ Item {
 
   Text {
     text: "BATTERY"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
-    font.pixelSize: 12
+    font.pixelSize: Theme.small
   }
   Text {
     anchors.right: parent.right
     text: desktop.battery + "%"
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
+    color: Theme.text
+    font.family: Theme.font
     font.bold: true
     font.pixelSize: 14
   }
@@ -25,21 +25,21 @@ Item {
     width: parent.width
     height: 6
     radius: 3
-    color: "#38ffffff"
+    color: Theme.selected
     Rectangle {
       width: Math.max(0, Math.min(1, Number(desktop.battery) / 100)) * parent.width
       height: parent.height
       radius: 3
-      color: "white"
+      color: Theme.text
     }
   }
   Text {
     y: 34
     width: parent.width
     text: desktop.batteryEta
-    color: "white"
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 12
+    color: Theme.text
+    font.family: Theme.font
+    font.pixelSize: Theme.small
     elide: Text.ElideRight
   }
   Column {
@@ -53,8 +53,8 @@ Item {
         required property var modelData
         width: modeColumn.width
         height: 24
-        radius: 6
-        color: desktop.powerMode === modelData.value ? "#38ffffff" : "#15ffffff"
+        radius: Theme.radius
+        color: desktop.powerMode === modelData.value ? Theme.selected : Theme.hover
         border.color: desktop.powerMode === modelData.value ? "#aaffffff" : "#33ffffff"
         border.width: 1
         Text {
@@ -62,10 +62,10 @@ Item {
           anchors.leftMargin: 8
           anchors.verticalCenter: parent.verticalCenter
           text: modelData.label
-          color: "white"
-          font.family: "JetBrainsMono Nerd Font"
+          color: Theme.text
+          font.family: Theme.font
           font.bold: true
-          font.pixelSize: 12
+          font.pixelSize: Theme.small
         }
         MouseArea {
           anchors.fill: parent

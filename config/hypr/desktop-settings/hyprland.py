@@ -241,13 +241,40 @@ def restore_display(snapshot):
     names = {item["name"] for item in available}
     active = {item["name"] for item in snapshot if item["enabled"] and item["name"] in names and item["mode"]}
     if not active:
-        hypr_change("reload")
+        # A dock can disappear mid-preview while the managed marker suppresses
+        # the compositor's automatic rules. Enable a real output immediately.
+        fallback = next((item for item in available if item["modes"]), None)
+        if fallback:
+            name = lua_string(fallback["name"])
+            hypr_change("eval", f'hl.monitor({{ output = {name}, disabled = false, mode = "preferred", '
+                        'position = "auto", scale = "auto", mirror = "" })')
+        else:
+            hypr_change("reload")
         return
     original = [
         {**item, "mirror": item["mirror"] if item.get("mirror") in active else None}
         for item in snapshot if item["name"] in names and (not item["enabled"] or item["mode"])
     ]
     apply_display(original)
+
+
+def quick_layout(available, source, layout):
+    if layout not in ("only", "mirror", "extend"):
+        raise SettingsError("Unknown display layout.")
+    items = []
+    x = 0
+    for output in sorted(available, key=lambda item: item["name"] != source):
+        if not output["modes"]:
+            continue
+        primary = output["name"] == source
+        mode = preferred_mode(output)
+        rate = choose_rate(output, mode, output["rate"])
+        items.append(dict(name=output["name"], mode=mode, rate=rate, primary=primary,
+                          enabled=primary or layout != "only", rotation=output["rotation"],
+                          scale=output["scale"], x=x, y=0))
+        if layout == "extend":
+            x += mode_size(mode, output["rotation"], output["scale"])[0]
+    return {"layout": "mirror" if layout == "mirror" else "extend", "outputs": items}
 
 
 def preview_display(request, input_stream=sys.stdin, output_stream=sys.stdout, seconds=15):
@@ -260,7 +287,12 @@ def preview_display(request, input_stream=sys.stdin, output_stream=sys.stdout, s
             previous = outputs()
             restoring_defaults = request.get("restore", False)
             if not restoring_defaults:
-                plan = validate_display(request.get("plan"), previous)
+                plan = request.get("plan")
+                if "source" in request:
+                    if sorted(request.get("connected", [])) != sorted(item["name"] for item in previous):
+                        raise SettingsError("Displays changed. Refresh and try again.")
+                    plan = quick_layout(previous, request["source"], request.get("layout"))
+                plan = validate_display(plan, previous)
             managed = marker.exists()
             kept = False
 

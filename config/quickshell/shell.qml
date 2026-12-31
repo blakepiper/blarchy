@@ -5,7 +5,17 @@ import Quickshell.Io
 
 Scope {
   id: root
-  DesktopStatus { id: status }
+  DesktopStatus {
+    id: status
+    monitoring: !root.barHidden || (preferences.visible && ["display", "power"].includes(preferences.page))
+  }
+  Launcher { id: apps }
+  SettingsWindow { id: preferences; desktop: status }
+  IpcHandler {
+    target: "desktop"
+    function launcher(): void { apps.visible = !apps.visible }
+    function settings(page: string): void { preferences.openPage(page) }
+  }
   property bool barHidden: false
   property bool barOpaque: false
   IpcHandler {
@@ -26,16 +36,6 @@ Scope {
       readonly property bool barOpaque: root.barOpaque
       required property var modelData
       property string activeControl: ""
-      property var systemStats: ({ rows: [] })
-      Process {
-        command: [Quickshell.env("HOME") + "/.local/bin/system-info"]
-        running: controlsState.visible && panel.activeControl === "system"
-        stdout: SplitParser {
-          onRead: data => {
-            try { panel.systemStats = JSON.parse(data); } catch (error) { console.warn("Invalid system info:", error); }
-          }
-        }
-      }
       readonly property bool menuOpen: controlsState.visible
       function toggleControl(name) {
         if (name === "battery" && status.hasSettings) status.refreshPowerMode();

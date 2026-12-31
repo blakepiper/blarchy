@@ -71,6 +71,7 @@ check "Nautilus in official package list" grep -qx nautilus "$repo_path/install/
 check "Nautilus uses scoped GTK styles" grep -Fq "nautilus-window" "$repo_path/config/gtk-4.0/gtk.css"
 check "Frost inherits Adwaita icons" grep -Fxq "Inherits=Adwaita" etc/icons/Frost/index.theme
 check "Frost includes a folder icon" test -s etc/icons/Frost/scalable/places/folder.svg
+check "Frost includes the Desktop folder" test -s etc/icons/Frost/scalable/places/user-desktop.svg
 check "Ghostty in official package list" grep -qx 'ghostty' "$repo_path/install/packages"
 check "session preloads Ghostty without a window" grep -Fxq Wants=app-com.mitchellh.ghostty.service config/systemd/user/desktop-session.service
 check "Neovim in official package list" grep -qx 'neovim' "$repo_path/install/packages"

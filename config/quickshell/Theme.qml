@@ -11,6 +11,12 @@ QtObject {
   readonly property color hover: "#15ffffff"
   readonly property color border: "#40ffffff"
   readonly property color glass: "#18141414"
+  readonly property string uiFont: "Noto Sans"
+  readonly property string symbols: "Symbols Nerd Font Mono"
+  readonly property color secondary: "#afb4c2"
+  readonly property color line: "#18ffffff"
+  readonly property color field: "#34363e"
+  readonly property color card: "#24252b"
   readonly property string font: "JetBrainsMono Nerd Font"
   readonly property int small: 12
   readonly property int gap: 6

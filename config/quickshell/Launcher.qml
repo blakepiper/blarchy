@@ -7,8 +7,8 @@ PanelWindow {
   id: launcher
   visible: false
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-  implicitWidth: Math.min(560, screen.width - 32)
-  implicitHeight: Math.min(460, screen.height - 56)
+  implicitWidth: Math.min(570, screen.width - 32)
+  implicitHeight: 88 + 58 * Math.max(2, Math.min(7, Math.floor((screen.height - 150) / 58)))
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: "desktop-launcher"
@@ -29,23 +29,50 @@ PanelWindow {
     entry.execute()
   }
   Rectangle {
+    id: glass
     anchors.fill: parent
-    color: Theme.surface
-    border.color: Theme.border
-    radius: Theme.panelRadius
+    radius: 24
+    antialiasing: true
+    gradient: Gradient {
+      GradientStop { position: 0; color: "#70333a49" }
+      GradientStop { position: 0.28; color: "#86181b25" }
+      GradientStop { position: 1; color: "#9610121b" }
+    }
+    border.color: "#60ffffff"
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: 2
+      radius: 22
+      color: "transparent"
+      border.color: "#18ffffff"
+    }
+    Text {
+      x: 26
+      y: 24
+      font.family: Theme.symbols
+      font.pixelSize: 21
+      color: Theme.accent
+      text: ""
+    }
     SearchBox {
       id: search
-      anchors { top: parent.top; left: parent.left; right: parent.right; margins: 16 }
+      anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 60; rightMargin: 24 }
+      height: 70
+      padding: 0
+      font.pixelSize: 21
       placeholderText: "Search applications"
+      placeholderTextColor: "#ccffffff"
+      background: Item {}
       onTextChanged: results.currentIndex = 0
       Keys.onEscapePressed: launcher.visible = false
       Keys.onDownPressed: results.incrementCurrentIndex()
       Keys.onUpPressed: results.decrementCurrentIndex()
       onAccepted: launcher.launch(results.model[results.currentIndex])
     }
+    Rectangle { x: 20; y: 69; width: parent.width - 40; height: 1; color: "#35ffffff" }
     ListView {
       id: results
-      anchors { top: search.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 }
+      anchors { top: search.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; margins: 10; topMargin: 8 }
       clip: true
       keyNavigationWraps: true
       highlightMoveDuration: Theme.quick
@@ -57,40 +84,78 @@ PanelWindow {
         ).sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) -
           Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))
       }
-      onModelChanged: currentIndex = 0
+      onModelChanged: {
+        currentIndex = count ? 0 : -1
+        positionViewAtBeginning()
+      }
       Text {
+        anchors.centerIn: parent
         visible: !results.count
         text: "No matching applications"
-        color: Theme.accent
-        font.family: Theme.font
+        color: Theme.text
+        font.family: Theme.uiFont
+        font.pixelSize: 16
       }
       delegate: Rectangle {
+        id: result
         required property var modelData
+        readonly property bool current: ListView.isCurrentItem
         width: results.width
-        height: 48
-        radius: Theme.radius
-        color: ListView.isCurrentItem ? Theme.selected : mouse.containsMouse ? Theme.hover : "transparent"
+        height: 58
+        radius: 14
+        clip: true
+        color: current ? "#35dbe6ff" : mouse.containsMouse ? Theme.hover : "transparent"
+        border.color: current ? "#38ffffff" : "transparent"
         Image {
-          x: 10
+          id: icon
+          x: 14
+          width: 34
+          height: 34
           anchors.verticalCenter: parent.verticalCenter
-          sourceSize.width: 28
-          sourceSize.height: 28
-          source: Quickshell.iconPath(parent.modelData.icon || "", true) || "arch-white.png"
+          sourceSize: Qt.size(68, 68)
+          fillMode: Image.PreserveAspectFit
+          mipmap: true
+          source: Quickshell.iconPath(result.modelData.icon || "", true)
         }
         Text {
-          x: 52
-          width: parent.width - 64
+          anchors.centerIn: icon
+          visible: icon.status === Image.Error || icon.status === Image.Null
+          font.family: Theme.symbols
+          font.pixelSize: 23
+          color: Theme.accent
+          text: {
+            const key = result.modelData.icon || ""
+            if (key.includes("network")) return ""
+            if (key.includes("theme")) return ""
+            if (key.includes("preferences")) return ""
+            return ""
+          }
+        }
+        Text {
+          x: 64
+          width: parent.width - 116
           anchors.verticalCenter: parent.verticalCenter
           color: Theme.text
-          font.family: Theme.font
-          text: parent.modelData.name
+          font.family: Theme.uiFont
+          font.pixelSize: 16
+          font.weight: Font.Medium
+          textFormat: Text.PlainText
+          text: result.modelData.name
           elide: Text.ElideRight
+        }
+        Text {
+          anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+          text: "↵"
+          visible: result.current
+          color: Theme.text
+          font.pixelSize: 19
         }
         MouseArea {
           id: mouse
           anchors.fill: parent
           hoverEnabled: true
-          onClicked: launcher.launch(parent.modelData)
+          cursorShape: Qt.PointingHandCursor
+          onClicked: launcher.launch(result.modelData)
         }
       }
     }

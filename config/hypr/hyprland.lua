@@ -50,7 +50,7 @@ if hl.plugin.hyprglass then
   })
   for _, namespace in ipairs({ "desktop-workspace-glass", "desktop-clock-glass", "desktop-controls-glass", "wofi", "desktop-launcher" }) do
     hg.layer(namespace, {
-      preset = "desktop-bar-glass",
+      preset = namespace == "desktop-launcher" and "desktop-glass" or "desktop-bar-glass",
       mask_mode = "contour",
       mask_threshold = 0.05,
       mask_feather = 0.03,

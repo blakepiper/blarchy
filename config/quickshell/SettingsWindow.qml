@@ -9,6 +9,7 @@ FloatingWindow {
   required property DesktopStatus desktop
   title: "Desktop Settings"
   visible: false
+  onClosed: visible = false
   implicitWidth: 880
   implicitHeight: 650
   color: Theme.surface

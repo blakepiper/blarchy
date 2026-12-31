@@ -195,6 +195,25 @@ esac
     result = subprocess.check_output([REPO / "bin/desktop-settings-apply", "--help"], env=env, text=True)
     self.assertIn("display-preview", result)
 
+  def test_settings_never_falls_back_to_a_second_app(self):
+    qs = self.root / "qs"
+    qs.write_text("#!/bin/bash\nexit 17\n")
+    qs.chmod(0o755)
+    env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}")
+    result = subprocess.run([REPO / "bin/desktop-settings"], env=env)
+    self.assertEqual(result.returncode, 17)
+    self.assertFalse((REPO / "config/hypr/desktop-settings/ui.py").exists())
+
+  def test_settings_backend_delegates_device_changes(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import shell
+    with patch.object(shell.hyprland, "save_input") as save, patch.object(shell.hyprland, "input_state"):
+      shell.read_page("input", "pointer", "touchpad", '{"tapping":true}')
+      save.assert_called_once_with({"key": "touchpad"}, {"tapping": True}, restore=False)
+    with patch.object(shell.core, "play_test_sound") as play, patch.object(shell.core, "audio_state"):
+      shell.read_page("audio", "sink", "speakers", "test")
+      play.assert_called_once_with("speakers")
+
   def test_wallpaper_picker_local_files(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import shell

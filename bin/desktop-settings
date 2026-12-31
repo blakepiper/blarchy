@@ -2,25 +2,10 @@
 
 set -euo pipefail
 
-if (( $# == 0 )); then
-  qs ipc call desktop settings display && exit 0
-elif (( $# == 2 )) && [[ $1 == "--page" ]]; then
-  qs ipc call desktop settings "$2" && exit 0
-elif [[ ${1-} == "--advanced" ]]; then
-  shift
+page=display
+if (( $# == 2 )) && [[ $1 == "--page" ]]; then
+  page=$2
+elif (( $# )); then
+  exit 2
 fi
-
-launcher=$(readlink -f -- "${BASH_SOURCE[0]}")
-settings_dir=${DESKTOP_SETTINGS_DIR:-${launcher%/*}/../config/hypr/desktop-settings}
-if [[ ! -f $settings_dir/main.py ]]; then
-  settings_dir=${DESKTOP_SETTINGS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr/desktop-settings}
-fi
-if [[ ! -f $settings_dir/main.py ]]; then
-  echo "Desktop Settings source is missing at $settings_dir." >&2
-  exit 1
-fi
-if [[ -v HYPRLAND_APP_FONTCONFIG_FILE ]]; then
-  export FONTCONFIG_FILE=$HYPRLAND_APP_FONTCONFIG_FILE
-fi
-export PYTHONDONTWRITEBYTECODE=1
-exec python3 "$settings_dir/main.py" "$@"
+exec qs ipc call desktop settings "$page"

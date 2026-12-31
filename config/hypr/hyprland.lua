@@ -24,7 +24,7 @@ if hl.plugin.hyprglass then
       adaptive_dim = 0.25,
     },
   })
-  -- Shared material for the bar, launchers and Settings.
+  -- Shared material for the bar and launchers.
   hg.preset("desktop-bar-glass", {
     inherits = "desktop-glass",
     blur_strength = 0.25,
@@ -57,17 +57,6 @@ if hl.plugin.hyprglass then
     })
   end
 end
-hl.window_rule({
-  name = "desktop-settings-glass",
-  match = { class = "^org[.]local[.]DesktopSettings$", title = "^Desktop Settings$" },
-  tag = "+hyprglass_enabled",
-  opacity = "1.0 override 1.0 override 1.0 override",
-})
-hl.window_rule({
-  name = "desktop-settings-clear-material",
-  match = { class = "^org[.]local[.]DesktopSettings$", title = "^Desktop Settings$" },
-  tag = "+hyprglass_preset_desktop-bar-glass",
-})
 hl.window_rule({
   name = "ghostty-glass",
   match = { class = "^com[.]mitchellh[.]ghostty$" },
@@ -177,7 +166,7 @@ local opaqueBackgrounds = hl.window_rule({
   enabled = false,
   match = {
     float = false,
-    class = "^(com[.]mitchellh[.]ghostty|org[.]local[.]DesktopSettings)$",
+    class = "^com[.]mitchellh[.]ghostty$",
   },
   force_rgbx = true,
   opaque = true,

@@ -50,33 +50,31 @@ def read_page(page, *args):
     import idle
     if args:
       idle.set_autolock(int(args[0]))
-    return dict(idle.autolock_state(), delays=list(idle.LOCK_DELAYS.items()))
+    return dict(idle.autolock_state(), batteries=core.batteries(), delays=list(idle.LOCK_DELAYS.items()))
   if page == "audio":
     if args:
-      kind, name = args
+      kind, name, *action = args
       if kind not in ("sink", "source"):
         raise ValueError("Unknown audio device type.")
-      core.command("pactl", "set-default-" + kind, name)
+      if not action:
+        core.command("pactl", "set-default-" + kind, name)
+      elif action == ["test"] and kind == "sink":
+        core.play_test_sound(name)
     return core.audio_state()
-  if page == "network":
-    if args:
-      core.command("nmcli", "radio", "wifi", args[0])
-    return dict(enabled=core.command("nmcli", "radio", "wifi").strip() == "enabled",
-                status=core.command("nmcli", "-f", "DEVICE,STATE,CONNECTION", "device").strip())
-  if page == "bluetooth":
-    if args:
-      core.command("bluetoothctl", "power", args[0])
-    status = core.command("bluetoothctl", "show")
-    enabled = "Powered: yes" in status
-    return dict(enabled=enabled, status="Bluetooth is on" if enabled else "Bluetooth is off")
+  if page == "about":
+    return core.system_info()
   if page == "display":
-    return hyprland.outputs()
+    return hyprland.display_state(backlight=False)["outputs"]
   if page == "shortcuts":
     return hyprland.shortcut_reference()
   if page == "input":
-    if args:
+    if args and args[0] == "pointer":
+      hyprland.save_input({"key": args[1]}, json.loads(args[2]), restore=len(args) > 3)
+    elif args and args[0] == "restore":
+      hyprland.save_keyboard({}, restore=True)
+    elif args:
       hyprland.save_keyboard(dict(delay=int(args[0]), rate=int(args[1])))
-    return hyprland.keyboard_state()
+    return hyprland.input_state()
   if page == "timezone":
     if args:
       core.command("timedatectl", "set-timezone", args[0], timeout=120)

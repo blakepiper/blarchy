@@ -22,7 +22,6 @@ FloatingWindow {
   property var dataValue: null
   property string message: ""
   property string requested: ""
-  readonly property string helper: Quickshell.env("HOME") + "/.local/bin/desktop-settings"
   function openPage(name) {
     dataValue = null
     page = Object.keys(pages).includes(name) ? name : "display"
@@ -34,7 +33,7 @@ FloatingWindow {
     refresh()
   }
   function refresh(args = []) {
-    if (backend.running || page === "about") return
+    if (backend.running || ["network", "bluetooth"].includes(page)) return
     requested = page
     message = ""
     backend.exec(["python3", "-B", Quickshell.shellPath("../hypr/desktop-settings/shell.py"),
@@ -101,6 +100,13 @@ FloatingWindow {
     ScrollView {
       width: parent.width
       height: Math.max(120, parent.height - 72 - (feedback.visible ? feedback.height + 12 : 0))
+      palette.base: Theme.raised
+      palette.window: Theme.surface
+      palette.text: Theme.text
+      palette.button: Theme.raised
+      palette.buttonText: Theme.text
+      palette.highlight: Theme.accent
+      palette.highlightedText: Theme.surface
       contentWidth: availableWidth
       clip: true
       Column {
@@ -112,13 +118,8 @@ FloatingWindow {
           sourceComponent: ({
             display: displays, wallpaper: wallpapers, audio: sound, power: powerPage,
             about: systemPage, shortcuts: lists, timezone: lists, input: keyboard,
-            network: radios, bluetooth: radios
+            network: wifi, bluetooth: bluetoothPage
           })[win.page]
-        }
-        ShellButton {
-          visible: !["wallpaper", "shortcuts", "timezone"].includes(win.page)
-          text: "Advanced " + win.pages[win.page].toLowerCase() + " settings"
-          onClicked: Quickshell.execDetached([win.helper, "--advanced", "--page", win.page])
         }
       }
     }
@@ -146,7 +147,12 @@ FloatingWindow {
     id: sound
     Column {
       spacing: Theme.gap * 2
-      VolumeMenu { audio: Pipewire.defaultAudioSink?.audio ?? null }
+      PwObjectTracker { objects: [Pipewire.defaultAudioSource] }
+      PwNodePeakMonitor {
+        id: meter
+        enabled: micTest.checked
+        node: micTest.checked ? Pipewire.defaultAudioSource : null
+      }
       Repeater {
         model: ["sink", "source"]
         Column {
@@ -155,6 +161,9 @@ FloatingWindow {
           width: parent.width
           spacing: Theme.gap
           Caption { text: devices.modelData === "sink" ? "Output" : "Microphone" }
+          VolumeMenu {
+            audio: (devices.modelData === "sink" ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)?.audio ?? null
+          }
           Repeater {
             model: win.dataValue?.[devices.modelData + "s"] || []
             ShellButton {
@@ -168,6 +177,24 @@ FloatingWindow {
           }
         }
       }
+      Flow {
+        spacing: Theme.gap
+        width: parent.width
+        ShellButton {
+          text: "Test speakers"
+          enabled: !!win.dataValue?.sink && !backend.running
+          onClicked: win.refresh(["sink", win.dataValue.sink, "test"])
+        }
+        ShellButton {
+          id: micTest
+          checkable: true
+          selected: checked
+          text: checked ? "Stop microphone test" : "Test microphone"
+          enabled: !!Pipewire.defaultAudioSource
+        }
+        ShellButton { text: "Refresh devices"; onClicked: win.refresh() }
+      }
+      ProgressBar { width: parent.width; visible: micTest.checked; value: meter.peak }
     }
   }
   Component {
@@ -175,6 +202,26 @@ FloatingWindow {
     Column {
       spacing: 15
       BatteryMenu { desktop: win.desktop; visible: desktop.battery !== "" }
+      Repeater {
+        model: win.dataValue?.batteries || []
+        Caption {
+          required property var modelData
+          text: modelData.name + "   " + modelData.status + "   " + modelData.capacity + "%" +
+            (modelData.charge_limit ? "   Charge limit " + modelData.charge_limit + "%" : "")
+        }
+      }
+      Row {
+        spacing: Theme.gap
+        ShellButton { text: "Lock"; onClicked: Quickshell.execDetached([win.desktop.settingsCommand, "lock"]) }
+        ShellButton { text: "Suspend"; onClicked: confirmSleep.open() }
+      }
+      Dialog {
+        id: confirmSleep
+        title: "Lock and suspend?"
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: Quickshell.execDetached([win.desktop.settingsCommand, "suspend"])
+      }
       Caption { text: "CMatrix screensaver" }
       Caption { text: win.dataValue?.autolock_error || "Lock automatically after inactivity. Never disables automatic locking." }
       Flow {
@@ -195,34 +242,32 @@ FloatingWindow {
   }
   Component {
     id: systemPage
-    SystemMenu { subscribed: win.visible && win.page === "about"; availableHeight: 400 }
-  }
-  Component {
-    id: radios
     Column {
-      spacing: Theme.gap
-      Caption { text: win.dataValue?.status || "" }
-      ShellButton {
-        visible: !!win.dataValue
-        enabled: !backend.running
-        text: (win.dataValue?.enabled ? "Disable " : "Enable ") + (win.page === "network" ? "Wi-Fi" : "Bluetooth")
-        onClicked: win.refresh([win.dataValue.enabled ? "off" : "on"])
+      spacing: Theme.gap * 2
+      Repeater {
+        model: win.dataValue || []
+        Caption {
+          required property var modelData
+          text: modelData.join("    ")
+        }
       }
+      SystemMenu { subscribed: win.visible && win.page === "about"; availableHeight: 400 }
     }
   }
   Component {
+    id: wifi
+    RadioPage { page: "network" }
+  }
+  Component {
+    id: bluetoothPage
+    RadioPage { page: "bluetooth" }
+  }
+  Component {
     id: keyboard
-    Column {
-      spacing: Theme.gap
-      Caption { text: "Repeat delay (ms)" }
-      SpinBox { id: delay; from: 0; to: 65535; editable: true; value: win.dataValue?.delay ?? 0 }
-      Caption { text: "Repeat rate (keys per second)" }
-      SpinBox { id: rate; from: 0; to: 1000; editable: true; value: win.dataValue?.rate ?? 0 }
-      ShellButton {
-        enabled: !!win.dataValue && !backend.running
-        text: "Apply keyboard settings"
-        onClicked: win.refresh([String(delay.value), String(rate.value)])
-      }
+    InputPage {
+      state: win.dataValue
+      enabled: !!win.dataValue && !backend.running
+      onApplySettings: args => win.refresh(args)
     }
   }
   Component {

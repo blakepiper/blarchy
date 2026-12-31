@@ -20,9 +20,8 @@ gsettings-desktop-schemas
 gnome-themes-extra
 adwaita-icon-theme
 
-# GTK Desktop Settings application
+# Desktop libraries and settings backend
 gtk3
-python-cairo
 python-dbus
 python-gobject
 python-plyvel

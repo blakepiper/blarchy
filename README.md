@@ -61,7 +61,7 @@ No package versions are pinned, and there is no repository self-updater.
 | Application launcher | Quickshell |
 | Quick action menus | Wofi |
 | File manager | Nautilus (Super + F) |
-| Settings | Quickshell with advanced GTK 3 controls |
+| Settings | Quickshell |
 | Notifications | mako |
 | Terminal | Ghostty |
 | Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
@@ -82,8 +82,8 @@ and rounded controls. Existing custom GTK styles are preserved.
 
 Press **Super + Space** or **Super + D** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.
-**Super + S** opens Desktop Settings. Its advanced controls and fallback window
-use the [GTK settings backend](config/hypr/desktop-settings), adapted from
+**Super + S** opens a single Quickshell Settings window. It uses the
+[Python settings backend](config/hypr/desktop-settings), adapted from
 [Blix](https://github.com/blakepiper/blix/tree/main/packaging/blix-settings).
 The About page and bar share one sensor stream that stops when the last view closes.
 
@@ -127,7 +127,7 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Shortcut | Action |
 | --- | --- |
 | Super + T | Hide the top bar and remove window gaps on all monitors. Press again to restore both. |
-| Super + O | Set windows and the top bar to full opacity. Preserve menu and dialog shadows by forcing solid backgrounds only for tiled Ghostty and Desktop Settings windows. Press again to restore their usual transparency. |
+| Super + O | Set windows and the top bar to full opacity. Preserve menu and dialog shadows by forcing solid backgrounds only for tiled Ghostty windows. Press again to restore their usual transparency. |
 | Super + Enter | Ghostty |
 | Super + Space or Super + D | Application launcher |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
@@ -179,7 +179,7 @@ side by side, starting with the main display. **Mirror from here** duplicates th
 display. Apply and keep changes within 15 seconds to save them across reloads
 and dock reconnects. **Use only this display** remembers a docked preference.
 When the external screen disappears, the laptop display comes back on.
-Advanced display settings include resolution, refresh rate, rotation and scale.
+Display settings include resolution, refresh rate, rotation and scale.
 Restore defaults returns control to Hyprland.
 
 By default, the laptop mirrors the first external display at 8-bit depth.

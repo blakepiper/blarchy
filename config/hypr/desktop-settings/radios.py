@@ -1,4 +1,4 @@
-"""NetworkManager/libnm and BlueZ controls on the GTK main context."""
+"""NetworkManager/libnm and BlueZ controls on the GLib main context."""
 import os
 import pwd
 import uuid
@@ -39,7 +39,7 @@ def wifi_connection(ssid, security, password=None):
     NM = network_api()
     """Construct a user-owned profile; passwords go only to NetworkManager."""
     if security in ("enterprise", "wep"):
-        raise SettingsError("Use Advanced Connections to configure this network's authentication.")
+        raise SettingsError("Use the NetworkManager connection editor to configure this network's authentication.")
     if security in ("wpa", "sae") and not password:
         raise SettingsError("Enter the Wi-Fi password.")
     connection = NM.SimpleConnection.new()

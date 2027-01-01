@@ -60,7 +60,7 @@ FloatingWindow {
     onExited: if (win.page !== win.requested) Qt.callLater(win.refresh)
   }
   readonly property var icons: ({
-    display: "", themes: "", wallpaper: "", audio: "", network: "", bluetooth: "",
+    display: "", themes: "󰏘", wallpaper: "", audio: "", network: "", bluetooth: "",
     power: "", timezone: "", input: "", shortcuts: "", about: ""
   })
   readonly property bool narrow: width < 740

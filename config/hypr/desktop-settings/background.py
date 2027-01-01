@@ -94,7 +94,7 @@ def show(source, animate=False):
   except Exception as error:
     print(f"Using original wallpaper: {error}", file=sys.stderr)
     target = source
-  transition = ["-t", "outer", "--transition-duration", "1", "--transition-fps", "60"] if animate else ["-t", "none"]
+  transition = ["-t", "wipe", "--transition-duration", "1", "--transition-fps", "60"] if animate else ["-t", "none"]
   core.command("awww", "img", target, "--resize", "crop", *transition)
 
 

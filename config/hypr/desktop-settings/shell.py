@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 import background
 import core
 import hyprland
+import themes
 
 
 def set_wallpaper(uri):
@@ -41,9 +42,18 @@ def set_wallpaper(uri):
 
 
 def read_page(page, *args):
+  if page == "themes":
+    if args:
+      if args[0] == "--reset":
+        with core.lock_file(core.config_root() / ".theme.lock"):
+          set_wallpaper((themes.catalog() / themes.active() / "wallpaper.png").as_uri())
+      else:
+        raise ValueError("Unknown theme action")
+    return themes.choices()
   if page == "wallpaper":
     if args:
-      set_wallpaper(args[0])
+      with core.lock_file(core.config_root() / ".theme.lock"):
+        set_wallpaper(args[0])
     target = core.config_root() / "wallpaper.png"
     return target.as_uri() if target.is_file() else ""
   if page == "power":

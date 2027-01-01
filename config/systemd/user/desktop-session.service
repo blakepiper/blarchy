@@ -9,4 +9,5 @@ After=graphical-session.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+ExecStartPre=-/usr/bin/python3 -B %h/.config/hypr/desktop-settings/themes.py session
 ExecStart=-%h/.local/bin/desktop-session

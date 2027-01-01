@@ -26,26 +26,8 @@ local logo = table.concat({
 
 require("lazy").setup({
   spec = {
-    { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "tokyonight" } },
-    { "folke/tokyonight.nvim", opts = {
-      style = "night",
-      transparent = true,
-      styles = { sidebars = "transparent", floats = "transparent" },
-      on_colors = function(c)
-        -- Liquid Glass shares Ghostty's blurred background with btop.
-        c.fg, c.cyan, c.blue = "#eaf6ff", "#81f4ec", "#89caff"
-        c.green, c.magenta, c.red = "#95f4cd", "#c6acff", "#ff91a5"
-        c.comment, c.bg_visual = "#93aaba", "#34516b"
-      end,
-      on_highlights = function(hl, c)
-        hl.StatusLine.bg = nil
-        hl.StatusLineNC.bg = nil
-        hl.FloatBorder = { fg = c.blue }
-        hl.WinSeparator = { fg = "#709ab5" }
-        hl.SnacksDashboardHeader = { fg = c.cyan, bold = true }
-        hl.SnacksDashboardKey = { fg = c.magenta, bold = true }
-      end,
-    } },
+    { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = require("appearance").colorscheme } },
+    require("appearance").plugin,
     { "folke/snacks.nvim", opts = {
       dashboard = {
         width = 60,

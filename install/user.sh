@@ -16,6 +16,7 @@ seed_file() {
   local -a options=(-nT)
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-setup"
   local relative=${source_file#"$repo"/}
+  relative=${3:-$relative}
   local baseline="$state/defaults/$relative.sha256"
 
   # Never replace symlinks or follow a linked directory into another tree.
@@ -113,6 +114,17 @@ seed_tree() {
 }
 
 seed_tree "$repo/config" "$HOME/.config"
+if [[ -d $repo/themes && ! -L $HOME/.config && ! -L $HOME/.config/desktop-settings ]]; then
+  catalog="$HOME/.local/share/desktop-themes"
+  engine="$repo/config/hypr/desktop-settings/themes.py"
+  seed_tree "$repo/themes" "$catalog"
+  # The checked-in desktop defaults are also the Liquid Glass fallback.
+  files=$(python3 -B "$engine" files)
+  while IFS= read -r file; do
+    seed_file "$repo/config/$file" "$catalog/liquid-glass/config/$file" "themes/liquid-glass/config/$file"
+  done <<< "$files"
+  XDG_CONFIG_HOME="$HOME/.config" python3 -B "$engine" install
+fi
 if [[ -d $repo/share ]]; then
   seed_tree "$repo/share" "$HOME/.local/share"
 fi

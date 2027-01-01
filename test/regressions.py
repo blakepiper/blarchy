@@ -182,7 +182,7 @@ esac
 
   def test_shell_background_matches_ghostty(self):
     ghostty = dict(line.split(" = ", 1) for line in
-                   (REPO / "config/ghostty/config").read_text().splitlines() if " = " in line)
+                   (REPO / "config/ghostty/appearance").read_text().splitlines() if " = " in line)
     shell = REPO / "config/quickshell"
     theme = (shell / "Theme.qml").read_text()
     self.assertIn(f'property color surface: "{ghostty["background"]}"', theme)
@@ -308,6 +308,71 @@ esac
     self.assertEqual(json.loads(policy.read_text())["ExtensionInstallForcelist"], [
       "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"
     ])
+
+  def test_theme_round_trip_and_rollback(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]), \
+         patch.dict(os.environ, HOME=str(self.root), XDG_CONFIG_HOME=str(self.root / ".config")):
+      import themes
+      import core
+      catalog = themes.catalog()
+      shutil.copytree(REPO / "themes", catalog)
+      default = catalog / themes.DEFAULT
+      shutil.copytree(REPO / "config", default / "config")
+      themes.apply(themes.DEFAULT, live=False)
+      wallpaper = core.config_root() / "wallpaper.png"
+      self.assertEqual(wallpaper.read_bytes(), (default / "wallpaper.png").read_bytes())
+      self.assertTrue(themes.choices()[0]["active"])
+      wallpaper.write_bytes(b"custom wallpaper")
+      ghost = core.config_home() / "ghostty/appearance"
+      ghost.write_text("local edits")
+      bar = core.config_home() / "quickshell/Bar.qml"
+      original = bar.read_text()
+      fixture = catalog / "fixture"
+      shutil.copytree(REPO / "themes/liquid-glass", fixture)
+      (fixture / "config/quickshell").mkdir(parents=True)
+      (fixture / "config/quickshell/Bar.qml").write_text("// test\n" + original)
+      with self.assertRaises(ValueError):
+        themes.apply("../fixture", live=False)
+      with patch.object(themes, "PUBLIC", self.root), patch.object(core, "command", return_value="true"), \
+           patch.object(themes, "reload_desktop", side_effect=[core.SettingsError("failed"), None]) as reload:
+        with self.assertRaisesRegex(core.SettingsError, "failed"):
+          themes.apply("fixture")
+        reload.assert_called_with(True)
+      self.assertEqual(themes.active(), themes.DEFAULT)
+      self.assertEqual(bar.read_text(), original)
+      self.assertEqual(wallpaper.read_bytes(), b"custom wallpaper")
+      themes.apply("fixture", live=False)
+      self.assertTrue(bar.read_text().startswith("// test"))
+      self.assertEqual(wallpaper.read_bytes(), (fixture / "wallpaper.png").read_bytes())
+      wallpaper.write_bytes(b"other wallpaper")
+      themes.apply(themes.DEFAULT, live=False)
+      self.assertEqual(wallpaper.read_bytes(), b"custom wallpaper")
+      self.assertEqual(bar.read_text(), original)
+      self.assertEqual(ghost.read_text(), "local edits")
+      themes.apply("fixture", live=False)
+      self.assertEqual(wallpaper.read_bytes(), b"other wallpaper")
+      (fixture / "preview.jpg").write_bytes(b"invalid")
+      with self.assertRaises(ValueError):
+        themes.apply("fixture", live=False)
+
+  def test_firefox_theme_seeds_only_missing_styles(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]), \
+         patch.dict(os.environ, HOME=str(self.root), XDG_CONFIG_HOME=str(self.root / ".config")):
+      import themes
+      css = self.root / ".config/firefox/userChrome.css"
+      css.parent.mkdir(parents=True)
+      css.write_text("theme")
+      for root in (".mozilla/firefox", ".config/mozilla/firefox"):
+        profile = self.root / root / "profile"
+        profile.mkdir(parents=True)
+        (profile / "prefs.js").touch()
+        target = profile / "chrome/userChrome.css"
+        themes.seed_firefox()
+        self.assertEqual(target.read_text(), "theme")
+        target.unlink()
+        target.write_text("custom")
+        themes.seed_firefox()
+        self.assertEqual(target.read_text(), "custom")
 
   def test_user_setup_retry_preserves_config_and_seeds_liquid_glass(self):
     extension = "ponfpcnoihfmfllpaingbgckeeldkhle"

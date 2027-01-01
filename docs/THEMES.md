@@ -1,0 +1,65 @@
+# Desktop themes
+
+Liquid Glass uses the checked-in files under `config/`. The installer also
+stores a clean copy of each themeable file in
+`~/.local/share/desktop-themes/liquid-glass/config/`. This keeps one source
+of truth for the default desktop. The theme picker reads the installed
+catalog, so the checkout can be removed after installation.
+
+## Adding a theme
+
+1. Create `themes/<id>/` with a lowercase identifier starting with a letter.
+   Digits and hyphens are allowed. Start with the Liquid Glass
+   [manifest](../themes/liquid-glass/theme.json). Set the display name,
+   one to eight RGB swatches and the complete GNOME interface defaults.
+   Install required fonts, cursors and icon sets through the package manifests
+   or system installation. The picker never installs dependencies.
+2. Include a full-resolution `wallpaper.png` and a clean desktop screenshot
+   as `preview.jpg` (16∶10). Keep private information out of both images.
+3. Mirror the paths you want to change under `themes/<id>/config/`.
+   [FILES](../config/hypr/desktop-settings/themes.py) lists the supported
+   destinations. Missing files inherit Liquid Glass, including when switching
+   directly between two other themes. Extend that list for new surfaces.
+   Theme sources may include executable Lua and QML. Review them as code.
+4. For a different greeter, add `themes/<id>/sddm/Main.qml` and any sibling QML
+   components. The system installer copies them into SDDM's root-owned
+   directory. Only the identifier and blurred preview are published by the
+   desktop owner. Retain password authentication and the packaged session.
+5. Run `./test/smoke`, then test a fresh install, theme changes in both
+   directions, Super + O, custom wallpapers, lock, logout and login in a
+   disposable Arch VM. Check both docked and single-screen layouts.
+
+## Component contracts
+
+- `quickshell/Theme.qml` supplies the shared palette, typography, metrics and
+  motion. Replace `Bar.qml` for a different layout. It receives `status`,
+  `barHidden` and `barOpaque` and owns its per-screen windows. A replacement
+  `Launcher.qml` exposes `visible` and `opaque`. Shared IPC, device monitoring
+  and both carousels live outside the replaceable bar.
+- `hypr/appearance.lua` returns a normal gaps table and a Super + O callback.
+  The callback controls compositor rules and sends the resulting opacity to
+  Quickshell. A solid theme may return a no-op. Keep session startup, input,
+  monitor handling, safety rules and key bindings in the common config.
+- `ghostty/appearance`, `tmux/appearance.conf` and `nvim/lua/appearance.lua`
+  are imported by the shared application configs. Neovim expects a colorscheme
+  and Lazy plugin specification. The btop theme uses a fixed filename so
+  user preferences in btop.conf survive. Preserve functional bindings when
+  supplying a complete application file, particularly imv and mako.
+- Firefox profiles receive a link to the managed toolbar stylesheet only when
+  their own userChrome.css is absent. The policy enables stylesheets by
+  default. Existing preferences take precedence. Newly created profiles are
+  detected at the next desktop login.
+
+## Switching
+
+The backend serializes theme and wallpaper changes. It remembers the active
+identifier in desktop settings and the outgoing wallpaper under
+`~/.config/desktop-settings/wallpapers/`. It compares managed files with
+their recorded hashes, skips local edits and links, and restores the prior
+files and interface settings if a live switch fails. Editing a managed file
+locally opts it out of future switches until restored to a managed version.
+
+Quickshell reloads through IPC. Hyprland checks its own configuration.
+Wallpaper, notifications and tmux refresh independently. Some applications
+cache their theme until they restart. The engine leaves running applications
+and their work open.

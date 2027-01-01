@@ -66,7 +66,7 @@ No package versions are pinned, and there is no repository self-updater.
 | Terminal | Ghostty |
 | Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
 | Lock and idle | hyprlock and hypridle |
-| Wallpaper | awww with a dark default or a custom image |
+| Wallpaper | awww with a per-theme default or custom image |
 | Editor | Neovim with LazyVim |
 | System information | fastfetch |
 
@@ -88,7 +88,7 @@ a subtle header tint. The [Frost icon theme](etc/icons/Frost) uses translucent
 silver folders and inherits other icons from Adwaita. The installer preserves
 existing GTK styles.
 
-Press **Super + Space** or **Super + D** to search installed applications by name,
+Press **Super + Space** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.
 **Super + S** opens a single Quickshell Settings window. It uses the
 [Python settings backend](config/hypr/desktop-settings), adapted from
@@ -137,9 +137,10 @@ only when missing. Fully quit Chromium and reopen it to load the extension.
 | Super + T | Hide the top bar and remove window gaps on all monitors. Press again to restore both. |
 | Super + O | Set windows, the launcher, and the top bar to full opacity. Press again to restore their usual transparency. |
 | Super + Enter | Ghostty |
-| Super + Space or Super + D | Application launcher |
+| Super + Space | Application launcher |
+| Super + D | Theme carousel |
 | Super + Shift + Space | Lock display, sign out, TTY, suspend, reboot, or shut down |
-| Super + S | Display, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
+| Super + S | Display, themes, wallpaper, audio, network, Bluetooth, power, input, and shortcut settings |
 | Super + W | Wallpaper carousel |
 | Super + F / Super + B | Nautilus / Firefox |
 | Super + Y | YouTube web app |
@@ -199,6 +200,18 @@ the serial when available. Identical displays without serial numbers may need
 manual arrangement after changing ports. Software cursors prevent leftover
 hardware pointer images during dock changes.
 `displays` reports active outputs in Hyprland or DRM connectors from a TTY.
+
+Press **Super + D** or open **Super + S → Themes** to choose a
+[desktop theme](docs/THEMES.md). Use Left and Right or scroll to browse,
+Enter to apply, and Escape to cancel. The check mark identifies the active
+theme. Liquid Glass ships with the aerial sunset wallpaper. Super + O keeps
+its existing full-opacity toggle.
+
+Each theme remembers the wallpaper you choose. **Reset to theme wallpaper**
+restores its bundled image. Reload Ghostty with **Ctrl + Shift + comma** or
+reopen applications that cache their style. Firefox reads toolbar styles at
+startup and keeps existing profile styles. The login screen updates on the
+next sign-in.
 
 Press **Super + W** to browse a carousel of images from Pictures. Use Left and Right
 to move, Enter to apply, or Escape to cancel. Private previews are cached under

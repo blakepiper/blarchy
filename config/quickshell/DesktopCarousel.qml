@@ -19,6 +19,32 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+  property bool themes: false
+  property var entries: []
+  readonly property var selected: themes ? entries[current] : null
+  readonly property string backend: Quickshell.shellPath("../hypr/desktop-settings/shell.py")
+  function toggle(showThemes) {
+    if (visible && themes === showThemes) { visible = false; return }
+    if (themes !== showThemes) selection = 0
+    themes = showThemes
+    error = ""
+    if (!themes) rebuild.restart()
+    if (themes && !catalog.running) catalog.exec(["python3", "-B", backend, "themes"])
+    visible = true
+    stage.forceActiveFocus()
+  }
+  Process {
+    id: catalog
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (!text.trim()) return
+        picker.entries = JSON.parse(text)
+        if (!picker.entries.length) picker.error = "No valid themes installed"
+        if (picker.themes) picker.selection = Math.max(0, picker.entries.findIndex(t => t.active))
+      }
+    }
+    onExited: code => { if (code) picker.error = "Could not load themes" }
+  }
   property var previews: ({})
   Timer {
     id: rebuild
@@ -34,11 +60,11 @@ PanelWindow {
       onStreamFinished: if (text.trim()) picker.previews = JSON.parse(text)
     }
   }
-  onCountChanged: if (count) rebuild.restart()
+  onCountChanged: if (!themes && count) rebuild.restart()
   property int selection: 0
   property real position: selection
   property string error: ""
-  readonly property int count: files.status === FolderListModel.Ready ? files.count : 0
+  readonly property int count: themes ? entries.length : files.status === FolderListModel.Ready ? files.count : 0
   readonly property int current: wrap(selection, count)
   function wrap(value, length) {
     return length ? ((value % length) + length) % length : 0
@@ -49,19 +75,19 @@ PanelWindow {
   function move(delta) {
     if (apply.running || count < 2) return
     error = ""
-    selection += delta
+    selection = themes ? wrap(selection + delta, count) : selection + delta
   }
   function choose() {
-    if (!count || apply.running) return
+    if (!count || apply.running || (themes && catalog.running)) return
     error = ""
-    apply.exec(["python3", "-B", Quickshell.shellPath("../hypr/desktop-settings/shell.py"),
-      "wallpaper", files.get(current, "fileUrl").toString()])
+    if (themes) {
+      // Keep activation alive across a Quickshell configuration reload.
+      apply.exec(["systemd-run", "--user", "--quiet", "--collect", "/usr/bin/python3", "-B",
+                  Quickshell.shellPath("../hypr/desktop-settings/themes.py"), "apply", selected.id])
+    } else {
+      apply.exec(["python3", "-B", backend, "wallpaper", files.get(current, "fileUrl").toString()])
+    }
     visible = false
-  }
-  onVisibleChanged: if (visible) {
-    error = ""
-    rebuild.restart()
-    stage.forceActiveFocus()
   }
   FolderListModel {
     id: files
@@ -75,7 +101,7 @@ PanelWindow {
     stderr: StdioCollector { onStreamFinished: picker.error = text.trim() }
     onExited: code => {
       if (code === 0) return
-      const message = picker.error || "Could not apply wallpaper"
+      const message = picker.error || (picker.themes ? "Could not apply theme" : "Could not apply wallpaper")
       picker.visible = true
       picker.error = message
     }
@@ -103,20 +129,20 @@ PanelWindow {
     // Recycle a fixed number of cards beyond the faded edges of the strip.
     Repeater {
       id: strip
-      model: picker.count && (picker.visible || Object.keys(picker.previews).length) ? (picker.count === 1 ? 1 : 17) : 0
+      model: picker.themes ? picker.count : picker.count && (picker.visible || Object.keys(picker.previews).length) ? (picker.count === 1 ? 1 : 17) : 0
       delegate: Item {
         id: card
         required property int index
         readonly property int origin: index % 2 ? -(index + 1) / 2 : index / 2
-        readonly property int slot: origin + strip.count * Math.round((picker.position - origin) / Math.max(1, strip.count))
+        readonly property int slot: picker.themes ? index : origin + strip.count * Math.round((picker.position - origin) / Math.max(1, strip.count))
         readonly property real offset: slot - picker.position
         readonly property real fraction: Math.min(1, Math.abs(offset) / 7)
         readonly property real fade: Math.max(0, (fraction - 0.65) / 0.35)
         readonly property real scaleFactor: 1 - 0.42 * Math.pow(fraction, 1.4)
         readonly property real focusAmount: Math.max(0, 1 - Math.abs(offset))
-        readonly property real step: stage.width / 13
-        width: step * (1.06 * scaleFactor + 0.56 * focusAmount)
-        height: Math.min(stage.height * 0.52, step * 3.7) * scaleFactor
+        readonly property real step: picker.themes ? Math.min(stage.width * 0.38, stage.height * 0.55) : stage.width / 13
+        width: picker.themes ? step * (0.87 + 0.38 * focusAmount) : step * (1.06 * scaleFactor + 0.56 * focusAmount)
+        height: picker.themes ? width * 0.625 : Math.min(stage.height * 0.52, step * 3.7) * scaleFactor
         x: stage.width / 2 + offset * step - width / 2
         y: (stage.height - height) / 2
         z: 10 - Math.abs(offset)
@@ -139,8 +165,12 @@ PanelWindow {
         Image {
           anchors.fill: parent
           readonly property int fileIndex: picker.wrap(card.slot, picker.count)
-          source: picker.count ? picker.previews[files.get(fileIndex, "fileName")] ||
-            (picker.visible ? files.get(fileIndex, "fileUrl") : "") : ""
+          source: {
+            if (picker.themes) return picker.entries[fileIndex]?.preview ?? ""
+            if (!files.count || fileIndex >= files.count) return ""
+            return picker.previews[files.get(fileIndex, "fileName")] ||
+              (picker.visible ? files.get(fileIndex, "fileUrl") || "" : "")
+          }
           sourceSize.height: 800
           asynchronous: true
           autoTransform: true
@@ -158,16 +188,38 @@ PanelWindow {
         }
       }
     }
-    Text {
+    Column {
       anchors.horizontalCenter: parent.horizontalCenter
-      y: stage.height / 2 + Math.min(stage.height * 0.26, stage.width / 13 * 1.85) + 24
+      y: stage.height / 2 + (picker.themes ? Math.min(stage.width * 0.38, stage.height * 0.55) * 0.391
+                                          : Math.min(stage.height * 0.26, stage.width / 13 * 1.85)) + 24
+      spacing: 10
       width: parent.width * 0.8
-      horizontalAlignment: Text.AlignHCenter
-      elide: Text.ElideMiddle
-      font.family: Theme.font
-      color: Theme.text
-      text: apply.running ? "Applying…" : picker.error || (picker.count
-        ? files.get(picker.current, "fileName") : "Add images to Pictures or choose a file in Settings")
+      Text {
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideMiddle
+        font.family: Theme.font
+        color: Theme.text
+        text: apply.running ? "Applying…" : picker.error || (picker.themes
+          ? (picker.selected ? picker.selected.name + (picker.selected.active ? "  ✓" : "") : "Loading themes…")
+          : picker.count
+          ? files.get(picker.current, "fileName") || "" : "Add images to Pictures or choose a file in Settings")
+      }
+      Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 6
+        Repeater {
+          model: picker.selected?.palette ?? []
+          Rectangle {
+            required property string modelData
+            width: 16
+            height: 16
+            radius: 8
+            color: modelData
+            border.color: Theme.border
+          }
+        }
+      }
     }
   }
 }

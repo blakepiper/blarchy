@@ -5,23 +5,28 @@ import Quickshell.Io
 
 Scope {
   id: root
+  readonly property string generation: Date.now().toString()
   DesktopStatus {
     id: status
     monitoring: !root.barHidden || (preferences.visible && ["display", "power"].includes(preferences.page))
   }
   Launcher { id: apps; opaque: root.barOpaque }
-  WallpaperCarousel { id: wallpapers }
-  SettingsWindow { id: preferences; desktop: status; opaque: root.barOpaque }
+  DesktopCarousel { id: picker }
+  SettingsWindow { id: preferences; onShowThemes: picker.toggle(true); desktop: status; opaque: root.barOpaque }
   IpcHandler {
     target: "desktop"
+    function generationId(): string { return root.generation }
+    function refreshTheme(): void { Qt.callLater(() => Quickshell.reload(false)) }
     function launcher(): void { apps.visible = !apps.visible }
-    function wallpaper(): void { wallpapers.visible = !wallpapers.visible }
+    function wallpaper(): void { picker.toggle(false) }
+    function themes(): void { picker.toggle(true) }
     function settings(page: string): void { preferences.openPage(page) }
   }
   property bool barHidden: false
   property bool barOpaque: false
   IpcHandler {
     target: "bar"
+    function isOpaque(): bool { return root.barOpaque }
     function setOpaque(opaque: bool): void {
       root.barOpaque = opaque
     }
@@ -30,89 +35,5 @@ Scope {
     }
   }
 
-  Variants {
-    model: root.barHidden ? [] : Quickshell.screens
-
-    PanelWindow {
-      id: panel
-      readonly property bool barOpaque: root.barOpaque
-      required property var modelData
-      property string activeControl: ""
-      readonly property bool menuOpen: controlsState.visible
-      function toggleControl(name) {
-        if (name === "battery" && status.hasSettings) status.refreshPowerMode();
-        calendarState.visible = false;
-        if (activeControl === name && controlsState.visible) {
-          controlsState.visible = false;
-        } else {
-          activeControl = name;
-          if (name === "brightness" && status.canSetNightlight) status.refreshNightlight();
-          controlsState.visible = true;
-        }
-      }
-      function toggleCalendar() {
-        controlsState.visible = false;
-        calendarState.visible = !calendarState.visible;
-      }
-      screen: modelData
-      anchors { top: true; left: true; right: true }
-      implicitHeight: status.barHeight
-      color: "transparent"
-      mask: Region {}
-      HyprlandFocusGrab {
-        active: controlsState.visible || calendarState.visible
-        windows: [panel, workspaceGlass, clockGlass, controlsGlass]
-        onCleared: {
-          controlsState.visible = false;
-          calendarState.visible = false;
-        }
-      }
-
-      function closeMenus() {
-        controlsState.visible = false
-        calendarState.visible = false
-      }
-
-      WorkspaceBar {
-        id: workspaceGlass
-        ownerPanel: panel
-        implicitHeight: status.barHeight
-      }
-      ClockBar {
-        id: clockGlass
-        ownerPanel: panel
-        desktop: status
-        calendarPopup: calendarState
-      }
-      ControlsBar {
-        id: controlsGlass
-        ownerPanel: panel
-        desktop: status
-        controlPopup: controlsState
-      }
-
-      Scope {
-        id: controlsState
-        property bool visible: false
-      }
-
-      Scope {
-        id: calendarState
-        property bool visible: false
-        property var displayedMonth: {
-          const now = new Date();
-          return new Date(now.getFullYear(), now.getMonth(), 1);
-        }
-        readonly property int daysInMonth: new Date(
-          displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0).getDate()
-        readonly property int firstWeekday: displayedMonth.getDay()
-
-        function changeMonth(offset) {
-          displayedMonth = new Date(
-            displayedMonth.getFullYear(), displayedMonth.getMonth() + offset, 1);
-        }
-
-      }
-    }
-  }
+  Bar { status: status; barHidden: root.barHidden; barOpaque: root.barOpaque }
 }

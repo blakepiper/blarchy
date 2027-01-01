@@ -7,6 +7,7 @@ import Quickshell.Services.Pipewire
 FloatingWindow {
   id: win
   required property DesktopStatus desktop
+  signal showThemes()
   title: "Desktop Settings"
   visible: false
   onClosed: visible = false
@@ -16,7 +17,7 @@ FloatingWindow {
   property bool opaque: false
   color: opaque ? Theme.surface : Theme.windowGlass
   readonly property var pages: ({
-    display: "Display", wallpaper: "Wallpaper", audio: "Audio", network: "Network",
+    display: "Display", themes: "Themes", wallpaper: "Wallpaper", audio: "Audio", network: "Network",
     bluetooth: "Bluetooth", power: "Power", timezone: "Time Zone", input: "Input",
     shortcuts: "Shortcuts", about: "About"
   })
@@ -59,7 +60,7 @@ FloatingWindow {
     onExited: if (win.page !== win.requested) Qt.callLater(win.refresh)
   }
   readonly property var icons: ({
-    display: "", wallpaper: "", audio: "", network: "", bluetooth: "",
+    display: "", themes: "", wallpaper: "", audio: "", network: "", bluetooth: "",
     power: "", timezone: "", input: "", shortcuts: "", about: ""
   })
   readonly property bool narrow: width < 740
@@ -183,7 +184,7 @@ FloatingWindow {
           width: scroll.availableWidth - 10
           active: win.visible
           sourceComponent: ({
-            display: displays, wallpaper: wallpapers, audio: sound, power: powerPage,
+            display: displays, themes: themesPage, wallpaper: wallpapers, audio: sound, power: powerPage,
             about: systemPage, shortcuts: lists, timezone: lists, input: keyboard,
             network: wifi, bluetooth: bluetoothPage
           })[win.page]
@@ -220,6 +221,27 @@ FloatingWindow {
         }
       }
       DisplayPicker { outputs: win.dataValue || []; onRefresh: win.refresh() }
+    }
+  }
+  Component {
+    id: themesPage
+    Column {
+      spacing: 18
+      readonly property var current: Array.isArray(win.dataValue) ? win.dataValue.find(t => t.active) : null
+      Image {
+        width: parent.width
+        height: Math.min(width * 0.625, 360)
+        fillMode: Image.PreserveAspectFit
+        source: parent.current?.preview ?? ""
+      }
+      Caption { text: parent.current?.name ?? "" }
+      Flow {
+        width: parent.width
+        spacing: 12
+        ShellButton { text: "Choose theme"; selected: true; onClicked: win.showThemes() }
+        ShellButton { text: "Reset to theme wallpaper"; enabled: !backend.running; onClicked: win.refresh(["--reset"]) }
+      }
+      Caption { text: "Reopen applications that keep their previous appearance. Firefox reads toolbar styles at startup." }
     }
   }
   Component {

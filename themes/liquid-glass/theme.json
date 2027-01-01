@@ -1,0 +1,14 @@
+{
+  "name": "Liquid Glass",
+  "palette": ["#171717", "#77819d", "#c0caf5", "#81f4ec", "#ffffff"],
+  "interface": {
+    "color-scheme": "prefer-dark",
+    "gtk-theme": "Adwaita-dark",
+    "icon-theme": "Frost",
+    "font-name": "JetBrainsMono Nerd Font 10",
+    "document-font-name": "JetBrainsMono Nerd Font 12",
+    "monospace-font-name": "JetBrainsMono Nerd Font Mono 11",
+    "cursor-theme": "capitaine-cursors",
+    "cursor-size": 24
+  }
+}

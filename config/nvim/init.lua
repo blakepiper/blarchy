@@ -25,6 +25,8 @@ require("lazy").setup({
         c.comment, c.bg_visual = "#93aaba", "#34516b"
       end,
       on_highlights = function(hl, c)
+        hl.StatusLine.bg = nil
+        hl.StatusLineNC.bg = nil
         hl.FloatBorder = { fg = c.blue }
         hl.WinSeparator = { fg = "#709ab5" }
         hl.SnacksDashboardHeader = { fg = c.cyan, bold = true }

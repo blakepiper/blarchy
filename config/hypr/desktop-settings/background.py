@@ -1,7 +1,9 @@
 """Keep desktop copies private. Publish only a small blurred login preview."""
+import filecmp
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -85,6 +87,21 @@ def display_copy(source, image=None):
   return target
 
 
+def placement(source):
+  # Match the actual wallpaper, including during a switch before settings commit.
+  # Leave arbitrary user images on the usual edge-to-edge crop.
+  import themes
+  for default in themes.catalog().glob("*/wallpaper.png"):
+    try:
+      if filecmp.cmp(default, source, shallow=False):
+        fill = core.load_json(default.with_name("theme.json")).get("wallpaperFill")
+        if isinstance(fill, str) and re.fullmatch("[a-fA-F0-9]{6}", fill):
+          return ["--resize", "fit", "--fill-color", fill]
+    except (OSError, core.SettingsError):
+      continue
+  return ["--resize", "crop"]
+
+
 def show(source, animate=False):
   if not source.is_file():
     core.command("awww", "clear", "1a1b26")
@@ -95,7 +112,7 @@ def show(source, animate=False):
     print(f"Using original wallpaper: {error}", file=sys.stderr)
     target = source
   transition = ["-t", "wave", "--transition-duration", "1", "--transition-fps", "60"] if animate else ["-t", "none"]
-  core.command("awww", "img", target, "--resize", "crop", *transition)
+  core.command("awww", "img", target, *placement(source), *transition)
 
 
 def refresh(source):

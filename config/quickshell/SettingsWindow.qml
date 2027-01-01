@@ -111,8 +111,8 @@ FloatingWindow {
         ToolTip.text: win.pages[modelData]
         onClicked: win.openPage(modelData)
         background: Rectangle {
-          radius: 10
-          color: nav.highlighted ? "#353c51" : nav.hovered ? Theme.hover : "transparent"
+          radius: Math.min(10, Theme.panelRadius)
+          color: nav.highlighted ? Theme.navigation : nav.hovered ? Theme.hover : "transparent"
           border.color: nav.visualFocus ? Theme.accent : "transparent"
         }
         contentItem: Item {
@@ -169,7 +169,7 @@ FloatingWindow {
         text: win.message
         maximumLineCount: 3
         elide: Text.ElideRight
-        color: "#ffbcab"
+        color: Theme.warning
       }
       ScrollView {
         id: scroll

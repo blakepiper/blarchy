@@ -6,7 +6,18 @@ Rectangle {
   color: "#1a1b26"
   property bool busy: false
   property string message: ""
-  readonly property string face: "JetBrainsMono Nerd Font"
+  property real wallpaperOpacity: 0.94
+  property real buttonRadius: 19
+  property color buttonFill: "#5909152a"
+  property color buttonHover: "#90425a80"
+  property Component profileBackground: Component {
+    Glass {
+      backdrop: wallpaper
+      focused: profile.activeFocus
+      screenY: form.y + profile.y
+    }
+  }
+  property string face: "JetBrainsMono Nerd Font"
 
   Connections {
     target: sddm
@@ -23,7 +34,7 @@ Rectangle {
     anchors.fill: parent
     source: "file:///var/lib/desktop-background/blur.png"
     fillMode: Image.PreserveAspectCrop
-    opacity: 0.94
+    opacity: root.wallpaperOpacity
   }
 
   Column {
@@ -104,11 +115,7 @@ Rectangle {
       palette.highlight: "#455d8e"
       font.family: root.face
       font.pixelSize: 16
-      background: Glass {
-        backdrop: wallpaper
-        focused: profile.activeFocus
-        screenY: form.y + profile.y
-      }
+      background: Loader { sourceComponent: root.profileBackground }
       onActivated: {
         password.clear()
         root.message = ""
@@ -172,8 +179,8 @@ Rectangle {
         horizontalPadding: 18
         height: 38
         background: Rectangle {
-          radius: height / 2
-          color: parent.hovered || parent.activeFocus ? "#90425a80" : "#5909152a"
+          radius: root.buttonRadius
+          color: parent.hovered || parent.activeFocus ? root.buttonHover : root.buttonFill
           border.color: parent.activeFocus ? "white" : "#55ffffff"
         }
         onClicked: index === 0 ? sddm.reboot() : sddm.powerOff()

@@ -10,7 +10,7 @@ TextField {
   selectionColor: Theme.accent
   selectedTextColor: Theme.surface
   background: Rectangle {
-    radius: 10
+    radius: Math.min(10, Theme.panelRadius)
     color: Theme.card
     border.color: parent.activeFocus ? Theme.accent : Theme.line
   }

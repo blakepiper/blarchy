@@ -1,0 +1,9 @@
+* { font-family: "Nimbus Mono PS", monospace; font-size: 17px; color: #23251f; border-radius: 0; }
+window { background: #f0eee6; border: 9px solid #595c44; }
+#outer-box { padding: 12px; }
+#input { background: #e4e2d6; padding: 9px; border: 1px solid #595c44; margin-bottom: 10px; }
+#entry { padding: 8px 12px; }
+#entry:hover { background: #dcdcc6; }
+#entry:selected { background: #595c44; }
+#entry:selected #text { color: #fffced; }
+#img { margin-right: 10px; }

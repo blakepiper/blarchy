@@ -6,6 +6,13 @@ stores a clean copy of each themeable file in
 of truth for the default desktop. The theme picker reads the installed
 catalog, so the checkout can be removed after installation.
 
+## Torn Paper
+
+The design follows [NyxWX’s desktop](https://www.reddit.com/r/unixporn/comments/1yx2xfd/).
+The bundled wallpaper is an AI reconstruction from the supplied screenshot.
+It fills in areas covered by the original windows. The application stack
+and login workflow are shared with Liquid Glass.
+
 ## Adding a theme
 
 1. Create `themes/<id>/` with a lowercase identifier starting with a letter.
@@ -16,6 +23,9 @@ catalog, so the checkout can be removed after installation.
    or system installation. The picker never installs dependencies.
 2. Include a full-resolution `wallpaper.png` and a clean desktop screenshot
    as `preview.jpg` (16∶10). Keep private information out of both images.
+   For artwork with important edges, set `wallpaperFill` in the manifest to
+   six RGB hex digits. The desktop fits that image inside each output with
+   matching padding. Other wallpapers use the normal crop.
 3. Mirror the paths you want to change under `themes/<id>/config/`.
    [FILES](../config/hypr/desktop-settings/themes.py) lists the supported
    destinations. Missing files inherit Liquid Glass, including when switching

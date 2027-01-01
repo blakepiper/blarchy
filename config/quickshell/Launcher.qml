@@ -32,16 +32,17 @@ PanelWindow {
   Rectangle {
     id: glass
     anchors.fill: parent
-    radius: 24
+    radius: Theme.radius * 4
     antialiasing: true
     color: launcher.opaque ? Theme.surface : Theme.windowGlass
-    border.color: "#60ffffff"
+    border.color: Theme.launcherBorder
+    border.width: Theme.launcherFrame
     Rectangle {
       anchors.fill: parent
       anchors.margins: 2
-      radius: 22
+      radius: Math.max(0, glass.radius - 2)
       color: "transparent"
-      border.color: "#18ffffff"
+      border.color: Theme.line
     }
     Text {
       x: 26
@@ -58,7 +59,7 @@ PanelWindow {
       padding: 0
       font.pixelSize: 21
       placeholderText: "Search applications"
-      placeholderTextColor: "#ccffffff"
+      placeholderTextColor: Theme.placeholder
       background: Item {}
       onTextChanged: results.currentIndex = 0
       Keys.onEscapePressed: launcher.visible = false
@@ -66,7 +67,7 @@ PanelWindow {
       Keys.onUpPressed: results.decrementCurrentIndex()
       onAccepted: launcher.launch(results.model[results.currentIndex])
     }
-    Rectangle { x: 20; y: 69; width: parent.width - 40; height: 1; color: "#35ffffff" }
+    Rectangle { x: 20; y: 69; width: parent.width - 40; height: 1; color: Theme.launcherLine }
     ListView {
       id: results
       anchors { top: search.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; margins: 10; topMargin: 8 }
@@ -99,10 +100,10 @@ PanelWindow {
         readonly property bool current: ListView.isCurrentItem
         width: results.width
         height: 58
-        radius: 14
+        radius: Math.min(14, Theme.panelRadius)
         clip: true
-        color: current ? "#35dbe6ff" : mouse.containsMouse ? Theme.hover : "transparent"
-        border.color: current ? "#38ffffff" : "transparent"
+        color: current ? Theme.launcherSelection : mouse.containsMouse ? Theme.hover : "transparent"
+        border.color: current ? Theme.selected : "transparent"
         Image {
           id: icon
           x: 14

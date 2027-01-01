@@ -321,7 +321,17 @@ esac
       themes.apply(themes.DEFAULT, live=False)
       wallpaper = core.config_root() / "wallpaper.png"
       self.assertEqual(wallpaper.read_bytes(), (default / "wallpaper.png").read_bytes())
+      self.assertIn("torn-paper", [item["id"] for item in themes.choices()])
       self.assertTrue(themes.choices()[0]["active"])
+      import background
+      themes.apply("torn-paper", live=False)
+      self.assertEqual(background.placement(wallpaper), ["--resize", "fit", "--fill-color", "b0ad8a"])
+      self.assertIn("Nimbus Mono PS", (core.config_home() / "ghostty/appearance").read_text())
+      self.assertIn("PaperLabel", (core.config_home() / "quickshell/Bar.qml").read_text())
+      themes.apply(themes.DEFAULT, live=False)
+      self.assertEqual(background.placement(wallpaper), ["--resize", "crop"])
+      self.assertEqual((core.config_home() / "quickshell/Bar.qml").read_text(),
+                       (REPO / "config/quickshell/Bar.qml").read_text())
       wallpaper.write_bytes(b"custom wallpaper")
       ghost = core.config_home() / "ghostty/appearance"
       ghost.write_text("local edits")

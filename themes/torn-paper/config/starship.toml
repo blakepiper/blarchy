@@ -1,0 +1,21 @@
+add_newline = true
+format = "$username$hostname $directory$git_branch$git_status$line_break$character"
+
+[username]
+show_always = true
+format = '[\[$user](bold black)'
+
+[hostname]
+ssh_only = false
+format = '[@$hostname\]](bold black)'
+
+[directory]
+format = '[\[$path\]](green) '
+truncation_length = 3
+
+[git_branch]
+format = '[$branch](blue) '
+
+[character]
+success_symbol = '[↳](black)'
+error_symbol = '[↳](red)'

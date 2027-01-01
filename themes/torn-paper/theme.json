@@ -1,0 +1,15 @@
+{
+  "name": "Torn Paper",
+  "wallpaperFill": "b0ad8a",
+  "palette": ["#252621", "#595c44", "#a6a688", "#d5cdab", "#f0eee6"],
+  "interface": {
+    "color-scheme": "prefer-light",
+    "gtk-theme": "Adwaita",
+    "icon-theme": "Adwaita",
+    "font-name": "Nimbus Mono PS 12",
+    "document-font-name": "Nimbus Mono PS 13",
+    "monospace-font-name": "Nimbus Mono PS 12",
+    "cursor-theme": "capitaine-cursors",
+    "cursor-size": 24
+  }
+}

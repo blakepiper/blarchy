@@ -199,7 +199,7 @@ PanelWindow {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideMiddle
         font.family: Theme.font
-        color: Theme.text
+        color: Theme.caption
         text: apply.running ? "Applying…" : picker.error || (picker.themes
           ? (picker.selected ? picker.selected.name + (picker.selected.active ? "  ✓" : "") : "Loading themes…")
           : picker.count

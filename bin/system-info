@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, unprivileged Linux telemetry; stream only while its menu is open."""
+"""Read-only, unprivileged Linux telemetry; brief bar counters or full menu stream."""
 import json
 import os
 from pathlib import Path
@@ -131,7 +131,7 @@ class Monitor:
       rows.append({'label': 'GPU apps', 'value': 'Unavailable' if usage is None else f'{usage}%'})
     return rows
 
-  def sample(self):
+  def sample(self, brief=False):
     usage = self.cpu()
     rows = [{'label': 'CPU', 'value': 'Sampling…' if usage is None else f'{usage}%'}]
     memory = {}
@@ -142,6 +142,8 @@ class Monitor:
       except (ValueError, IndexError):
         continue
     total, available = memory.get('MemTotal', 0), memory.get('MemAvailable')
+    if brief:
+      return {"cpu": usage, "memory": (total - available) // 1024 if total and available is not None else None}
     rows.append({'label': 'RAM', 'value': 'Unavailable' if not total or available is None
       else f'{(total-available)/1048576:.1f} / {total/1048576:.1f} GiB'})
     swap = memory.get('SwapTotal', 0)
@@ -182,11 +184,12 @@ class Monitor:
 
 def main():
   monitor = Monitor(nvidia=shutil.which('nvidia-smi') or '')
-  monitor.sample()
+  brief = sys.argv[1:] == ["--brief"]
+  monitor.sample(brief)
   time.sleep(0.25)
   try:
     while True:
-      print(json.dumps(monitor.sample()), flush=True)
+      print(json.dumps(monitor.sample(brief)), flush=True)
       time.sleep(2)
   except BrokenPipeError:
     pass

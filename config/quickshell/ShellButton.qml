@@ -16,16 +16,16 @@ Button {
     text: button.text
     textFormat: Text.PlainText
     font: button.font
-    color: button.selected ? "#171b2c" : button.quiet ? Theme.accent : Theme.text
+    color: button.selected ? Theme.buttonInk : button.quiet ? Theme.accent : Theme.text
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
   }
   background: Rectangle {
     implicitHeight: 36
-    radius: 9
-    color: button.selected ? (button.hovered ? "#dbe1ff" : Theme.accent)
-      : button.down ? Theme.selected : button.hovered ? "#454854" : button.quiet ? "transparent" : Theme.field
+    radius: Math.min(9, Theme.panelRadius)
+    color: button.selected ? (button.hovered ? Theme.selectedHover : Theme.accent)
+      : button.down ? Theme.selected : button.hovered ? Theme.buttonHover : button.quiet ? "transparent" : Theme.field
     border.color: button.visualFocus ? Theme.text : button.quiet ? "transparent" : Theme.line
     Behavior on color { ColorAnimation { duration: Theme.quick } }
   }

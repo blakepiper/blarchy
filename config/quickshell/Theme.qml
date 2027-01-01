@@ -20,6 +20,17 @@ QtObject {
   readonly property color field: "#34363e"
   readonly property color card: "#24252b"
   readonly property string font: "JetBrainsMono Nerd Font"
+  readonly property color navigation: "#353c51"
+  readonly property color warning: "#ffbcab"
+  readonly property color buttonInk: "#171b2c"
+  readonly property color buttonHover: "#454854"
+  readonly property color selectedHover: "#dbe1ff"
+  readonly property color launcherSelection: "#35dbe6ff"
+  readonly property color launcherBorder: "#60ffffff"
+  readonly property int launcherFrame: 1
+  readonly property color launcherLine: "#35ffffff"
+  readonly property color placeholder: "#ccffffff"
+  readonly property color caption: "#ffffff"
   readonly property int small: 12
   readonly property int gap: 6
   readonly property int radius: 6

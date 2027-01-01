@@ -38,3 +38,11 @@ check(false)
 restore = true
 loadAppearance()
 check(true)
+
+local loadPaper = assert(loadfile("themes/torn-paper/config/hypr/appearance.lua", "t", env))
+local gaps, paperToggle = loadPaper()
+assert(gaps.gaps_in == 8)
+assert(rules["paper-solid"].enabled and rules["paper-terminal"].enabled)
+paperToggle()
+assert(not rules["paper-solid"].enabled and not rules["paper-terminal"].enabled)
+assert(messages[#messages] == "qs ipc call bar setOpaque false")

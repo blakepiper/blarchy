@@ -1,0 +1,59 @@
+# Torn Paper btop theme.
+
+# Main background
+theme[main_bg]="#f0eee6"
+
+# Main text and title colors
+theme[main_fg]="#252621"
+theme[title]="#494e31"
+
+# Highlights and selection
+theme[hi_fg]="#425b59"
+theme[selected_bg]="#c4c4a7"
+theme[selected_fg]="#252621"
+theme[inactive_fg]="#6b6b54"
+theme[graph_text]="#3e4034"
+theme[meter_bg]="#c4c4a7"
+
+# Box and process colors
+theme[proc_misc]="#764831"
+theme[cpu_box]="#494e31"
+theme[mem_box]="#425b59"
+theme[net_box]="#764831"
+theme[proc_box]="#3a5736"
+theme[div_line]="#787961"
+
+# Temperature and CPU graphs
+theme[temp_start]="#3a5736"
+theme[temp_mid]="#99642b"
+theme[temp_end]="#8b3525"
+theme[cpu_start]="#494e31"
+theme[cpu_mid]="#425b59"
+theme[cpu_end]="#764831"
+
+# Memory and disk meters
+theme[free_start]="#787961"
+theme[free_mid]="#494e31"
+theme[free_end]="#3a5736"
+theme[cached_start]="#787961"
+theme[cached_mid]="#425b59"
+theme[cached_end]="#3e4034"
+theme[available_start]="#787961"
+theme[available_mid]="#494e31"
+theme[available_end]="#252621"
+theme[used_start]="#425b59"
+theme[used_mid]="#764831"
+theme[used_end]="#8b3525"
+
+# Network graphs
+theme[download_start]="#787961"
+theme[download_mid]="#425b59"
+theme[download_end]="#494e31"
+theme[upload_start]="#425b59"
+theme[upload_mid]="#764831"
+theme[upload_end]="#74374a"
+
+# Process gradient
+theme[process_start]="#494e31"
+theme[process_mid]="#425b59"
+theme[process_end]="#764831"

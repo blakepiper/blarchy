@@ -40,7 +40,8 @@ The installer targets fresh Arch systems, not desktop conversions.
 
 Official Arch packages are installed and updated with pacman. Codex is
 installed from the official repositories, as is `ttf-jetbrains-mono-nerd`,
-the desktop and terminal font. The AUR list contains only `blesh-git`;
+the default desktop and terminal font. Torn Paper uses Nimbus Mono PS from
+`gsfonts`. The AUR list contains only `blesh-git`;
 yay is bootstrapped to manage it.
 
 ```bash
@@ -204,8 +205,15 @@ hardware pointer images during dock changes.
 Press **Super + D** or open **Super + S → Themes** to choose a
 [desktop theme](docs/THEMES.md). Use Left and Right or scroll to browse,
 Enter to apply, and Escape to cancel. The check mark identifies the active
-theme. Liquid Glass ships with the aerial sunset wallpaper. Super + O keeps
-its existing full-opacity toggle.
+theme. Liquid Glass ships with the aerial sunset wallpaper.
+
+**[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
+frames and a full-width bar. Brackets mark the active workspace. The bar
+shows CPU usage, memory in MiB, volume, battery when present, and UTC date
+and time. Click a readout to open its settings or scroll over volume to adjust
+it. The tape at the left opens the launcher and the right opens session
+controls. **Super + O** makes the terminal, bar, launcher, settings and
+inactive windows solid. Press again to restore the subtle transparency.
 
 Each theme remembers the wallpaper you choose. **Reset to theme wallpaper**
 restores its bundled image. Reload Ghostty with **Ctrl + Shift + comma** or

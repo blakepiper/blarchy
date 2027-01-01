@@ -209,8 +209,9 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 
 **[Osaka Jade](themes/osaka-jade/preview.jpg)** pairs a green cityscape with
 jade window borders and a full-width dark green bar. A cream square marks
-the active workspace. Scroll over the speaker or sun to adjust volume or
-brightness.
+the active workspace. Click the Arch logo to open the launcher. Click the
+sun, speaker or Wi-Fi icon for quick controls. Scroll over the sun or
+speaker to adjust brightness or volume.
 
 **[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
 frames and a full-width bar. Brackets mark the active workspace. The bar

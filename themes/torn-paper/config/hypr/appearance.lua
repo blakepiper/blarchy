@@ -20,6 +20,19 @@ hl.config({
   },
 })
 
+-- Feed a sheet up from the lower edge, then ease it into its tile.
+hl.curve("paperSettle", { type = "bezier", points = { { 0.18, 0.76 }, { 0.24, 1 } } })
+hl.curve("paperTurn", { type = "bezier", points = { { 0.32, 0.04 }, { 0.22, 1 } } })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, bezier = "paperSettle", style = "slide bottom" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.2, bezier = "paperSettle" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.4, bezier = "paperTurn", style = "popin 97%" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.2, bezier = "paperSettle" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.4, bezier = "paperTurn" })
+hl.animation({ leaf = "border", enabled = true, speed = 1.5, bezier = "paperSettle" })
+
+-- Keep adjacent pages moving together so their ink stays legible in transit.
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2, bezier = "paperTurn", style = "slide" })
+
 -- Only the terminal draws a translucent background. Keep the text solid.
 local marker = io.open(os.getenv("XDG_RUNTIME_DIR") .. "/hypr/" ..
   os.getenv("HYPRLAND_INSTANCE_SIGNATURE") .. "/restore-opacity", "r")

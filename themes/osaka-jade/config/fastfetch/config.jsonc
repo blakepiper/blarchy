@@ -1,0 +1,33 @@
+{
+  "display": {
+    "color": {
+      "keys": "#71cead",
+      "title": "#e6d8ba",
+      "output": "#c1c497"
+    }
+  },
+  "logo": {
+    "type": "small",
+    "color": { "1": "#71cead", "2": "#e6d8ba" },
+    "padding": {
+      "right": 2
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "wm",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "battery"
+  ]
+}

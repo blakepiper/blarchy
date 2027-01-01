@@ -35,17 +35,14 @@ Scope {
       Row {
         anchors.left: parent.left
         anchors.leftMargin: 8
-        MouseArea {
+        PaperLabel {
           width: 32
           height: panel.height
-          cursorShape: Qt.PointingHandCursor
-          Image {
-            anchors.centerIn: parent
-            width: 26
-            height: 26
-            source: "arch-white.png"
-            mipmap: true
-          }
+          font.family: Theme.symbols
+          font.pixelSize: 18
+          font.letterSpacing: 0
+          color: Theme.accent
+          text: ""
           onClicked: Quickshell.execDetached(["qs", "ipc", "call", "desktop", "launcher"])
         }
         Repeater {
@@ -108,11 +105,41 @@ Scope {
             font.letterSpacing: 0
             color: panel.control === modelData ? Theme.accent : bar.ink
             text: {
-              if (modelData === "brightness") return ""
+              if (modelData === "brightness") return ""
               if (modelData === "wifi")
                 return Networking.devices.values.some(d => d.type === DeviceType.Wifi && d.connected) ? "󰤨" : "󰤮"
               if (!bar.audio || bar.audio.muted || !bar.audio.volume) return "󰝟"
               return bar.audio.volume < 0.5 ? "" : ""
+            }
+            Item {
+              id: sun
+              visible: modelData === "brightness"
+              anchors.centerIn: parent
+              width: 16
+              height: 16
+              readonly property color ink: parent.color
+              Rectangle {
+                anchors.centerIn: parent
+                width: 8
+                height: 8
+                radius: 4
+                color: sun.ink
+              }
+              Repeater {
+                model: sun.visible ? 8 : 0
+                Item {
+                  required property int index
+                  anchors.fill: parent
+                  rotation: index * 45
+                  Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 2
+                    height: 3
+                    radius: 1
+                    color: sun.ink
+                  }
+                }
+              }
             }
             onClicked: panel.toggle(modelData)
             WheelHandler {

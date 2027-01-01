@@ -194,7 +194,7 @@ check "battery service has a generic name" test -f "$repo_path/etc/systemd/syste
 branded_runtime_names() {
   rg --with-filename -i 'blarchy|blix' "$repo_path/bin" "$repo_path/config" "$repo_path/etc" \
     "$repo_path/install/hardware.sh" "$repo_path/install/system.sh" "$repo_path/install/user.sh" "$repo_path/install/pam.sh" |
-    grep -Fvx "$repo_path/config/nvim/init.lua:"'      dashboard = { preset = { header = "blarchy" } },'
+    grep -Fvx "$repo_path/config/nvim/init.lua:"'        preset = { header = vim.o.columns >= 69 and logo or "blarchy" },'
 }
 check_fail "no branded runtime names outside Neovim dashboard" branded_runtime_names
 

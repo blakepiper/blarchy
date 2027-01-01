@@ -360,7 +360,7 @@ esac
     ghostty = self.root / ".config/ghostty/config"
     self.assertEqual(ghostty.read_text(), (REPO / "config/ghostty/config").read_text())
     nvim = self.root / ".config/nvim/init.lua"
-    self.assertIn('header = "blarchy"', nvim.read_text())
+    self.assertIn('and logo or "blarchy"', nvim.read_text())
     btop = self.root / ".config/btop"
     self.assertIn('color_theme = "liquid-glass"', (btop / "btop.conf").read_text())
     self.assertTrue((btop / "themes/liquid-glass.theme").is_file())

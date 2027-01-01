@@ -11,6 +11,19 @@ if not vim.uv.fs_stat(path) then
 end
 vim.opt.rtp:prepend(path)
 
+-- Each half block represents one 15px square in the README's logo.svg.
+local logo = table.concat({
+  "██████▄  ███      ▄███████   ▄███████  ▄███████   ▄█   █▄    ▄█   █▄ ",
+  "███  ███ ███     ███   ███  ███   ███ ███   ███  ███   ███  ███   ███",
+  "███  ███ ███     ███   ███  ███   ███ ███   █▀   ███   ███  ███   ███",
+  "██████▀  ███    ▄███▄▄▄███ ▄███▄▄▄██▀ ███       ▄███▄▄▄███▄ ███▄▄▄███",
+  "███▀▀▀█▄ ███    ▀███▀▀▀███ ▀███▀▀▀▀   ███      ▀▀███▀▀▀███  ▀▀▀▀▀▀███",
+  "███   ██ ███     ███   ███ ██████████ ███   █▄   ███   ███  ▄██   ███",
+  "███   ██ ███     ███   ███  ███   ███ ███   ███  ███   ███  ███   ███",
+  "██████▀  ███████ ███   █▀   ███   ███ ███████▀   ███   █▀    ▀█████▀ ",
+  "                            ███   █▀                                 ",
+}, "\n")
+
 require("lazy").setup({
   spec = {
     { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "tokyonight" } },
@@ -34,7 +47,10 @@ require("lazy").setup({
       end,
     } },
     { "folke/snacks.nvim", opts = {
-      dashboard = { preset = { header = "blarchy" } },
+      dashboard = {
+        width = 60,
+        preset = { header = vim.o.columns >= 69 and logo or "blarchy" },
+      },
     } },
   },
 })

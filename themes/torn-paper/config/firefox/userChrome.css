@@ -1,18 +1,21 @@
-#navigator-toolbox, #TabsToolbar, #nav-bar {
-  --toolbar-bgcolor: #595c44 !important;
-  --toolbar-color: #f5f3ea !important;
-  --toolbar-field-background-color: #eeece1 !important;
-  --toolbar-field-color: #252621 !important;
-  --tab-selected-bgcolor: #595c44 !important;
-  --tab-selected-textcolor: #f5f3ea !important;
-  --tab-border-radius: 0 !important;
-  --toolbarbutton-border-radius: 0 !important;
-  --urlbar-icon-border-radius: 0 !important;
-  font: 16px "Nimbus Mono PS", monospace !important;
-  background: #e9e8df !important;
-  color: #282922 !important;
+@media (prefers-color-scheme: light) {
+  #navigator-toolbox, #TabsToolbar, #nav-bar {
+    --toolbar-bgcolor: #e9e8df !important;
+    --toolbar-color: #282922 !important;
+    --toolbar-field-background-color: #fffef6 !important;
+    --toolbar-field-color: #252621 !important;
+    --tab-selected-bgcolor: #fffef6 !important;
+    --tab-selected-textcolor: #252621 !important;
+    --tab-border-radius: 0 !important;
+    --toolbarbutton-border-radius: 0 !important;
+    --urlbar-icon-border-radius: 0 !important;
+    font: 16px "Nimbus Mono PS", monospace !important;
+    background: #e9e8df !important;
+    color: #282922 !important;
+  }
+  #nav-bar { border-bottom: 1px solid #85876b !important; }
+  #urlbar-background { background: #fffef6 !important; border: 1px solid #85876b !important; }
+  #urlbar-background, .tab-background { border-radius: 0 !important; box-shadow: none !important; }
+  .tab-background[selected] { background: #fffef6 !important; border-bottom: 3px solid #595c44 !important; }
+  .tabbrowser-tab[selected] { color: #252621 !important; }
 }
-#nav-bar { background: #595c44 !important; color: #f5f3ea !important; }
-#urlbar-background, .tab-background { border-radius: 0 !important; box-shadow: none !important; }
-.tab-background[selected] { background: #595c44 !important; }
-.tabbrowser-tab[selected] { color: #fffced !important; }

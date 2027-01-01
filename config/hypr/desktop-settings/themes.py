@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import sys
 import tempfile
 import time
@@ -141,6 +142,42 @@ def ipc(target, method):
   return core.command("qs", "ipc", "call", target, method).strip().rpartition("\n")[2]
 
 
+def reload_ghostty(proc_root=Path("/proc")):
+  # The GTK service owns fallback windows. Preloaded windows run separately,
+  # including the one waiting on the hidden ready-terminal workspace.
+  try:
+    clients = json.loads(core.command("hyprctl", "-j", "clients"))
+    pids = {w["pid"] for w in clients if w["class"] == "com.mitchellh.ghostty"}
+  except (core.SettingsError, ValueError, KeyError):
+    pids = set()
+  try:
+    pid = core.command("systemctl", "--user", "show", "--value", "-p", "MainPID",
+                       "app-com.mitchellh.ghostty.service")
+    pids.add(int(pid))
+  except (core.SettingsError, ValueError):
+    pass
+  for pid in pids:
+    if pid <= 0:
+      continue
+    try:
+      # Pin the process before checking its identity. SIGUSR2 must already
+      # have a handler, otherwise a new or older client could terminate.
+      fd = os.pidfd_open(pid)
+      try:
+        proc = proc_root / str(pid)
+        if proc.stat().st_uid != os.getuid() or (proc / "exe").readlink() != Path("/usr/bin/ghostty"):
+          continue
+        if b"--config-default-files=false" in (proc / "cmdline").read_bytes().split(b"\0"):
+          continue
+        caught = re.search(r"^SigCgt:\s*(\w+)", (proc / "status").read_text(), re.M)
+        if caught and int(caught[1], 16) & (1 << (signal.SIGUSR2 - 1)):
+          signal.pidfd_send_signal(fd, signal.SIGUSR2)
+      finally:
+        os.close(fd)
+    except OSError:
+      continue  # Window closed during the switch.
+
+
 def reload_desktop(opaque):
   import hyprland
   generation = ipc("desktop", "generationId")
@@ -166,6 +203,7 @@ def reload_desktop(opaque):
   finally:
     marker.unlink(missing_ok=True)
   core.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
+  reload_ghostty()
   for args in (["makoctl", "reload"],
                ["tmux", "source-file", str(core.config_home() / "tmux/appearance.conf")]):
     try:
@@ -185,6 +223,7 @@ def apply(name, live=True):
     saved = root / "wallpapers"
     writes = changes(name)
     if previous == name and wallpaper.exists() and live and writes.keys() == {root / "theme-files.json"}:
+      reload_ghostty()
       return
     had_wallpaper = wallpaper.is_file()
     if wallpaper.exists() and previous != name:

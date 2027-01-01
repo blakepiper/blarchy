@@ -1,1 +1,31 @@
-{"display": {"color": {"keys": "cyan", "title": "blue"}}}
+{
+  "display": {
+    "color": {
+      "keys": "cyan",
+      "title": "blue"
+    }
+  },
+  "logo": {
+    "type": "small",
+    "padding": {
+      "right": 2
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "wm",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "battery"
+  ]
+}

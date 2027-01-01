@@ -180,6 +180,36 @@ esac
     result = subprocess.check_output([REPO / "bin/desktop-settings-apply", "--help"], env=env, text=True)
     self.assertIn("display-preview", result)
 
+  def test_theme_reloads_ghostty_service_and_prepared_windows(self):
+    with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
+      import themes
+    clients = []
+    for pid in (1, 2, 3, 4, 5, 6):
+      proc = self.root / str(pid)
+      proc.mkdir()
+      (proc / "exe").symlink_to("/usr/bin/ghostty" if pid != 4 else "/usr/bin/other")
+      (proc / "cmdline").write_bytes(b"ghostty\0--config-default-files=false\0" if pid == 5 else b"ghostty\0")
+      (proc / "status").write_text("SigCgt: 0000000000000000" if pid == 6 else "SigCgt: 0000000000000800")
+      if pid != 1:
+        clients.append({"class": "com.mitchellh.ghostty", "pid": pid,
+                        "workspace": {"name": "special:ready-terminal" if pid == 3 else "1"}})
+    clients.append(clients[0])
+    with patch.object(themes.core, "command", side_effect=[json.dumps(clients), "1"]), \
+         patch.object(themes.os, "pidfd_open", side_effect=lambda pid: pid), \
+         patch.object(themes.os, "close"), patch.object(themes.signal, "pidfd_send_signal") as send:
+      themes.reload_ghostty(self.root)
+    self.assertCountEqual([call.args for call in send.call_args_list],
+                          [(pid, themes.signal.SIGUSR2) for pid in (1, 2, 3)])
+
+  def test_fastfetch_themes_include_system_information(self):
+    for config in (REPO / "config", REPO / "themes/torn-paper/config"):
+      path = config / "fastfetch/config.jsonc"
+      required = {"os", "kernel", "cpu", "memory"}
+      self.assertTrue(required.issubset(json.loads(path.read_text())["modules"]))
+      if shutil.which("fastfetch"):
+        output = subprocess.check_output(["fastfetch", "--config", path, "--format", "json"], timeout=10)
+        self.assertTrue(required.issubset(row["type"].lower() for row in json.loads(output)))
+
   def test_shell_background_matches_ghostty(self):
     ghostty = dict(line.split(" = ", 1) for line in
                    (REPO / "config/ghostty/appearance").read_text().splitlines() if " = " in line)

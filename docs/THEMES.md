@@ -70,6 +70,8 @@ files and interface settings if a live switch fails. Editing a managed file
 locally opts it out of future switches until restored to a managed version.
 
 Quickshell reloads through IPC. Hyprland checks its own configuration.
+Ghostty's background service and independent terminal processes receive
+the configuration reload signal, including the hidden prepared terminal.
 Wallpaper, notifications and tmux refresh independently. Some applications
 cache their theme until they restart. The engine leaves running applications
 and their work open.

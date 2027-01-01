@@ -216,9 +216,10 @@ controls. **Super + O** makes the terminal, bar, launcher, settings and
 inactive windows solid. Press again to restore the subtle transparency.
 
 Each theme remembers the wallpaper you choose. **Reset to theme wallpaper**
-restores its bundled image. Reload Ghostty with **Ctrl + Shift + comma** or
-reopen applications that cache their style. Firefox reads toolbar styles at
-startup and keeps existing profile styles. The login screen updates on the
+restores its bundled image. Ghostty reloads open and prepared terminals when
+the theme changes. Firefox follows the desktop with its System theme and
+Automatic website appearance. Existing profile styles take precedence.
+Restart Firefox to load the matching toolbar stylesheet. The login screen updates on the
 next sign-in.
 
 Press **Super + W** to browse a carousel of images from Pictures. Use Left and Right

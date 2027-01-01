@@ -209,8 +209,8 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 
 **[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
 frames and a full-width bar. Brackets mark the active workspace. The bar
-shows CPU usage, memory in MiB, volume, battery when present, and UTC date
-and time. Click a readout to open its settings or scroll over volume to adjust
+shows CPU usage, memory in MiB, volume, battery when present, and local date
+and 24-hour time (HHMM). Click a readout to open its settings or scroll over volume to adjust
 it. The tape at the left opens the launcher and the right opens session
 controls. **Super + O** makes the terminal, bar, launcher, settings and
 inactive windows solid. Press again to restore the subtle transparency.

@@ -115,8 +115,7 @@ Scope {
           onClicked: bar.settings("power")
         }
         PaperLabel {
-          text: (panel.narrow ? "" : bar.status.currentDate.toISOString().slice(0, 10) + "  ")
-            + bar.status.currentDate.toISOString().slice(11, 16).replace(":", "") + "z"
+          text: Qt.formatDateTime(bar.status.currentDate, panel.narrow ? "HHmm" : "yyyy-MM-dd  HHmm")
           onClicked: bar.settings("timezone")
         }
       }

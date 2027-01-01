@@ -6,6 +6,13 @@ stores a clean copy of each themeable file in
 of truth for the default desktop. The theme picker reads the installed
 catalog, so the checkout can be removed after installation.
 
+## Osaka Jade
+
+Adapted from [Justin Lowry’s Osaka Jade](https://github.com/Justikun/omarchy-osaka-jade-theme)
+under the [MIT license](../themes/osaka-jade/LICENSE). The wallpaper is
+`osaka-jade-bg.jpg` converted to PNG. The terminal and btop palettes come
+from the same theme.
+
 ## Torn Paper
 
 The design follows [NyxWX’s desktop](https://www.reddit.com/r/unixporn/comments/1yx2xfd/).

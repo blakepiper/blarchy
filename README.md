@@ -207,6 +207,9 @@ Press **Super + D** or open **Super + S → Themes** to choose a
 Enter to apply, and Escape to cancel. The check mark identifies the active
 theme. Liquid Glass ships with the aerial sunset wallpaper.
 
+**[Osaka Jade](themes/osaka-jade/preview.jpg)** pairs a green cityscape with
+dark pine panels, jade window borders and warm ivory text.
+
 **[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
 frames and a full-width bar. Brackets mark the active workspace. The bar
 shows CPU usage, memory in MiB, volume, battery when present, and local date

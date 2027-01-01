@@ -1,0 +1,14 @@
+{
+  "name": "Osaka Jade",
+  "palette": ["#111c18", "#23372b", "#549e6a", "#71cead", "#d7c995", "#f6f5dd"],
+  "interface": {
+    "color-scheme": "prefer-dark",
+    "gtk-theme": "Adwaita-dark",
+    "icon-theme": "Frost",
+    "font-name": "JetBrainsMono Nerd Font 10",
+    "document-font-name": "JetBrainsMono Nerd Font 12",
+    "monospace-font-name": "JetBrainsMono Nerd Font Mono 11",
+    "cursor-theme": "capitaine-cursors",
+    "cursor-size": 24
+  }
+}

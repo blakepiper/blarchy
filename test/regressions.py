@@ -363,7 +363,7 @@ esac
       self.assertEqual(wallpaper.read_bytes(), (catalog / "osaka-jade/wallpaper.png").read_bytes())
       self.assertIn("#111c18", (core.config_home() / "ghostty/appearance").read_text())
       self.assertEqual((core.config_home() / "quickshell/Bar.qml").read_bytes(),
-                       (REPO / "config/quickshell/Bar.qml").read_bytes())
+                       (catalog / "osaka-jade/config/quickshell/Bar.qml").read_bytes())
       themes.apply(themes.DEFAULT, live=False)
       self.assertEqual(background.placement(wallpaper), ["--resize", "crop"])
       self.assertEqual((core.config_home() / "quickshell/Bar.qml").read_text(),

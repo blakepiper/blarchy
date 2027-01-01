@@ -86,7 +86,9 @@ The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quicks
 Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s
 36% background opacity and glass preset. Nautilus adds a darker sidebar and
 a subtle header tint. The [Frost icon theme](etc/icons/Frost) uses translucent
-silver folders and inherits other icons from Adwaita. The installer preserves
+silver folders. Switching to Osaka Jade selects green folders, and Torn Paper
+selects kraft paper folders. All three inherit other icons from Adwaita.
+The installer preserves
 existing GTK styles.
 
 Press **Super + Space** to search installed applications by name,

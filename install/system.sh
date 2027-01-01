@@ -35,10 +35,11 @@ install -Dm 0644 "$repo/etc/chromium/policies/managed/ublock.json" \
 install -Dm 0644 "$repo/etc/fonts/conf.d/59-jetbrains-mono-nerd.conf" \
   /etc/fonts/conf.d/59-jetbrains-mono-nerd.conf
 
-install -Dm 0644 "$repo/etc/icons/Frost/index.theme" \
-  /usr/local/share/icons/Frost/index.theme
-install -Dm 0644 -t /usr/local/share/icons/Frost/scalable/places \
-  "$repo/etc/icons/Frost/scalable/places/"*.svg
+for icons in "$repo"/etc/icons/*; do
+  destination="/usr/local/share/icons/${icons##*/}"
+  install -Dm 0644 "$icons/index.theme" "$destination/index.theme"
+  install -Dm 0644 -t "$destination/scalable/places" "$icons/scalable/places/"*.svg
+done
 
 # System dark defaults remain overridable by each user's dconf settings.
 install -Dm 0644 "$repo/etc/dconf/db/desktop.d/00-interface" \

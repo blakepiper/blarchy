@@ -201,6 +201,20 @@ esac
     self.assertCountEqual([call.args for call in send.call_args_list],
                           [(pid, themes.signal.SIGUSR2) for pid in (1, 2, 3)])
 
+  def test_theme_folder_icons(self):
+    from xml.etree import ElementTree
+    icons = REPO / "etc/icons"
+    expected = {p.name for p in (icons / "Frost/scalable/places").glob("*.svg")}
+    for manifest in (REPO / "themes").glob("*/theme.json"):
+      name = json.loads(manifest.read_text())["interface"]["icon-theme"]
+      self.assertIn("Inherits=Adwaita", (icons / name / "index.theme").read_text())
+      for filename in expected:
+        ElementTree.parse(icons / name / "scalable/places" / filename)
+      for ini in manifest.parent.glob("config/gtk-*/settings.ini"):
+        for line in ini.read_text().splitlines():
+          if line.startswith("gtk-icon-theme-name="):
+            self.assertEqual(line, "gtk-icon-theme-name=" + name)
+
   def test_fastfetch_themes_include_system_information(self):
     for manifest in (REPO / "themes").glob("*/theme.json"):
       config = REPO / "config" if manifest.parent.name == "liquid-glass" else manifest.parent / "config"

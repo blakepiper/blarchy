@@ -5,7 +5,7 @@
   "interface": {
     "color-scheme": "prefer-light",
     "gtk-theme": "Adwaita",
-    "icon-theme": "Adwaita",
+    "icon-theme": "PaperFolders",
     "font-name": "Nimbus Mono PS 12",
     "document-font-name": "Nimbus Mono PS 13",
     "monospace-font-name": "Nimbus Mono PS 12",

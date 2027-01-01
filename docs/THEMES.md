@@ -77,7 +77,10 @@ theme so the smoke test can verify its system information.
 - [ ] **Fastfetch** — logo, title, keys and values. Run `fastfetch` in
   Ghostty and check readability and the system information modules.
 - [ ] **Applications** — GTK 3 and 4 settings, Nautilus CSS, Firefox
-  toolbar, fields and tabs, imv background and existing bindings.
+  toolbar, fields and tabs, imv background and existing bindings. Match the
+  manifest’s `icon-theme` to `etc/icons/<name>/index.theme` and any explicit
+  GTK icon settings. Include the Frost folder names under `scalable/places/`
+  and check the icons in an open Files window across theme changes.
 - [ ] **Lock and login** — hyprlock wallpaper, time, authentication and
   error colors, cmatrix overlay, SDDM background and greeter.
 - [ ] **Verification** — run `./test/smoke` and the VM checks above. Verify

@@ -15,10 +15,6 @@ Scope {
   readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
   PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
-  function settings(page) {
-    Quickshell.execDetached(["qs", "ipc", "call", "desktop", "settings", page])
-  }
-
   Variants {
     model: bar.barHidden ? [] : Quickshell.screens
     PanelWindow {
@@ -74,14 +70,14 @@ Scope {
 
       PaperLabel {
         height: 34
-        color: bar.ink
+        color: panel.control === "calendar" ? Theme.accent : bar.ink
         font.pixelSize: 14
         font.letterSpacing: 0
         font.bold: true
         anchors.horizontalCenter: parent.horizontalCenter
         width: panel.compact ? 64 : 184
         text: Qt.formatDateTime(bar.status.currentDate, panel.compact ? "HH:mm" : "dddd HH:mm")
-        onClicked: bar.settings("timezone")
+        onClicked: panel.toggle("calendar")
       }
 
       property string control: ""
@@ -164,9 +160,10 @@ Scope {
         id: popup
         screen: panel.screen
         visible: panel.control !== ""
-        anchors { top: true; right: true }
+        readonly property bool calendarOpen: panel.control === "calendar"
+        anchors { top: true; right: !popup.calendarOpen }
         exclusionMode: ExclusionMode.Ignore
-        margins { top: panel.height + 6; right: 10 }
+        margins { top: panel.height + 6; right: popup.calendarOpen ? 0 : 10 }
         WlrLayershell.namespace: "desktop-jade-controls"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         color: "transparent"
@@ -190,6 +187,71 @@ Scope {
             Column {
               id: content
               width: parent.width
+              Column {
+                id: calendar
+                visible: popup.calendarOpen
+                width: parent.width
+                spacing: 8
+                property date month: new Date()
+                readonly property date today: bar.status.currentDate
+                onVisibleChanged: if (visible) changeMonth(0)
+                function changeMonth(offset) {
+                  const base = offset === 0 ? today : month
+                  month = new Date(base.getFullYear(), base.getMonth() + offset, 1)
+                }
+                Row {
+                  width: parent.width
+                  Repeater {
+                    model: [-1, 0, 1]
+                    PaperLabel {
+                      required property int modelData
+                      width: modelData === 0 ? calendar.width - 56 : 28
+                      text: modelData === 0 ? Qt.formatDate(calendar.month, "MMMM yyyy") : modelData < 0 ? "‹" : "›"
+                      color: modelData === 0 ? bar.ink : Theme.accent
+                      font.pixelSize: modelData === 0 ? 14 : 22
+                      font.bold: true
+                      font.letterSpacing: 0
+                      onClicked: calendar.changeMonth(modelData)
+                    }
+                  }
+                }
+                Grid {
+                  columns: 7
+                  Repeater {
+                    model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+                    Text {
+                      required property string modelData
+                      width: calendar.width / 7
+                      height: 22
+                      horizontalAlignment: Text.AlignHCenter
+                      text: modelData
+                      color: Theme.secondary
+                      font.family: Theme.font
+                      font.pixelSize: 12
+                    }
+                  }
+                  Repeater {
+                    model: 42
+                    Rectangle {
+                      required property int index
+                      readonly property date dateValue: new Date(calendar.month.getFullYear(),
+                        calendar.month.getMonth(), index + 1 - calendar.month.getDay())
+                      readonly property bool current: dateValue.getMonth() === calendar.month.getMonth() && dateValue.toDateString() === calendar.today.toDateString()
+                      width: calendar.width / 7
+                      height: 30
+                      radius: Theme.radius
+                      color: current ? Theme.accent : "transparent"
+                      Text {
+                        anchors.centerIn: parent
+                        text: parent.dateValue.getMonth() === calendar.month.getMonth() ? parent.dateValue.getDate() : ""
+                        color: parent.current ? Theme.surface : bar.ink
+                        font.family: Theme.font
+                        font.pixelSize: 13
+                      }
+                    }
+                  }
+                }
+              }
               VolumeMenu {
                 visible: panel.control === "audio"
                 audio: bar.audio

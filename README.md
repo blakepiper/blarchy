@@ -211,7 +211,8 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 jade window borders and a full-width dark green bar. A cream square marks
 the active workspace. Click the Arch logo to open the launcher. Click the
 sun, speaker or Wi-Fi icon for quick controls. Scroll over the sun or
-speaker to adjust brightness or volume.
+speaker to adjust brightness or volume. Click the clock to open the calendar.
+Use the arrows to browse months or click the month heading to return to today.
 
 **[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
 frames and a full-width bar. Brackets mark the active workspace. The bar

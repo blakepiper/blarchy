@@ -1,0 +1,26 @@
+/* Match the shell palette only in Files windows. */
+nautilus-window, window.nautilus-window {
+  /* Tint the window once so nested views don't stack dark backgrounds. */
+  --window-bg-color: rgba(46, 52, 64, 0.92);
+  background-color: var(--window-bg-color);
+  --window-fg-color: #eceff4;
+  --view-bg-color: transparent;
+  --view-fg-color: #eceff4;
+  --headerbar-bg-color: rgba(129, 161, 193, 0.05);
+  --headerbar-fg-color: #eceff4;
+  --sidebar-bg-color: rgba(46, 52, 64, 0.22);
+  --sidebar-backdrop-color: var(--sidebar-bg-color);
+  --sidebar-fg-color: #81a1c1;
+  --accent-bg-color: #81a1c1;
+  --accent-fg-color: #2e3440;
+  --accent-color: #81a1c1;
+}
+nautilus-window headerbar button, window.nautilus-window headerbar button,
+nautilus-window entry, window.nautilus-window entry {
+  border-radius: 6px;
+}
+.nautilus-list-view row:selected,
+.nautilus-grid-view child:selected {
+  background-color: #81a1c1;
+  color: #2e3440;
+}

@@ -6,6 +6,14 @@ stores a clean copy of each themeable file in
 of truth for the default desktop. The theme picker reads the installed
 catalog, so the checkout can be removed after installation.
 
+## Nord
+
+[Nord in the gallery](https://omarchy.gallery/themes/nord) supplied the
+reference. The [City View wallpaper](https://github.com/basecamp/omarchy/blob/v4.0.2/themes/nord/backgrounds/1-city-view.png)
+and [palette](https://github.com/basecamp/omarchy/blob/v4.0.2/themes/nord/colors.toml)
+come from [Omarchy 4.0.2](../themes/nord/LICENSE). The btop configuration
+adapts [Osaka Jade](../themes/nord/LICENSE-btop) to Nord colors.
+
 ## Osaka Jade
 
 Adapted from [Justin Lowry’s Osaka Jade](https://github.com/Justikun/omarchy-osaka-jade-theme)
@@ -55,7 +63,9 @@ after switching from a different theme. Include a Fastfetch config for each
 theme so the smoke test can verify its system information.
 
 - [ ] **Catalog** — name, swatches, full-resolution wallpaper, crop or fill,
-  16∶10 desktop preview, source credits and licenses.
+  16∶10 desktop preview, source credits and licenses. Show the complete
+  top bar over the default wallpaper in every Super + D preview. Refresh
+  the preview after changes to the bar or wallpaper.
 - [ ] **Interface** — light or dark preference, GTK theme, icon set, cursor
   and size, interface, document and monospace fonts in `theme.json`.
 - [ ] **Hyprland** — focused and inactive borders, gaps, corners, shadow,

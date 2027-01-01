@@ -1,0 +1,34 @@
+{
+  "display": {
+    "color": {
+      "keys": "#81a1c1",
+      "title": "#d8dee9",
+      "output": "#d8dee9"
+    }
+  },
+  "logo": {
+    "type": "builtin",
+    "source": "arch",
+    "color": { "1": "#81a1c1", "2": "#d8dee9" },
+    "padding": {
+      "right": 2
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "wm",
+    "terminal",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "battery"
+  ]
+}

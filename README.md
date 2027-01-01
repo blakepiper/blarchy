@@ -87,7 +87,8 @@ Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s
 36% background opacity and glass preset. Nautilus adds a darker sidebar and
 a subtle header tint. The [Frost icon theme](etc/icons/Frost) uses translucent
 silver folders. Switching to Osaka Jade selects green folders, and Torn Paper
-selects kraft paper folders. All three inherit other icons from Adwaita.
+selects kraft paper folders. Nord uses frost blue folders. All four inherit
+other icons from Adwaita.
 The installer preserves
 existing GTK styles.
 
@@ -208,6 +209,11 @@ Press **Super + D** or open **Super + S → Themes** to choose a
 [desktop theme](docs/THEMES.md). Use Left and Right or scroll to browse,
 Enter to apply, and Escape to cancel. The check mark identifies the active
 theme. Liquid Glass ships with the aerial sunset wallpaper.
+
+**[Nord](themes/nord/preview.jpg)** pairs the City View wallpaper with a
+slim blue-gray bar, numbered workspaces and square window borders. Click
+the clock for the calendar or use the brightness, audio and Wi-Fi controls
+on the right.
 
 **[Osaka Jade](themes/osaka-jade/preview.jpg)** pairs a green cityscape with
 jade window borders and a full-width dark green bar. A cream square marks

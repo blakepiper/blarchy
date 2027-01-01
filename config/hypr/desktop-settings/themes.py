@@ -179,6 +179,9 @@ def reload_ghostty(proc_root=Path("/proc")):
 
 
 def reload_desktop(opaque):
+  # Start the wallpaper transition as soon as the new files are on disk. It
+  # masks the shell and compositor reloads instead of appearing after them.
+  core.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
   import hyprland
   generation = ipc("desktop", "generationId")
   ipc("desktop", "refreshTheme")
@@ -202,7 +205,6 @@ def reload_desktop(opaque):
       raise core.SettingsError(errors)
   finally:
     marker.unlink(missing_ok=True)
-  core.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
   reload_ghostty()
   for args in (["makoctl", "reload"],
                ["tmux", "source-file", str(core.config_home() / "tmux/appearance.conf")]):

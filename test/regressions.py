@@ -202,8 +202,10 @@ esac
                           [(pid, themes.signal.SIGUSR2) for pid in (1, 2, 3)])
 
   def test_fastfetch_themes_include_system_information(self):
-    for config in (REPO / "config", REPO / "themes/torn-paper/config"):
+    for manifest in (REPO / "themes").glob("*/theme.json"):
+      config = REPO / "config" if manifest.parent.name == "liquid-glass" else manifest.parent / "config"
       path = config / "fastfetch/config.jsonc"
+      self.assertTrue(path.is_file(), f"Missing Fastfetch colors for {manifest.parent.name}")
       required = {"os", "kernel", "cpu", "memory"}
       self.assertTrue(required.issubset(json.loads(path.read_text())["modules"]))
       if shutil.which("fastfetch"):

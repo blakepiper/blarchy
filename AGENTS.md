@@ -53,6 +53,10 @@ package list.
 
 # Desktop configuration
 
+When creating or revising themes, follow the [theme checklist](docs/THEMES.md#theme-checklist).
+Review every surface, including the Arch logo, status icons and Fastfetch.
+Keep the checklist current when adding themeable files.
+
 Hyprland configuration lives in `config/hypr/`; the compositor loads and
 reports its own configuration errors. Quickshell lives in
 `config/quickshell/`. Keep the Super-based bindings documented in README.md.

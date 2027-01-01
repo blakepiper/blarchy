@@ -46,6 +46,44 @@ and login workflow are shared with Liquid Glass.
    directions, Super + O, custom wallpapers, lock, logout and login in a
    disposable Arch VM. Check both docked and single-screen layouts.
 
+## Theme checklist
+
+Review each item against the reference at actual display scale. Check
+[FILES](../config/hypr/desktop-settings/themes.py) for the current paths.
+Reuse shared components when they already match. Check inherited colors
+after switching from a different theme. Include a Fastfetch config for each
+theme so the smoke test can verify its system information.
+
+- [ ] **Catalog** — name, swatches, full-resolution wallpaper, crop or fill,
+  16∶10 desktop preview, source credits and licenses.
+- [ ] **Interface** — light or dark preference, GTK theme, icon set, cursor
+  and size, interface, document and monospace fonts in `theme.json`.
+- [ ] **Hyprland** — focused and inactive borders, gaps, corners, shadow,
+  blur, animations, opacity and Super + O behavior.
+- [ ] **Quickshell** — text, surfaces, contrast, selection, hover, focus,
+  disabled and warning states, typography, spacing, corners and motion.
+  Inspect Settings and both theme and wallpaper pickers.
+- [ ] **Bar** — Arch logo, workspace indicators, clock and calendar, status
+  icons and their active, muted, disconnected and unavailable states.
+  Check narrow screens, multiple monitors, hiding and showing the bar.
+- [ ] **Controls** — brightness, night light, volume, mute, Wi-Fi, Bluetooth,
+  battery, power profiles, system and session menus where present. Check
+  click, scroll, keyboard focus, password prompts and dismissal.
+- [ ] **Launchers and notifications** — Quickshell launcher, Wofi, mako
+  normal and critical notifications, selection and input contrast.
+- [ ] **Terminal** — Ghostty background, opacity, foreground, cursor,
+  selection and all 16 ANSI colors. Check tmux panes and status, Starship
+  prompt and Git states, btop graphs and Neovim highlighting and dashboard.
+- [ ] **Fastfetch** — logo, title, keys and values. Run `fastfetch` in
+  Ghostty and check readability and the system information modules.
+- [ ] **Applications** — GTK 3 and 4 settings, Nautilus CSS, Firefox
+  toolbar, fields and tabs, imv background and existing bindings.
+- [ ] **Lock and login** — hyprlock wallpaper, time, authentication and
+  error colors, cmatrix overlay, SDDM background and greeter.
+- [ ] **Verification** — run `./test/smoke` and the VM checks above. Verify
+  switching in both directions, local edits, wallpaper reset and restoration
+  of the default appearance.
+
 ## Component contracts
 
 - `quickshell/Theme.qml` supplies the shared palette, typography, metrics and

@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import signal
 import subprocess
 import sys
 import tempfile
@@ -86,67 +85,40 @@ def display_copy(source, image=None):
   return target
 
 
-def ready_outputs(layers, pid):
-  return {name for name, output in layers.items()
-          for layer in output["levels"]["0"]
-          if layer.get("pid") == pid and layer.get("alpha", 0) >= 1
-          and layer["w"] > 0 and layer["h"] > 0}
-
-
-def handoff(source, previous):
-  """Run inside ExecReload so both renderers belong to the same service."""
+def show(source, animate=False):
+  if not source.is_file():
+    core.command("awww", "clear", "1a1b26")
+    return
   try:
     target = display_copy(source)
   except Exception as error:
     print(f"Using original wallpaper: {error}", file=sys.stderr)
     target = source
-  replacement = subprocess.Popen(["swaybg", "-i", str(target), "-m", "fill"])
-  try:
-    deadline = time.monotonic() + 8
-    while replacement.poll() is None and time.monotonic() < deadline:
-      layers = json.loads(core.command("hyprctl", "-j", "layers"))
-      ready = ready_outputs(layers, replacement.pid)
-      if ready:
-        active = {m["name"] for m in json.loads(core.command("hyprctl", "-j", "monitors"))
-                  if m.get("mirrorOf", "none") in ("none", -1, None)}
-        if active and active <= ready:
-          break
-      time.sleep(0.016)
-    else:
-      raise core.SettingsError("New wallpaper did not appear on all displays.")
-    core.command("systemd-notify", f"--pid={replacement.pid}")
-    main = core.command("systemctl", "--user", "show", "-p", "MainPID", "--value",
-                        "desktop-wallpaper.service").strip()
-    if main != str(replacement.pid):
-      raise core.SettingsError("Wallpaper service did not adopt the new renderer.")
-  except Exception:
-    replacement.terminate()
-    replacement.wait()
-    raise
-  os.kill(previous, signal.SIGTERM)
-  core.command("systemctl", "--user", "--no-block", "restart", "desktop-preview.service")
+  transition = ["-t", "outer", "--transition-duration", "1", "--transition-fps", "60"] if animate else ["-t", "none"]
+  core.command("awww", "img", target, "--resize", "crop", *transition)
+
+
+def refresh(source):
+  # ExecStartPost may run before the daemon has registered its outputs.
+  deadline = time.monotonic() + 5
+  while time.monotonic() < deadline:
+    try:
+      outputs = core.command("awww", "query").strip()
+    except core.SettingsError:
+      outputs = ""
+    if outputs:
+      show(source)
+      return
+    time.sleep(0.1)
+  raise core.SettingsError("Could not restore wallpaper on the active displays.")
 
 
 if __name__ == "__main__":
   source = core.config_root() / "wallpaper.png"
-  if "--handoff" in sys.argv:
-    handoff(source, int(os.environ["MAINPID"]))
+  if "--apply" in sys.argv:
+    show(source, animate=True)
+    core.command("systemctl", "--user", "--no-block", "restart", "desktop-preview.service")
   elif "--refresh" in sys.argv:
-    if source.is_file():
-      target = display_copy(source)
-      pid = core.command("systemctl", "--user", "show", "-p", "MainPID", "--value", "desktop-wallpaper.service").strip()
-      if pid.isdigit() and pid != "0":
-        try:
-          args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-        except FileNotFoundError:
-          sys.exit(0)
-        if b"swaybg" in args and os.fsencode(target) not in args:
-          core.command("systemctl", "--user", "reload-or-restart", "desktop-wallpaper.service")
-  elif "--desktop" in sys.argv:
-    try:
-      source = display_copy(source)
-    except Exception as error:
-      print(f"Using original wallpaper: {error}", file=sys.stderr)
-    os.execlp("swaybg", "swaybg", "-i", str(source), "-m", "fill")
+    refresh(source)
   else:
     publish(source)

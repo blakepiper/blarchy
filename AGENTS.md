@@ -18,7 +18,7 @@ not a distribution or a branded desktop product.
 - Keep normal package updates on `pacman -Syu` and AUR updates on `yay -Syu`.
 - Do not pin package versions or add a repository self-updater.
 - The supported session is Hyprland + Quickshell + Wofi + mako + hyprlock /
-  hypridle + swaybg + Ghostty. Do not add another compositor, desktop
+  hypridle + awww + Ghostty. Do not add another compositor, desktop
   environment, second display manager, or bar.
 - SDDM launches the packaged Hyprland Wayland session.
   Keep password authentication and recovery TTYs available.

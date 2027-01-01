@@ -55,36 +55,21 @@ class RegressionTests(unittest.TestCase):
     self.assertGreater(min(red, blue), 0.25)
     self.assertLess(green, 0.05)
 
-  def test_wallpaper_handoff_requires_complete_coverage(self):
+  def test_wallpaper_animates_only_on_selection(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):
       import background
-    layer = dict(pid=12, alpha=1, w=1920, h=1080)
-    def frame(*layers):
-      return json.dumps({str(i): {"levels": {"0": [item]}} for i, item in enumerate(layers)})
-    monitors = json.dumps([{"name": "0"}, {"name": "1"}])
-    events = []
-    with patch.object(background, "display_copy", return_value="image"), \
-         patch.object(background.subprocess, "Popen") as start, \
-         patch.object(background.os, "kill", side_effect=lambda pid, sig: events.append(pid)), \
+    source = self.root / "wallpaper.png"
+    with patch.object(background, "display_copy", return_value="cached.png"), \
          patch.object(background.core, "command") as run:
-      child = start.return_value
-      child.pid = 12
-      child.poll.return_value = None
-      frames = iter([frame(layer, dict(layer, alpha=0)), monitors,
-                     frame(layer, dict(layer, pid=10)), monitors,
-                     frame(layer, layer), monitors, "", "12", ""])
-      def command(*args):
-        events.append(args[0])
-        return next(frames)
-      run.side_effect = command
-      background.handoff("image", 10)
-      self.assertEqual(events, ["hyprctl"] * 6 + ["systemd-notify", "systemctl", 10, "systemctl"])
-      events.clear()
-      child.poll.return_value = 1
-      with self.assertRaises(background.core.SettingsError):
-        background.handoff("image", 10)
-      self.assertEqual(events, [])
-      child.terminate.assert_called_once()
+      background.show(source)
+      run.assert_called_once_with("awww", "clear", "1a1b26")
+      source.touch()
+      background.show(source, animate=True)
+      run.assert_called_with("awww", "img", "cached.png", "--resize", "crop",
+                             "-t", "outer", "--transition-duration", "1", "--transition-fps", "60")
+      run.side_effect = [background.core.SettingsError("starting"), "", "display", ""]
+      background.refresh(source)
+      run.assert_called_with("awww", "img", "cached.png", "--resize", "crop", "-t", "none")
 
   def test_wallpaper_cache_tracks_source_and_rotated_displays(self):
     with patch.object(sys, "path", [str(REPO / "config/hypr/desktop-settings"), *sys.path]):

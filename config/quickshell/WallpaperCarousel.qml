@@ -56,7 +56,6 @@ PanelWindow {
     error = ""
     apply.exec(["python3", "-B", Quickshell.shellPath("../hypr/desktop-settings/shell.py"),
       "wallpaper", files.get(current, "fileUrl").toString()])
-    // The service returns only after the new background is fully opaque.
     visible = false
   }
   onVisibleChanged: if (visible) {

@@ -66,7 +66,7 @@ No package versions are pinned, and there is no repository self-updater.
 | Terminal | Ghostty |
 | Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
 | Lock and idle | hyprlock and hypridle |
-| Wallpaper | swaybg with a dark default or a custom image |
+| Wallpaper | awww with a dark default or a custom image |
 | Editor | Neovim with LazyVim |
 | System information | fastfetch |
 
@@ -203,7 +203,7 @@ hardware pointer images during dock changes.
 Press **Super + W** to browse a carousel of images from Pictures. Use Left and Right
 to move, Enter to apply, or Escape to cancel. Private previews are cached under
 `$XDG_CACHE_HOME/desktop-wallpaper/cards` and loaded before opening. Selecting
-an image applies the full-resolution original. The carousel adapts the
+an image triggers a one-second inward circular wipe. The carousel adapts the
 [43PR wallpaper strip](https://github.com/43PR/dotfiles/tree/3a57363/.config/quickshell/modules/wallpapers).
 
 Open **Super + S → Wallpaper** to preview pictures or browse another folder.

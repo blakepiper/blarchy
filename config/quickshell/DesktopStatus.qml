@@ -39,7 +39,7 @@ Scope {
 
   // Wait for the dock to settle before selecting a wallpaper resolution.
   readonly property string geometryKey: Quickshell.screens.map(s =>
-    s.width + "x" + s.height + "@" + s.devicePixelRatio).sort().join(",")
+    s.name + ":" + s.width + "x" + s.height + "@" + s.devicePixelRatio).sort().join(",")
   onGeometryKeyChanged: if (wallpaperDelay) wallpaperDelay.restart()
   Timer {
     id: wallpaperDelay

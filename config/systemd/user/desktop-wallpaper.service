@@ -5,8 +5,8 @@ PartOf=desktop-session.service
 
 [Service]
 Type=exec
-NotifyAccess=all
-ExecReload=/usr/bin/python3 -B %h/.config/hypr/desktop-settings/background.py --handoff
-ExecStart=%h/.local/bin/desktop-session --wallpaper
+ExecStart=/usr/bin/awww-daemon --no-cache
+ExecStartPost=/usr/bin/python3 -B %h/.config/hypr/desktop-settings/background.py --refresh
+ExecReload=/usr/bin/python3 -B %h/.config/hypr/desktop-settings/background.py --apply
 Restart=on-failure
 RestartSec=2

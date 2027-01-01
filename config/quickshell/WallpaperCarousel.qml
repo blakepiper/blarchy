@@ -56,6 +56,8 @@ PanelWindow {
     error = ""
     apply.exec(["python3", "-B", Quickshell.shellPath("../hypr/desktop-settings/shell.py"),
       "wallpaper", files.get(current, "fileUrl").toString()])
+    // The service returns only after the new background is fully opaque.
+    visible = false
   }
   onVisibleChanged: if (visible) {
     error = ""
@@ -73,8 +75,10 @@ PanelWindow {
     id: apply
     stderr: StdioCollector { onStreamFinished: picker.error = text.trim() }
     onExited: code => {
-      if (code === 0) picker.visible = false
-      else if (!picker.error) picker.error = "Could not apply wallpaper"
+      if (code === 0) return
+      const message = picker.error || "Could not apply wallpaper"
+      picker.visible = true
+      picker.error = message
     }
   }
   Item {

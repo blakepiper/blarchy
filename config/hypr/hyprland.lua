@@ -119,9 +119,9 @@ hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.4, bezier = "glide" }
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.8, bezier = "glide", style = "slidefade 28%" })
 
 hl.layer_rule({
-  name = "instant-wallpaper",
+  name = "wallpaper-crossfade",
   match = { namespace = "^wallpaper$" },
-  no_anim = true,
+  animation = "fade",
 })
 hl.layer_rule({
   name = "wofi-glass",

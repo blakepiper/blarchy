@@ -66,7 +66,7 @@ class RegressionTests(unittest.TestCase):
       source.touch()
       background.show(source, animate=True)
       run.assert_called_with("awww", "img", "cached.png", "--resize", "crop",
-                             "-t", "wipe", "--transition-duration", "1", "--transition-fps", "60")
+                             "-t", "wave", "--transition-duration", "1", "--transition-fps", "60")
       run.side_effect = [background.core.SettingsError("starting"), "", "display", ""]
       background.refresh(source)
       run.assert_called_with("awww", "img", "cached.png", "--resize", "crop", "-t", "none")

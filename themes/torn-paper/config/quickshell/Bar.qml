@@ -24,6 +24,15 @@ Scope {
   }
 
   Variants {
+    model: Quickshell.screens
+    PaperMotion {
+      required property var modelData
+      screen: modelData
+      topInset: bar.barHidden ? 0 : 30
+    }
+  }
+
+  Variants {
     model: bar.barHidden ? [] : Quickshell.screens
     PanelWindow {
       id: panel

@@ -20,10 +20,16 @@ hl.config({
   },
 })
 
--- Feed a sheet up from the lower edge, then ease it into its tile.
+-- Let the folded corner settle with the tile. Quickshell draws the fold
+-- without taking input or participating in the workspace animation.
+hl.layer_rule({
+  name = "paper-motion",
+  match = { namespace = "^desktop-paper-motion$" },
+  no_anim = true,
+})
 hl.curve("paperSettle", { type = "bezier", points = { { 0.18, 0.76 }, { 0.24, 1 } } })
 hl.curve("paperTurn", { type = "bezier", points = { { 0.32, 0.04 }, { 0.22, 1 } } })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, bezier = "paperSettle", style = "slide bottom" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, bezier = "paperSettle", style = "popin 94%" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.2, bezier = "paperSettle" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.4, bezier = "paperTurn", style = "popin 97%" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.2, bezier = "paperSettle" })
@@ -31,7 +37,7 @@ hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.4, bezier = "paperTur
 hl.animation({ leaf = "border", enabled = true, speed = 1.5, bezier = "paperSettle" })
 
 -- Keep adjacent pages moving together so their ink stays legible in transit.
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2, bezier = "paperTurn", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3.8, bezier = "paperTurn", style = "slide" })
 
 -- Only the terminal draws a translucent background. Keep the text solid.
 local marker = io.open(os.getenv("XDG_RUNTIME_DIR") .. "/hypr/" ..

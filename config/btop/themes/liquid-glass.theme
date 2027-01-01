@@ -1,0 +1,59 @@
+# Liquid Glass btop theme.
+
+# Main background
+theme[main_bg]="#171717"
+
+# Main text and title colors
+theme[main_fg]="#eaf6ff"
+theme[title]="#81f4ec"
+
+# Highlights and selection
+theme[hi_fg]="#89caff"
+theme[selected_bg]="#34516b"
+theme[selected_fg]="#eaf6ff"
+theme[inactive_fg]="#93aaba"
+theme[graph_text]="#cdeaff"
+theme[meter_bg]="#34516b"
+
+# Box and process colors
+theme[proc_misc]="#c6acff"
+theme[cpu_box]="#81f4ec"
+theme[mem_box]="#89caff"
+theme[net_box]="#c6acff"
+theme[proc_box]="#95f4cd"
+theme[div_line]="#709ab5"
+
+# Temperature and CPU graphs
+theme[temp_start]="#95f4cd"
+theme[temp_mid]="#ffda94"
+theme[temp_end]="#ff91a5"
+theme[cpu_start]="#81f4ec"
+theme[cpu_mid]="#89caff"
+theme[cpu_end]="#c6acff"
+
+# Memory and disk meters
+theme[free_start]="#709ab5"
+theme[free_mid]="#81f4ec"
+theme[free_end]="#95f4cd"
+theme[cached_start]="#709ab5"
+theme[cached_mid]="#89caff"
+theme[cached_end]="#cdeaff"
+theme[available_start]="#709ab5"
+theme[available_mid]="#81f4ec"
+theme[available_end]="#eaf6ff"
+theme[used_start]="#89caff"
+theme[used_mid]="#c6acff"
+theme[used_end]="#ff91a5"
+
+# Network graphs
+theme[download_start]="#709ab5"
+theme[download_mid]="#89caff"
+theme[download_end]="#81f4ec"
+theme[upload_start]="#89caff"
+theme[upload_mid]="#c6acff"
+theme[upload_end]="#f4bbff"
+
+# Process gradient
+theme[process_start]="#81f4ec"
+theme[process_mid]="#89caff"
+theme[process_end]="#c6acff"

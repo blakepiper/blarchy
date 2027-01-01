@@ -324,7 +324,7 @@ esac
       "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"
     ])
 
-  def test_user_setup_retry_preserves_config_and_keeps_blank_nvim(self):
+  def test_user_setup_retry_preserves_config_and_seeds_liquid_glass(self):
     extension = "ponfpcnoihfmfllpaingbgckeeldkhle"
     policy = REPO / "etc/chromium/policies/managed/youtube.json"
     settings = json.loads(policy.read_text())["ExtensionSettings"][extension]
@@ -360,8 +360,10 @@ esac
     ghostty = self.root / ".config/ghostty/config"
     self.assertEqual(ghostty.read_text(), (REPO / "config/ghostty/config").read_text())
     nvim = self.root / ".config/nvim/init.lua"
-    self.assertTrue(nvim.exists())
-    self.assertEqual(nvim.read_text(), "")
+    self.assertIn('header = "blarchy"', nvim.read_text())
+    btop = self.root / ".config/btop"
+    self.assertIn('color_theme = "liquid-glass"', (btop / "btop.conf").read_text())
+    self.assertTrue((btop / "themes/liquid-glass.theme").is_file())
     quickshell = self.root / ".config/quickshell/shell.qml"
     self.assertTrue(quickshell.is_file())
     self.assertFalse((self.root / ".mozilla/firefox").exists())

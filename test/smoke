@@ -94,7 +94,7 @@ assert packages == ["blesh-git"], packages
 '
 check "yay checks development updates by default" grep -qx 'yay -Y --devel --save' "$repo_path/install.sh"
 
-check "Neovim config is empty" test ! -s "$repo_path/config/nvim/init.lua"
+check "Neovim loads LazyVim" grep -Fq 'import = "lazyvim.plugins"' "$repo_path/config/nvim/init.lua"
 check_desktop_defaults() (
   local temporary
   temporary=$(mktemp -d) || exit 1
@@ -191,8 +191,12 @@ check "dock mirror rules use 8-bit output" grep -q 'bitdepth = 8' "$repo_path/co
 check "left Alt acts as Super on every keyboard" grep -Fq "altwin:swap_lalt_lwin" "$repo_path/config/hypr/hyprland.lua"
 check_fail "no keyd configuration" test -e "$repo_path/etc/keyd"
 check "battery service has a generic name" test -f "$repo_path/etc/systemd/system/battery-charge-limit.service"
-check_fail "no branded runtime names" rg -qi 'blarchy|blix' "$repo_path/bin" "$repo_path/config" "$repo_path/etc" \
-  "$repo_path/install/hardware.sh" "$repo_path/install/system.sh" "$repo_path/install/user.sh" "$repo_path/install/pam.sh"
+branded_runtime_names() {
+  rg --with-filename -i 'blarchy|blix' "$repo_path/bin" "$repo_path/config" "$repo_path/etc" \
+    "$repo_path/install/hardware.sh" "$repo_path/install/system.sh" "$repo_path/install/user.sh" "$repo_path/install/pam.sh" |
+    grep -Fvx "$repo_path/config/nvim/init.lua:"'      dashboard = { preset = { header = "blarchy" } },'
+}
+check_fail "no branded runtime names outside Neovim dashboard" branded_runtime_names
 
 check "firefox policies are valid JSON" python3 -m json.tool "$repo_path/etc/firefox/policies/policies.json"
 check "system-info compiles" python3 -c '

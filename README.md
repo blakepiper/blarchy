@@ -67,14 +67,19 @@ No package versions are pinned, and there is no repository self-updater.
 | Shell prompt | Starship in Ghostty, plain Bash on the Linux console |
 | Lock and idle | hyprlock and hypridle |
 | Wallpaper | swaybg with a dark default or a custom image |
-| Editor | vanilla Neovim with an empty `init.lua` |
+| Editor | Neovim with LazyVim |
 | System information | fastfetch |
 
 The Ghostty defaults are in [`config/ghostty/config`](config/ghostty/config).
 New Ghostty windows, tabs, and splits start in your home directory.
 The Starship prompt is configured in [`config/starship.toml`](config/starship.toml).
 Ghostty synchronizes prompt redraws after ble.sh loads. The Linux console keeps plain Bash.
-Neovim starts without a plugin manager or repository-provided settings.
+
+[btop](config/btop/themes/liquid-glass.theme) and [Neovim](config/nvim/init.lua)
+share the Liquid Glass palette and let Ghostty’s blurred background show through.
+Neovim uses a transparent Tokyo Night theme and opens the `blarchy` dashboard
+when launched without a file. The first launch needs internet access to install
+lazy.nvim, LazyVim, and its plugins.
 
 The bar, launcher, and Desktop Settings share a [Quickshell theme](config/quickshell/Theme.qml).
 Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s

@@ -24,7 +24,7 @@ not a distribution or a branded desktop product.
   Keep password authentication and recovery TTYs available.
 - The terminal is Ghostty. Keep tmux and do not add a
   second general-purpose terminal multiplexer.
-- Neovim is vanilla and the repository's `config/nvim/init.lua` stays empty.
+- Neovim uses LazyVim with Liquid Glass defaults in `config/nvim/init.lua`.
 - Fastfetch is the system-information command.
 - Firefox policies live in `etc/firefox/policies/policies.json`. Profile-local
   defaults live in `config/firefox/` and seed missing files into Firefox
@@ -32,7 +32,8 @@ not a distribution or a branded desktop product.
 - Helpers in `bin/` are managed files copied by `install/user.sh` to
   `~/.local/bin`. Compositor configs must reference them by absolute path.
 - Installed service names, paths, app IDs, environment variables, and user
-  interface text must not contain product branding.
+  interface text must not contain product branding except for the `blarchy`
+  Neovim dashboard header.
 - Keep the end-user interface to `./install.sh`, package-manager commands, and
   `./test/smoke`.
 

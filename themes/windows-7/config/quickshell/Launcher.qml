@@ -134,7 +134,12 @@ PanelWindow {
         Image {
           anchors.fill: parent
           anchors.margins: 4
-          source: "file:///usr/share/icons/Adwaita/scalable/status/avatar-default.svg"
+          source: "file://" + Quickshell.env("HOME") + "/.config/desktop-settings/start-avatar.jpg"
+          readonly property url fallback: "file:///usr/share/icons/Adwaita/scalable/status/avatar-default.svg"
+          onStatusChanged: if (status === Image.Error && source !== fallback) source = fallback
+          fillMode: Image.PreserveAspectCrop
+          clip: true
+          mipmap: true
         }
       }
       Repeater {

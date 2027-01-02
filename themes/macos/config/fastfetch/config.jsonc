@@ -1,15 +1,12 @@
 {
   "display": {
     "color": {
-      "keys": "#64b5ff",
-      "title": "#ffffff",
-      "output": "#f2f2f7"
+      "keys": "cyan",
+      "title": "blue"
     }
   },
   "logo": {
-    "type": "builtin",
-    "source": "arch",
-    "color": { "1": "#64b5ff", "2": "#ffffff" },
+    "type": "small",
     "padding": {
       "right": 2
     }

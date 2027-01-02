@@ -22,6 +22,28 @@ hl.config({
 
 -- Resolve the target at click time. A minimized window is still a running
 -- task, even when the foreign-toplevel protocol stops reporting it.
+local function minimize_window(w)
+  if w.fullscreen == 1 then
+    hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-maximized" }))
+    hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "unset" }))
+  end
+  hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:aero-minimized", silent = true }))
+end
+
+local function restore_window(w)
+  local workspace = hl.get_active_workspace()
+  if not workspace or not workspace.id then return end
+  hl.dispatch(hl.dsp.window.move({ window = w, workspace = workspace.id, silent = true }))
+  hl.dispatch(hl.dsp.focus({ window = w }))
+  for _, tag in ipairs(w.tags or {}) do
+    if tag == "aero-maximized" then
+      hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-maximized" }))
+      hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "set" }))
+      break
+    end
+  end
+end
+
 function aero_task(selector, action)
   local w = hl.get_window(selector)
   if not w or not w.mapped or not w.workspace then return end
@@ -29,24 +51,14 @@ function aero_task(selector, action)
   if not minimized and (w.workspace.id or 0) <= 0 then return end
   if action == "close" then
     hl.dispatch(hl.dsp.window.close({ window = w }))
-  elseif minimized then
-    hl.dispatch(hl.dsp.window.move({ window = w, workspace = hl.get_active_workspace().id, silent = true }))
-    hl.dispatch(hl.dsp.focus({ window = w }))
-    for _, tag in ipairs(w.tags) do
-      if tag == "aero-maximized" then
-        hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-maximized" }))
-        hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "set" }))
-        break
-      end
-    end
+  elseif action == "minimize" then
+    if not minimized then minimize_window(w) end
   elseif action == "maximize" then
     hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "toggle" }))
-  elseif action == "minimize" or (action == "toggle" and w.active) then
-    if w.fullscreen == 1 then
-      hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-maximized" }))
-      hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "unset" }))
-    end
-    hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:aero-minimized", silent = true }))
+  elseif minimized then
+    restore_window(w)
+  elseif action == "toggle" and w.active then
+    minimize_window(w)
   else
     hl.dispatch(hl.dsp.focus({ window = w }))
   end

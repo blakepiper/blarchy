@@ -26,7 +26,8 @@ Scope {
         shell.tasksByWindow = JSON.parse(text)
           .filter(w => w.mapped && (w.workspace?.id > 0 || w.workspace?.name === "special:aero-minimized"))
           .map(w => ({ address: w.address, title: w.title, appId: w.class,
-                       minimized: w.workspace.name === "special:aero-minimized", activated: w.focusHistoryID === 0 }))
+                       minimized: w.workspace.name === "special:aero-minimized",
+                       activated: w.workspace.name !== "special:aero-minimized" && w.focusHistoryID === 0 }))
       }
     }
   }
@@ -45,8 +46,10 @@ Scope {
     }
   }
   function activateTask(w, action = "toggle") {
-    if (/^0x[a-f0-9]+$/i.test(w.address))
-      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("' + w.address + '","' + action + '")'])
+    if (/^0x[a-f0-9]+$/i.test(w.address)) {
+      const selector = "address:" + w.address
+      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("' + selector + '","' + action + '")'])
+    }
   }
   readonly property var pins: [
     ["Files", "org.gnome.Nautilus", "nautilus", "▣"],
@@ -226,10 +229,7 @@ Scope {
               cursorShape: Qt.PointingHandCursor
               onClicked: {
                 if (pin.running) {
-                  const target = pin.running.activated && pin.windows.length > 1
-                    ? pin.windows[(pin.windows.indexOf(pin.running) + 1) % pin.windows.length]
-                    : pin.running
-                  shell.activateTask(target, "focus")
+                  shell.activateTask(pin.running, pin.running.activated ? "minimize" : "focus")
                 }
                 else Quickshell.execDetached([pin.modelData[2]])
               }

@@ -252,6 +252,11 @@ def apply(name, live=True):
         reload_desktop(opaque)
         publish(name)
       core.Preferences().update("theme", name)
+      if live:
+        try:
+          ipc("desktop", "themeSwitched")
+        except core.SettingsError:
+          pass  # A transient shell restart must not undo a completed theme change.
     except Exception:
       for path, text in old.items():
         if text is None:

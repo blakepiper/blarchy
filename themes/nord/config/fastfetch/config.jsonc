@@ -1,19 +1,4 @@
 {
-  "display": {
-    "color": {
-      "keys": "#81a1c1",
-      "title": "#d8dee9",
-      "output": "#d8dee9"
-    }
-  },
-  "logo": {
-    "type": "builtin",
-    "source": "arch",
-    "color": { "1": "#81a1c1", "2": "#d8dee9" },
-    "padding": {
-      "right": 2
-    }
-  },
   "modules": [
     "title",
     "separator",
@@ -23,12 +8,26 @@
     "uptime",
     "packages",
     "shell",
+    "display",
+    "de",
     "wm",
+    "wmtheme",
+    "theme",
+    "icons",
+    "font",
+    "cursor",
     "terminal",
+    "terminalfont",
     "cpu",
     "gpu",
     "memory",
+    "swap",
     "disk",
-    "battery"
+    "localip",
+    "battery",
+    "poweradapter",
+    "locale",
+    "break",
+    "colors"
   ]
 }

@@ -50,11 +50,12 @@ Scope {
             color: bar.ink
             font.pixelSize: 14
             font.letterSpacing: 0
-            font.bold: true
+            font.bold: occupied
             required property int index
             readonly property int number: index + 1
             readonly property bool current: panel.activeId === number
             readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number)
+            readonly property bool occupied: (workspace?.toplevels.values.length ?? 0) > 0
             visible: current || (!panel.compact && (number <= 5 || !!workspace))
             width: 28
             text: current ? "" : String(number)
@@ -64,17 +65,9 @@ Scope {
               width: 11
               height: 11
               radius: 3
-              color: bar.ink
-            }
-            Rectangle {
-              visible: (parent.workspace?.toplevels.values.length ?? 0) > 0
-              anchors.horizontalCenter: parent.horizontalCenter
-              anchors.bottom: parent.bottom
-              anchors.bottomMargin: 3
-              width: 4
-              height: 4
-              radius: 2
-              color: Theme.accent
+              color: parent.occupied ? bar.ink : "transparent"
+              border.color: bar.ink
+              border.width: 2
             }
             onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
           }

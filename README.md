@@ -213,9 +213,9 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 **[Nord](themes/nord/preview.jpg)** pairs the City View wallpaper with a
 blue-gray bar, square window borders and the standard Fastfetch layout.
 
-Nord and Osaka Jade mark the active workspace with a square. A dot below
-a workspace indicates open windows. Liquid Glass uses a rounded underline
-and Torn Paper uses a straight one. On Nord and Osaka Jade, click the
+Bold workspace numbers indicate open windows in every theme. Nord and
+Osaka Jade mark the active workspace with a filled square when occupied
+and an outlined square when empty. On Nord and Osaka Jade, click the
 battery icon to see charge, estimated time and available power profiles.
 The icon appears only on systems with a battery.
 

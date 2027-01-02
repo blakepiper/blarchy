@@ -85,17 +85,8 @@ PanelWindow {
           text: workspaceButton.workspaceName
           color: workspaceButton.workspaceId === workspaceGlass.currentWorkspaceId ? Theme.text : workspaceMouse.containsMouse ? Theme.accent : Theme.muted
           font.family: Theme.font
-          font.bold: true
+          font.bold: workspaceButton.modelData.toplevels.values.length > 0
           font.pixelSize: 16
-        }
-        Rectangle {
-          visible: workspaceButton.modelData.toplevels.values.length > 0
-          anchors.horizontalCenter: parent.horizontalCenter
-          anchors.bottom: parent.bottom
-          width: 8
-          height: 3
-          radius: 1.5
-          color: Theme.accent
         }
         MouseArea {
           id: workspaceMouse

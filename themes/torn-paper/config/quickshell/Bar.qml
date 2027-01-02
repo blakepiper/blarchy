@@ -93,16 +93,9 @@ Scope {
             readonly property int number: index + 1
             width: panel.narrow ? 22 : 31
             text: panel.activeId === number ? "[" + number + "]" : String(number)
-            visible: panel.width < 370 ? number === panel.activeId : number <= 5 || Hyprland.workspaces.values.some(w => w.id === number)
-            Rectangle {
-              visible: Hyprland.workspaces.values.some(w => w.id === number && w.toplevels.values.length > 0)
-              anchors.horizontalCenter: parent.horizontalCenter
-              anchors.bottom: parent.bottom
-              anchors.bottomMargin: 2
-              width: 10
-              height: 2
-              color: "#ddd7b3"
-            }
+            readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number)
+            font.bold: (workspace?.toplevels.values.length ?? 0) > 0
+            visible: panel.width < 370 ? number === panel.activeId : number <= 5 || !!workspace
             onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
           }
         }

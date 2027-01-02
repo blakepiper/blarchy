@@ -51,15 +51,17 @@ Scope {
       if (["movewindow", "movewindowv2", "openwindow", "closewindow", "activewindowv2"].includes(event.name)) refresh.start()
     }
   }
-  function toggleTask(address) {
-    if (/^0x[a-f0-9]+$/i.test(address))
-      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("address:' + address + '","toggle")'])
-  }
   readonly property var pins: [
-    ["Files", "org.gnome.Nautilus", "nautilus", "▣"],
-    ["Firefox", "firefox", "firefox", "◉"],
-    ["Ghostty", "com.mitchellh.ghostty", "ghostty", ">_"]
+    { appId: "org.gnome.Nautilus", fallback: "▣" },
+    { appId: "firefox", fallback: "◉" },
+    { appId: "com.mitchellh.ghostty", fallback: ">_" }
   ]
+  function clickApp(button, cycle) {
+    // Only pass fixed pin IDs or validated addresses to the Lua evaluator.
+    const key = button.pinned ? button.appId.toLowerCase() : "address:" + button.tasks[0].address
+    if (!button.pinned && !/^address:0x[a-f0-9]+$/i.test(key)) return
+    Quickshell.execDetached(["hyprctl", "eval", 'aero_app("' + key + '",' + cycle + ')'])
+  }
   PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
   Variants {
@@ -172,20 +174,22 @@ Scope {
           spacing: 2
           clip: true
           boundsBehavior: Flickable.StopAtBounds
-          // Give each window a restore target, even for multiple terminals.
           model: {
-            const remaining = shell.tasksByWindow.slice()
-            const buttons = shell.pins.map(pin => {
-              const i = remaining.findIndex(w => w.appId === pin[1])
-              return { appId: pin[1], command: pin[2], fallback: pin[3],
-                       task: i < 0 ? null : remaining.splice(i, 1)[0] }
-            })
-            return buttons.concat(remaining.map(w => ({ appId: w.appId, fallback: "▣", task: w })))
+            const groups = new Map()
+            for (const pin of shell.pins)
+              groups.set(pin.appId.toLowerCase(), { appId: pin.appId, fallback: pin.fallback, pinned: true, tasks: [] })
+            for (const task of shell.tasksByWindow) {
+              const key = task.appId.toLowerCase() || task.address
+              if (!groups.has(key))
+                groups.set(key, { appId: task.appId, fallback: "▣", pinned: false, tasks: [] })
+              groups.get(key).tasks.push(task)
+            }
+            return Array.from(groups.values())
           }
           delegate: Rectangle {
             id: pin
             required property var modelData
-            readonly property var running: modelData.task
+            readonly property bool running: modelData.tasks.length > 0
             width: 59
             height: 38
             radius: 5
@@ -222,7 +226,7 @@ Scope {
               anchors.fill: parent
               anchors.margins: 2
               radius: 4
-              visible: !!pin.running
+              visible: pin.running
               color: "transparent"
               border.color: "#50ffffff"
             }
@@ -233,7 +237,7 @@ Scope {
               width: parent.width - 9
               height: 3
               radius: 2
-              visible: pin.running?.address === shell.activeAddress || hit.containsMouse
+              visible: pin.modelData.tasks.some(w => w.address === shell.activeAddress) || hit.containsMouse
               color: hit.containsMouse ? "#b9f7ff" : "#8ac9f7"
             }
             MouseArea {
@@ -241,10 +245,8 @@ Scope {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onClicked: {
-                if (pin.running) shell.toggleTask(pin.running.address)
-                else Quickshell.execDetached([pin.modelData.command])
-              }
+              acceptedButtons: Qt.LeftButton | Qt.RightButton
+              onClicked: mouse => shell.clickApp(pin.modelData, mouse.button === Qt.RightButton)
               onWheel: wheel => {
                 const list = pin.ListView.view
                 const limit = Math.max(0, list.contentWidth - list.width)

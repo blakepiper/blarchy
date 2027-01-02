@@ -22,29 +22,20 @@ hl.config({
 
 local minimizedSpace = "special:aero-minimized"
 
--- A silent move can still open the special workspace over the desktop.
-local function hide_minimized(monitor)
-  local special = monitor and monitor.active_special_workspace
-  if special and special.name == minimizedSpace then
-    monitor:set_special_workspace(nil)
-  end
-end
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 1.6, bezier = "glide" })
 
 local function minimize_window(w)
-  local monitor = w.monitor
   if w.fullscreen == 1 then
     hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-maximized" }))
     hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "unset" }))
   end
-  hl.dispatch(hl.dsp.window.move({ window = w, workspace = minimizedSpace, silent = true }))
-  hide_minimized(monitor)
-  if w.monitor and (not monitor or w.monitor.id ~= monitor.id) then hide_minimized(w.monitor) end
+  hl.dispatch(hl.dsp.window.move({ window = w, workspace = minimizedSpace, follow = false }))
 end
 
 local function restore_window(w)
   local workspace = hl.get_active_workspace()
   if not workspace or not workspace.id then return end
-  hl.dispatch(hl.dsp.window.move({ window = w, workspace = workspace.id, silent = true }))
+  hl.dispatch(hl.dsp.window.move({ window = w, workspace = workspace.id, follow = false }))
   hl.dispatch(hl.dsp.focus({ window = w }))
   for _, tag in ipairs(w.tags or {}) do
     if tag == "aero-maximized" then
@@ -72,6 +63,38 @@ function aero_task(selector, action)
     minimize_window(w)
   else
     hl.dispatch(hl.dsp.focus({ window = w }))
+  end
+end
+
+-- Resolve the group at click time, including windows missing from Wayland's
+-- task list. Only the three fixed pins can start a new process.
+local commands = {
+  ["org.gnome.nautilus"] = "nautilus",
+  firefox = "firefox",
+  ["com.mitchellh.ghostty"] = "ghostty",
+}
+function aero_app(key, cycle)
+  local sample = key:match("^address:") and hl.get_window(key)
+  if not sample and not commands[key] then return end
+  local app = sample and sample.class:lower() or key
+  local target
+  for _, w in ipairs(hl.get_windows()) do
+    if w.mapped and w.workspace and ((w.workspace.id or 0) > 0 or w.workspace.name == minimizedSpace)
+        and w.class:lower() == app and (app ~= "" or w.address == sample.address) then
+      if w.active and not cycle then
+        target = w
+        break
+      end
+      if not target or (cycle and w.focus_history_id > target.focus_history_id)
+          or (not cycle and w.focus_history_id < target.focus_history_id) then
+        target = w
+      end
+    end
+  end
+  if target then
+    aero_task("address:" .. target.address, cycle and "focus" or "toggle")
+  elseif commands[key] and not cycle then
+    hl.exec_cmd(commands[key])
   end
 end
 
@@ -173,7 +196,7 @@ local function float_window(w)
       if tag:match("^aero%-desktop%-") then saved = true end
     end
     if not saved then hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-desktop-" .. w.workspace.id })) end
-    hl.dispatch(hl.dsp.window.move({ window = w, workspace = monitor.active_workspace.id, silent = true }))
+    hl.dispatch(hl.dsp.window.move({ window = w, workspace = monitor.active_workspace.id, follow = false }))
   end
   if w.floating then return end
   if w.fullscreen == 1 then

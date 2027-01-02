@@ -91,6 +91,7 @@ selects kraft paper folders. Nord uses frost blue folders, and macOS uses
 blue gradient folders. All five inherit other icons from Adwaita. The
 installer preserves existing GTK styles.
 
+Right-click a launcher result for app actions or to copy its command or ID.
 Press **Super + Space** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.
 **Super + S** opens a single Quickshell Settings window. It uses the
@@ -211,8 +212,10 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 
 **[macOS](themes/macos/preview.jpg)** pairs a mountain landscape with a
 translucent menu bar and a floating dock. Click the Apple symbol for system
-and session actions. The app name, File, Go and View menus provide desktop
-shortcuts. The windows share Liquid Glass materials and the Super + O toggle.
+and session actions. File, Edit and View adapt to Files, Ghostty and supported browsers.
+Go opens common folders, and Window focuses an open window. Move across
+the menu headings to switch menus. Right-click a dock icon to open the app
+or focus one of its windows. The windows share Liquid Glass materials and the Super + O toggle.
 Click the speaker, battery, Bluetooth or Wi-Fi indicator for controls.
 The magnifier opens search, the two switches open Control Center for
 volume, brightness and night light, and the date opens the calendar. Dock icons

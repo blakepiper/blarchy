@@ -19,7 +19,9 @@ under [GPLv3](../themes/macos/icons/COPYING). Dock artwork lives in
 palette adapts the [Osaka Jade configuration](../themes/macos/LICENSE-btop).
 
 The theme uses the existing Quickshell launcher, settings and device controls.
-Menu actions are desktop shortcuts shared across apps. The dock, hover
+File, Edit and View use app-specific shortcuts for Files, Ghostty and
+browsers. Other apps get desktop and window actions. These menus do not
+import arbitrary application menus. The dock, hover
 magnification and running indicators live in the theme’s Bar.qml. GTK
 window controls depend on application support for client-side decorations.
 

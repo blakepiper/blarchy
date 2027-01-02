@@ -13,7 +13,7 @@ QtObject {
   readonly property color selected: "#38ffffff"
   readonly property color hover: "#15ffffff"
   readonly property color border: "#40ffffff"
-  readonly property color glass: "#46131b28"
+  readonly property color glass: "#801c1c20"
   readonly property string symbols: "Symbols Nerd Font Mono"
   readonly property color secondary: "#f2f2f7"
   readonly property color line: "#18ffffff"

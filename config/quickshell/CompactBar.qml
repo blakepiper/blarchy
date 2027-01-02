@@ -203,12 +203,12 @@ Scope {
         readonly property bool menuOpen: panel.control.startsWith("menu-")
         anchors { top: true; left: popup.menuOpen; right: !popup.calendarOpen && !popup.menuOpen }
         exclusionMode: ExclusionMode.Ignore
-        margins { top: panel.height + 6; left: popup.menuOpen ? Math.min(panel.width - popup.implicitWidth, 10 + panel.menuOffset) : 0; right: popup.calendarOpen || popup.menuOpen ? 0 : 10 }
+        margins { top: panel.height + (popup.menuOpen ? 0 : 6); left: popup.menuOpen ? Math.min(panel.width - popup.implicitWidth, 10 + panel.menuOffset) : 0; right: popup.calendarOpen || popup.menuOpen ? 0 : 10 }
         WlrLayershell.namespace: bar.controlsNamespace
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         color: "transparent"
-        implicitWidth: Math.min(panel.width - 20, popup.radioOpen ? 416 : 280)
-        implicitHeight: Math.min(460, panel.screen.height - 60, content.implicitHeight + 32)
+        implicitWidth: Math.min(panel.width - 20, popup.radioOpen ? 416 : popup.menuOpen ? 300 : 280)
+        implicitHeight: Math.min(460, panel.screen.height - 60, content.implicitHeight + (popup.menuOpen ? 12 : 32))
         Rectangle {
           anchors.fill: parent
           radius: Theme.radius
@@ -219,7 +219,7 @@ Scope {
           Flickable {
             id: scroll
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: popup.menuOpen ? 6 : 16
             clip: true
             contentHeight: content.implicitHeight
             boundsBehavior: Flickable.StopAtBounds

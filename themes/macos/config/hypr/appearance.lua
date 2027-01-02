@@ -23,7 +23,7 @@ for _, layer in ipairs({ "desktop-coastal-bar", "desktop-coastal-dock", "desktop
     blur = true,
     ignore_alpha = 0.05,
   })
-  if hl.plugin.hyprglass then
+  if layer ~= "desktop-coastal-bar" and hl.plugin.hyprglass then
     hl.plugin.hyprglass.layer(layer, {
       preset = "desktop-bar-glass",
       mask_mode = "contour",

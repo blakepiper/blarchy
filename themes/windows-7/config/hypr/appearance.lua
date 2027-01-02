@@ -20,8 +20,14 @@ hl.config({
 })
 
 -- Compositor decorations follow the client through stacking and resizing.
-local library = os.getenv("HOME") .. "/.local/lib/desktop/aero-bars.so"
+-- A running session may still use the previous compositor ABI after an upgrade.
+local library = os.getenv("XDG_RUNTIME_DIR") .. "/hypr/" ..
+  os.getenv("HYPRLAND_INSTANCE_SIGNATURE") .. "/aero-bars.so"
 local plugin = io.open(library, "rb")
+if not plugin then
+  library = os.getenv("HOME") .. "/.local/lib/desktop/aero-bars.so"
+  plugin = io.open(library, "rb")
+end
 if plugin then
   plugin:close()
   hl.plugin.load(library)

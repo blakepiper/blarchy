@@ -118,10 +118,10 @@ Scope {
             height: 42
             radius: 21
             gradient: Gradient {
-              GradientStop { position: 0.0; color: "#ee8bd4ff" }
-              GradientStop { position: 0.38; color: "#ec2878c5" }
-              GradientStop { position: 0.68; color: "#f50d4b9b" }
-              GradientStop { position: 1.0; color: "#f006326e" }
+              GradientStop { position: 0.0; color: "#fff9fdff" }
+              GradientStop { position: 0.38; color: "#ffe0f4ff" }
+              GradientStop { position: 0.68; color: "#ffacd7f0" }
+              GradientStop { position: 1.0; color: "#ffecfaff" }
             }
             border.width: 2
             border.color: "#e6d9f5ff"
@@ -136,7 +136,7 @@ Scope {
             anchors.centerIn: parent
             width: 30
             height: 30
-            source: "arch-white.png"
+            source: "file:///usr/share/pixmaps/archlinux-logo.svg"
             sourceSize: Qt.size(96, 96)
             smooth: true
           }

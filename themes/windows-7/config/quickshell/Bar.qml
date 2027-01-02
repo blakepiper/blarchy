@@ -15,9 +15,7 @@ Scope {
   required property bool barOpaque
   readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
   // Special workspaces may be absent from the Wayland task list.
-  property var minimized: []
-  readonly property var tasksByWindow: Hyprland.toplevels.values
-    .filter(w => w.wayland && w.workspace?.id > 0).concat(minimized)
+  property var tasksByWindow: []
   Process {
     id: clients
     command: ["hyprctl", "-j", "clients"]
@@ -25,9 +23,10 @@ Scope {
     stdout: StdioCollector {
       onStreamFinished: {
         if (!text.trim()) return
-        shell.minimized = JSON.parse(text)
-          .filter(w => w.workspace?.name === "special:aero-minimized")
-          .map(w => ({ address: w.address, title: w.title, appId: w.class, minimized: true, activated: false }))
+        shell.tasksByWindow = JSON.parse(text)
+          .filter(w => w.mapped && (w.workspace?.id > 0 || w.workspace?.name === "special:aero-minimized"))
+          .map(w => ({ address: w.address, title: w.title, appId: w.class,
+                       minimized: w.workspace.name === "special:aero-minimized", activated: w.focusHistoryID === 0 }))
       }
     }
   }
@@ -42,18 +41,12 @@ Scope {
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (["movewindowv2", "closewindow"].includes(event.name)) refresh.restart()
+      if (["movewindow", "movewindowv2", "openwindow", "closewindow", "activewindowv2", "windowtitlev2"].includes(event.name)) refresh.restart()
     }
   }
-  function activateTask(w) {
-    if (!w.minimized) {
-      w.wayland?.activate()
-      return
-    }
-    const workspace = Hyprland.focusedWorkspace?.id
-    if (/^0x[a-f0-9]+$/i.test(w.address) && workspace > 0) {
-      Hyprland.dispatch('hl.dsp.window.move({window="' + w.address + '",workspace=' + workspace + '})')
-    }
+  function activateTask(w, action = "toggle") {
+    if (/^0x[a-f0-9]+$/i.test(w.address))
+      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("' + w.address + '","' + action + '")'])
   }
   readonly property var pins: [
     ["Files", "org.gnome.Nautilus", "nautilus", "▣"],
@@ -70,7 +63,7 @@ Scope {
       required property var modelData
       screen: modelData
       anchors { left: true; right: true; bottom: true }
-      implicitHeight: 48
+      implicitHeight: 40
       exclusiveZone: implicitHeight
       color: shell.barOpaque ? "#162d48" : "transparent"
       WlrLayershell.namespace: "desktop-aero-taskbar"
@@ -90,33 +83,41 @@ Scope {
         anchors.fill: parent
         opacity: shell.barOpaque ? 1 : 0.92
         gradient: Gradient {
-          GradientStop { position: 0.0; color: "#e0ecfaff" }
-          GradientStop { position: 0.12; color: "#aa769abe" }
-          GradientStop { position: 0.48; color: "#9867829a" }
-          GradientStop { position: 0.5; color: "#a32a4265" }
-          GradientStop { position: 1.0; color: "#cf182d4f" }
+          GradientStop { position: 0; color: "#e2b6d3ea" }
+          GradientStop { position: 0.06; color: "#c4517593" }
+          GradientStop { position: 0.46; color: "#b53c5770" }
+          GradientStop { position: 0.49; color: "#c2122b43" }
+          GradientStop { position: 1; color: "#bc274a63" }
         }
-        border.width: 1
-        border.color: "#d8c8edff"
-        Rectangle {
-          anchors { top: parent.top; left: parent.left; right: parent.right }
-          height: 1
-          color: "#ffffff"
-          opacity: 0.8
+        clip: true
+        Repeater {
+          model: [0.16, 0.19, 0.65, 0.72]
+          Rectangle {
+            required property real modelData
+            required property int index
+            x: parent.width * modelData
+            y: -80
+            width: [14, 46, 72, 12][index]
+            height: 210
+            rotation: 32
+            color: "#0affffff"
+          }
         }
+        Rectangle { width: parent.width; height: 1; color: "#cdffffff" }
+        Rectangle { y: 1; width: parent.width; height: 1; color: "#76203950" }
       }
 
       Row {
-        anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 3
+        anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
+        spacing: 2
         Item {
           width: 46
-          height: 44
+          height: 38
           Rectangle {
             anchors.centerIn: parent
-            width: 42
-            height: 42
-            radius: 21
+            width: 37
+            height: 37
+            radius: 19
             gradient: Gradient {
               GradientStop { position: 0.0; color: "#fff9fdff" }
               GradientStop { position: 0.38; color: "#ffe0f4ff" }
@@ -134,8 +135,8 @@ Scope {
           }
           Image {
             anchors.centerIn: parent
-            width: 30
-            height: 30
+            width: 27
+            height: 27
             source: "file:///usr/share/pixmaps/archlinux-logo.svg"
             sourceSize: Qt.size(96, 96)
             smooth: true
@@ -156,15 +157,18 @@ Scope {
           }
         }
         Repeater {
-          model: shell.pins
+          model: shell.pins.concat(shell.tasksByWindow
+            .filter(w => !shell.pins.some(pin => pin[1] === w.appId))
+            .slice(0, Math.max(0, Math.floor((taskbar.width - 490) / 61)))
+            .map(w => [w.title || w.appId, w.appId, "", "▣", w.address]))
           Rectangle {
             id: pin
             required property var modelData
             required property int index
-            readonly property var windows: shell.tasksByWindow.filter(w => (w.wayland?.appId ?? w.appId) === modelData[1])
-            readonly property var running: windows.find(w => w.activated) ?? windows[0]
-            width: 58
-            height: 44
+            readonly property var windows: shell.tasksByWindow.filter(w => modelData[4] ? w.address === modelData[4] : w.appId === modelData[1])
+            readonly property var running: windows.find(w => w.activated) ?? windows.find(w => w.minimized) ?? windows[0]
+            width: 59
+            height: 38
             radius: 5
             gradient: Gradient {
               GradientStop { position: 0; color: hit.containsMouse ? "#a4e6ffff" : pin.running ? "#72ffffff" : "transparent" }
@@ -177,9 +181,9 @@ Scope {
             Image {
               id: pinIcon
               anchors.centerIn: parent
-              width: 27
-              height: 27
-              source: Quickshell.iconPath(pin.modelData[1], true)
+              width: 30
+              height: 30
+              source: Quickshell.iconPath(DesktopEntries.byId(pin.modelData[1])?.icon || pin.modelData[1], true)
               sourceSize: Qt.size(64, 64)
               smooth: true
               visible: status === Image.Ready
@@ -203,6 +207,16 @@ Scope {
               color: "transparent"
               border.color: "#50ffffff"
             }
+            Rectangle {
+              anchors.horizontalCenter: parent.horizontalCenter
+              anchors.bottom: parent.bottom
+              anchors.bottomMargin: 2
+              width: parent.width - 9
+              height: 3
+              radius: 2
+              visible: !!pin.running?.activated || hit.containsMouse
+              color: hit.containsMouse ? "#b9f7ff" : "#8ac9f7"
+            }
             MouseArea {
               id: hit
               anchors.fill: parent
@@ -214,49 +228,48 @@ Scope {
               onClicked: {
                 if (pin.running) {
                   const next = pin.running.activated ? (pin.windows.indexOf(pin.running) + 1) % pin.windows.length : 0
-                  shell.activateTask(pin.windows[next])
+                  shell.activateTask(pin.windows[next], pin.windows.length > 1 ? "focus" : "toggle")
                 }
                 else Quickshell.execDetached([pin.modelData[2]])
               }
             }
           }
         }
-        Repeater {
-          id: tasks
-          model: shell.tasksByWindow.filter(w => !shell.pins.some(pin => pin[1] === (w.wayland?.appId ?? w.appId)))
-            .slice(0, Math.max(0, Math.floor((taskbar.width - 485) / 60)))
-          Rectangle {
-            required property var modelData
-            width: Math.min(160, (taskbar.width - 485) / Math.max(1, tasks.count) - 8)
-            height: 44
-            radius: 5
-            color: modelData.activated ? "#69527db4" : taskMouse.containsMouse ? "#504c83b7" : "#28406086"
-            border.width: modelData.activated ? 1 : 0
-            border.color: "#addcf5ff"
-            Text {
-              id: title
-              anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 8; verticalCenter: parent.verticalCenter }
-              text: modelData.title || modelData.wayland?.appId || modelData.appId
-              color: "white"
-              font.family: "Sans"
-              font.pixelSize: 13
-              elide: Text.ElideRight
-            }
-            MouseArea {
-              id: taskMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: shell.activateTask(modelData)
-            }
-          }
+      }
+
+      Rectangle {
+        anchors.right: indicators.left
+        anchors.rightMargin: 12
+        width: 1
+        height: parent.height
+        color: "#59203346"
+        Rectangle { x: 1; width: 1; height: parent.height; color: "#42ffffff" }
+      }
+      Rectangle {
+        anchors.right: parent.right
+        width: 15
+        height: parent.height
+        border.color: "#a5cfe3f4"
+        gradient: Gradient {
+          GradientStop { position: 0; color: peek.containsMouse ? "#c1e4ffff" : "#69cdeaff" }
+          GradientStop { position: 0.5; color: "#387693a8" }
+          GradientStop { position: 1; color: "#6883b9e0" }
+        }
+        MouseArea {
+          id: peek
+          anchors.fill: parent
+          hoverEnabled: true
+          ToolTip.visible: containsMouse
+          ToolTip.delay: 550
+          ToolTip.text: "Show desktop"
+          onClicked: Quickshell.execDetached(["hyprctl", "eval", "aero_desktop()"])
         }
       }
 
       Row {
         id: indicators
         anchors { right: clock.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 10
+        spacing: 9
         Repeater {
           model: ["wifi", "bluetooth", "brightness", "audio", "battery"]
           Text {
@@ -295,8 +308,8 @@ Scope {
 
       Rectangle {
         id: clock
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        width: 82
+        anchors { right: parent.right; rightMargin: 17; verticalCenter: parent.verticalCenter }
+        width: 78
         height: 40
         radius: 3
         color: clockHit.containsMouse ? "#406ea0ce" : "transparent"

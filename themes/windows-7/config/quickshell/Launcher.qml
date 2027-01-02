@@ -14,7 +14,7 @@ PanelWindow {
   visible: false
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
   anchors { bottom: true; left: true }
-  margins.bottom: 48
+  margins.bottom: 40
   implicitWidth: Math.min(450, screen.width - 12)
   implicitHeight: Math.min(520, screen.height - 62)
   readonly property int rail: width < 380 ? 0 : 164

@@ -18,6 +18,9 @@ if not singleDesktop then
         local mode = w.fullscreen == 1 and "maximized" or "fullscreen"
         hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = mode, action = "unset" }))
       end
+      if minimized then
+        hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-maximized" }))
+      end
       if original or minimized then
         local dest = original or (w.monitor and w.monitor.active_workspace or hl.get_active_workspace()).id
         hl.dispatch(hl.dsp.window.move({ window = w, workspace = dest, silent = true }))

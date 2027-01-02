@@ -22,6 +22,8 @@
 #include <hyprland/src/protocols/LayerShell.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/layout/LayoutManager.hpp>
+#include <hyprland/src/layout/target/Target.hpp>
+#include <hyprland/src/managers/fullscreen/FullscreenTypes.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
 
@@ -125,7 +127,7 @@ bool CHyprBar::inputIsValid() {
 }
 
 void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
-  if (!inputIsValid())
+  if (!m_bDraggingThis && !inputIsValid())
     return;
 
   if (e.state != WL_POINTER_BUTTON_STATE_PRESSED) {
@@ -153,8 +155,7 @@ void CHyprBar::onTouchUp(Event::SCallbackInfo& info, ITouch::SUpEvent e) {
 
 void CHyprBar::onMouseMove(Vector2D coords) {
   // ensure proper redraws of button icons on hover when using hardware cursors
-  if (g_pGlobalState->config.iconOnHover->value())
-    damageOnButtonHover();
+  damageOnButtonHover();
 
   // buttons_on_hover: the buttons only exist while the cursor is over the bar,
   // so the whole bar has to be redrawn as the cursor crosses its edge.
@@ -260,6 +261,47 @@ void CHyprBar::handleDownEvent(Event::SCallbackInfo& info, std::optional<ITouch:
   }
 }
 
+// Snap only completed caption drags. The monitor's logical work area
+// already accounts for scaling, output offsets and the taskbar.
+static void snapCaption(PHLWINDOW window) {
+  if (!window || !window->isFloating())
+    return;
+  const auto cursor = g_pInputManager->getMouseCoordsInternal();
+  for (const auto& monitor : State::monitorState()->monitors()) {
+    if (!monitor->logicalBox().containsPoint(cursor))
+      continue;
+    auto box = monitor->logicalBoxMinusReserved();
+    const bool left = cursor.x < box.x + 12;
+    const bool right = cursor.x >= box.x + box.w - 12;
+    const bool top = cursor.y < box.y + 12;
+    const bool bottom = cursor.y >= box.y + box.h - 12;
+    if (!left && !right) {
+      if (top)
+        (void)Config::Actions::fullscreenWindow(Fullscreen::FSMODE_MAXIMIZED, false, window);
+      return;
+    }
+    const double halfWidth = std::floor(box.w / 2);
+    if (right) box.x += halfWidth;
+    box.w = right ? box.w - halfWidth : halfWidth;
+    if (top || bottom) {
+      const double halfHeight = std::floor(box.h / 2);
+      if (bottom) box.y += halfHeight;
+      box.h = bottom ? box.h - halfHeight : halfHeight;
+    }
+    // Floating targets use client coordinates, excluding the decoration.
+    const auto border = window->presentation().borderSize();
+    const auto caption = g_pGlobalState->config.barHeight->value();
+    box.x += border;
+    box.y += border + caption;
+    box.w -= 2 * border;
+    box.h -= 2 * border + caption;
+    if (box.w < 1 || box.h < 1) return;
+    if (auto target = window->layoutTarget())
+      target->setPositionGlobal(box);
+    return;
+  }
+}
+
 void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
   if (m_pWindow.lock() != Desktop::focusState()->window())
     return;
@@ -271,6 +313,7 @@ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
 
   if (m_bDraggingThis) {
     g_layoutManager->endDragTarget();
+    if (!m_bTouchEv) snapCaption(m_pWindow.lock());
     m_bDraggingThis = false;
     if (m_bTouchEv)
       (void)Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
@@ -391,17 +434,25 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
     CBox buttonBox = {barBox->x + (BUTTONSRIGHT ? barBox->w - offset - scaledButtonSize : offset),
              barBox->y, scaledButtonSize, height};
     buttonBox.round();
-    const int radius = std::round(3 * scale);
-    g_pHyprOpenGL->renderRect(ctx, buttonBox, CHyprColor(0xB72B4B64), {.round = radius});
-    buttonBox.x += 1;
-    buttonBox.y += 1;
-    buttonBox.w -= 2;
-    buttonBox.h -= 2;
-    if (m_iButtonHoverState & (1 << i))
-      color = CHyprColor(i == 0 ? 0xFFFF4423 : 0xFF249BEA);
-    g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = radius});
-    buttonBox.h = std::round(buttonBox.h * 0.48);
-    g_pHyprOpenGL->renderRect(ctx, buttonBox, CHyprColor(0x69FFFFFF), {.round = radius});
+    const bool hovered = m_iButtonHoverState & (1U << i);
+    const auto rect = [&](double x, double y, double w, double h, CHyprColor tint) {
+      CBox r = {x, y, w, h};
+      r.round();
+      tint.a *= a;
+      g_pHyprOpenGL->renderRect(ctx, r, tint, {});
+    };
+    const auto [x, y] = std::pair{buttonBox.x, buttonBox.y};
+    const auto [w, h] = std::pair{buttonBox.w, buttonBox.h};
+    if (hovered) color = CHyprColor(i == 0 ? 0xFFEB3916 : 0xFF007AD3);
+    rect(x, y, w, h, CHyprColor(0xFF415D73));
+    rect(x + 1, y, w - 2, h - 1, CHyprColor(0xFFDBEEFC));
+    rect(x + 2, y, w - 4, h - 2, color);
+    // A sharp reflection across the upper lens, softer light at the base.
+    for (int row = 0; row < h - 2; ++row) {
+      const float t = row / (h - 2);
+      const float light = t < .47F ? .57F - .74F * t : .48F * (t - .47F);
+      rect(x + 2, y + row, w - 4, 1, CHyprColor(1.F, 1.F, 1.F, light));
+    }
 
     offset += scaledButtonsPad + scaledButtonSize;
   }
@@ -415,7 +466,7 @@ void CHyprBar::renderBarButtonsText(Render::CRenderContext& ctx, CBox* barBox, c
   const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
   const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
   const auto ALIGNBUTTONS     = g_pGlobalState->config.barButtonsAlignment->value();
-  const auto ICONONHOVER      = g_pGlobalState->config.iconOnHover->value();
+
 
   const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
   const auto visibleCount = getVisibleButtonCount(BARBUTTONPADDING, BARPADDING, Vector2D{barBox->w, barBox->h}, scale);
@@ -435,27 +486,29 @@ void CHyprBar::renderBarButtonsText(Render::CRenderContext& ctx, CBox* barBox, c
     bool       hovering   = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + button.size + BARBUTTONPADDING, currentPos.y + 19);
     noScaleOffset += BARBUTTONPADDING + button.size;
 
-    const bool NEEDICON = !button.icon.empty() &&
-      (!button.iconTex || button.iconTex->m_texID == 0 || !button.m_fIconScale.has_value() || std::abs(button.m_fIconScale.value_or(0.F) - scale) > 1e-6);
-    if (NEEDICON) {
-      // render icon
-      auto fgcol = button.userfg ? button.fgcol : (button.bgcol.r + button.bgcol.g + button.bgcol.b < 1) ? CHyprColor(0xFFFFFFFF) : CHyprColor(0xFF000000);
-
-      button.iconTex =
-        g_pHyprRenderer->renderText(button.icon, fgcol, std::round(14 * scale), false, g_pGlobalState->config.barTextFont->value(), scaledButtonSize);
-      button.m_fIconScale = scale;
+    // Draw pixel-aligned caption marks independently of the desktop font.
+    const double cx = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0);
+    const double cy = barBox->y + 9 * scale;
+    for (int shadow = 1; shadow >= 0; --shadow) {
+      const auto stroke = [&](double x, double y, double w, double h) {
+        CBox r = {cx + x * scale, cy + y * scale + shadow, w * scale, h * scale};
+        r.round();
+        g_pHyprOpenGL->renderRect(ctx, r, shadow ? CHyprColor(0.F, .10F, .19F, .75F * a) : CHyprColor(1.F, 1.F, 1.F, a), {});
+      };
+      if (i == 0) {
+        for (int row = -4; row <= 4; ++row) {
+          stroke(row - 1.5, row, 3, 1);
+          stroke(-row - 1.5, row, 3, 1);
+        }
+      } else if (i == 1) {
+        stroke(-5, -4, 10, 2);
+        stroke(-5, -2, 1, 6);
+        stroke(4, -2, 1, 6);
+        stroke(-5, 3, 10, 1);
+      } else {
+        stroke(-5, 2, 10, 2);
+      }
     }
-
-    if (!button.iconTex || button.iconTex->m_texID == 0)
-      continue;
-
-    const auto iconX = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0;
-    const auto iconY = barBox->y + 9.5 * scale - button.iconTex->m_size.y / 2.0;
-    CBox       pos   = {iconX, iconY, button.iconTex->m_size.x, button.iconTex->m_size.y};
-    pos.round(); // snap to whole pixels, otherwise the icon is sampled at a half-pixel offset and blurs
-
-    if (!ICONONHOVER || (ICONONHOVER && m_iButtonHoverState > 0))
-      g_pHyprOpenGL->renderTexture(ctx, button.iconTex, pos, {.a = a});
     offset += scaledButtonsPad + scaledButtonSize;
 
     bool currentBit = (m_iButtonHoverState & (1 << i)) != 0;
@@ -581,6 +634,9 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
     g_pHyprOpenGL->renderRect(ctx, titleBarBox, color,
                  CHyprOpenGLImpl::SRectRenderData{.round = sc<int>(scaledRounding), .roundingPower = m_pWindow->presentation().roundingPower()});
 
+  CBox reflection = titleBarBox;
+  reflection.h = std::round(BARBUF.y * .43);
+  g_pHyprOpenGL->renderRect(ctx, reflection, CHyprColor(1.F, 1.F, 1.F, .16F * a), {});
   // render title
   const int  SCALEDTEXTSIZE = std::round(g_pGlobalState->config.barTextSize->value() * pMonitor->m_scale);
   const auto TITLE          = m_forcedTitle.value_or(PWINDOW->metadata().title());
@@ -727,17 +783,20 @@ void CHyprBar::damageOnButtonHover() {
 
   const auto COORDS = cursorRelativeToBar();
 
+  unsigned int mask = 0;
+  unsigned int bit = 1;
   for (auto& b : g_pGlobalState->buttons) {
     const auto BARBUF     = Vector2D{assignedBoxGlobal().w, sc<double>(HEIGHT)};
     Vector2D   currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - b.size - offset : offset), 0.0}.floor();
 
     bool       hover = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size + BARBUTTONPADDING, currentPos.y + 19);
 
-    if (hover != m_bButtonHovered) {
-      m_bButtonHovered = hover;
-      damageEntire();
-    }
-
+    if (hover) mask |= bit;
+    bit <<= 1;
     offset += BARBUTTONPADDING + b.size;
+  }
+  if (mask != m_iButtonHoverState) {
+    m_iButtonHoverState = mask;
+    damageEntire();
   }
 }

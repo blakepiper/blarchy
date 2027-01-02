@@ -2,6 +2,7 @@
 local base = os.getenv("HOME") .. "/.local/share/desktop-themes/liquid-glass/config/hypr/appearance.lua"
 local gaps, toggle = dofile(base)
 hl.config({
+  cursor = { no_warps = true, warp_on_change_workspace = false, warp_on_toggle_special = false },
   input = { follow_mouse = 0, swallow_focus_click = false },
   general = {
     resize_on_border = true,
@@ -18,6 +19,59 @@ hl.config({
     shadow = { enabled = true, range = 24, render_power = 3 },
   },
 })
+
+-- Resolve the target at click time. A minimized window is still a running
+-- task, even when the foreign-toplevel protocol stops reporting it.
+function aero_task(selector, action)
+  local w = hl.get_window(selector)
+  if not w or not w.mapped or not w.workspace then return end
+  local minimized = w.workspace.name == "special:aero-minimized"
+  if not minimized and (w.workspace.id or 0) <= 0 then return end
+  if action == "close" then
+    hl.dispatch(hl.dsp.window.close({ window = w }))
+  elseif minimized then
+    hl.dispatch(hl.dsp.window.move({ window = w, workspace = hl.get_active_workspace().id, silent = true }))
+    hl.dispatch(hl.dsp.focus({ window = w }))
+    for _, tag in ipairs(w.tags) do
+      if tag == "aero-maximized" then
+        hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-maximized" }))
+        hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "set" }))
+        break
+      end
+    end
+  elseif action == "maximize" then
+    hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "toggle" }))
+  elseif action == "minimize" or (action == "toggle" and w.active) then
+    if w.fullscreen == 1 then
+      hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-maximized" }))
+      hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "unset" }))
+    end
+    hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:aero-minimized", silent = true }))
+  else
+    hl.dispatch(hl.dsp.focus({ window = w }))
+  end
+end
+
+local hiddenByDesktop = {}
+function aero_desktop()
+  if next(hiddenByDesktop) then
+    for _, selector in ipairs(hiddenByDesktop) do
+      local w = hl.get_window(selector)
+      if w and w.workspace and w.workspace.name == "special:aero-minimized" then
+        aero_task(selector, "focus")
+      end
+    end
+    hiddenByDesktop = {}
+    return
+  end
+  for _, w in ipairs(hl.get_windows()) do
+    if w.mapped and w.workspace and w.workspace.id == hl.get_active_workspace().id then
+      local selector = "address:" .. w.address
+      table.insert(hiddenByDesktop, selector)
+      aero_task(selector, "minimize")
+    end
+  end
+end
 
 -- Compositor decorations follow the client through stacking and resizing.
 -- A running session may still use the previous compositor ABI after an upgrade.
@@ -41,15 +95,15 @@ if hl.plugin.hyprbars then
     col = { text = "rgb(102538)" }, bar_button_padding = 0, bar_padding = 6,
     inactive_button_color = "rgba(7697abb8)", on_double_click = maximize,
   } } })
-  local function button(icon, width, color, dispatch)
+  local function button(action, width, color)
     hl.plugin.hyprbars.add_button({
-      icon = icon, size = width, bg_color = color, fg_color = "rgb(ffffff)",
-      action = "hyprctl dispatch '" .. dispatch .. "'",
+      icon = "", size = width, bg_color = color, fg_color = "rgb(ffffff)",
+      action = [[hyprctl eval 'aero_task("@WINDOW@","]] .. action .. [[")']],
     })
   end
-  button("✕", 43, "rgb(c6412b)", [[hl.dsp.window.close({window="@WINDOW@"})]])
-  button("□", 28, "rgb(5589b2)", [[hl.dsp.window.fullscreen({window="@WINDOW@",mode="maximized",action="toggle"})]])
-  button("━", 28, "rgb(5589b2)", [[hl.dsp.window.move({window="@WINDOW@",workspace="special:aero-minimized",silent=true})]])
+  button("close", 46, "rgb(b42f18)")
+  button("maximize", 27, "rgb(427ba2)")
+  button("minimize", 28, "rgb(427ba2)")
 end
 
 hl.on("window.active", function(w)

@@ -18,7 +18,10 @@ under its [BSD license](../install/aero-bars/LICENSE). The installer builds it
 against the installed Hyprland headers. After a compositor ABI change, rerun
 the installer to rebuild it. Only Aero loads the decoration plugin. Drag the
 caption to move a window, double-click to maximize or restore, and drag the
-border to resize. The taskbar restores minimized windows.
+border to resize. Release a title bar at the left or right edge for a half
+screen, in a corner for a quarter, or at the top to maximize. Click an
+active task to minimize it, then click again to restore. The narrow glass
+strip beside the clock hides and restores the desktop’s windows.
 
 When leaving Aero, the compositor moves windows back to their saved workspace
 numbers and retiles windows that Aero floated. Native floating dialogs keep

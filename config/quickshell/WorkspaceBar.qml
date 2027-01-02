@@ -88,6 +88,15 @@ PanelWindow {
           font.bold: true
           font.pixelSize: 16
         }
+        Rectangle {
+          visible: workspaceButton.modelData.toplevels.values.length > 0
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.bottom: parent.bottom
+          width: 8
+          height: 3
+          radius: 1.5
+          color: Theme.accent
+        }
         MouseArea {
           id: workspaceMouse
           anchors.fill: parent

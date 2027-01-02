@@ -74,7 +74,7 @@ theme so the smoke test can verify its system information.
   disabled and warning states, typography, spacing, corners and motion.
   Inspect Settings and both theme and wallpaper pickers.
 - [ ] **Bar** — Arch logo, workspace indicators, clock and calendar, status
-  icons and their active, muted, disconnected and unavailable states.
+  indicators for workspaces with open windows, icons and their active, muted, disconnected and unavailable states.
   Check narrow screens, multiple monitors, hiding and showing the bar.
 - [ ] **Controls** — brightness, night light, volume, mute, Wi-Fi, Bluetooth,
   battery, power profiles, system and session menus where present. Check
@@ -98,6 +98,10 @@ theme so the smoke test can verify its system information.
   of the default appearance.
 
 ## Component contracts
+
+- Nord and Osaka Jade use `config/quickshell/CompactBar.qml` for the shared
+  layout, workspace indicators, calendar and controls. Their `Bar.qml`
+  files supply the theme colors and layer namespaces.
 
 - `quickshell/Theme.qml` supplies the shared palette, typography, metrics and
   motion. Replace `Bar.qml` for a different layout. It receives `status`,

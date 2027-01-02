@@ -8,7 +8,9 @@ catalog, so the checkout can be removed after installation.
 
 ## Windows 7 Aero
 
-The bundled wallpaper is greenmountain.png. The Arch orb opens Start. The
+The bundled wallpaper is tibetanclouds.jpg converted to PNG. The Arch orb
+opens Start. ChatGPT, X and YouTube use the same Chromium app commands as
+their keyboard shortcuts and share the macOS theme’s dock icons. The
 taskbar and two-column Start menu use Quickshell. AeroFolders adapts the
 Nord folder drawings with gold gradients. The btop palette adapts the
 [Osaka Jade configuration](../themes/windows-7/LICENSE-btop).

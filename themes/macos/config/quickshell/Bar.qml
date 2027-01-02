@@ -10,9 +10,26 @@ CompactBar {
   barNamespace: "desktop-coastal-bar"
   controlsNamespace: "desktop-coastal-controls"
   readonly property string localBin: Quickshell.env("HOME") + "/.local/bin/"
+  readonly property var pins: [
+    ["Files", "file-manager", "org.gnome.Nautilus", "files"],
+    ["Applications", "view-app-grid", "", "launcher"],
+    ["Firefox", "firefox", "firefox", "firefox"],
+    ["Terminal", "com.mitchellh.ghostty", "com.mitchellh.ghostty", "terminal"],
+    ["Calculator", "calc", "org.gnome.Calculator", "calculator"],
+    ["ChatGPT", "openai", "", "https://chatgpt.com/"],
+    ["X", "x-com", "", "https://x.com/"],
+    ["YouTube", "youtube", "", "https://www.youtube.com/"],
+    ["Settings", "preferences-system", "", "display"],
+    ["Trash", "user-trash", "", "trash"]
+  ]
+  function matches(pin, id) {
+    if (!id) return false
+    if (pin[2]) return id === pin[2]
+    return pin[3].startsWith("https://") && id.startsWith("chrome-" + pin[3].split("/")[2] + "__-")
+  }
   readonly property string appName: {
     const id = Hyprland.activeToplevel?.wayland?.appId ?? ""
-    return DesktopEntries.byId(id)?.name || id.split(".").pop() || "Desktop"
+    return pins.find(pin => matches(pin, id))?.[0] || DesktopEntries.byId(id)?.name || id.split(".").pop() || "Desktop"
   }
   readonly property var menus: [
     [["About This Computer", "about"], ["System Settings…", "display"], ["Session…", "session"]],
@@ -22,6 +39,10 @@ CompactBar {
     [["Displays", "display"], ["Themes", "themes"], ["Wallpaper", "wallpaper"]]
   ]
   function run(action) {
+    if (action.startsWith("https://")) {
+      Quickshell.execDetached(["chromium", "--app=" + action])
+      return
+    }
     const commands = {
       launcher: ["qs", "ipc", "call", "desktop", "launcher"],
       session: [localBin + "control-menu"],
@@ -29,7 +50,6 @@ CompactBar {
       terminal: ["ghostty"],
       calculator: ["gnome-calculator"],
       firefox: ["firefox"],
-      video: ["mpv", "--player-operation-mode=pseudo-gui", "--idle=yes"],
       Documents: ["nautilus", Quickshell.env("HOME") + "/Documents"],
       Downloads: ["nautilus", Quickshell.env("HOME") + "/Downloads"],
       trash: ["nautilus", "trash:///"]
@@ -108,7 +128,7 @@ CompactBar {
       margins.bottom: 9
       WlrLayershell.namespace: "desktop-coastal-dock"
       color: "transparent"
-      readonly property int cell: Math.min(62, Math.floor((screen.width - 40) / 8))
+      readonly property int cell: Math.min(62, Math.floor((screen.width - 40) / desktop.pins.length))
       implicitWidth: icons.width + 20
       implicitHeight: cell + 42
       exclusiveZone: cell + 12
@@ -125,35 +145,25 @@ CompactBar {
           id: icons
           anchors.centerIn: parent
           Repeater {
-            model: [
-              ["Files", "file-manager", "org.gnome.Nautilus", "files"],
-              ["Applications", "view-app-grid", "", "launcher"],
-              ["Firefox", "firefox", "firefox", "firefox"],
-              ["Terminal", "com.mitchellh.ghostty", "com.mitchellh.ghostty", "terminal"],
-              ["Calculator", "calc", "org.gnome.Calculator", "calculator"],
-              ["Videos", "mpv", "mpv", "video"],
-              ["Settings", "preferences-system", "", "display"],
-              ["Trash", "user-trash", "", "trash"]
-            ]
+            model: desktop.pins
             MouseArea {
               id: tile
               ToolTip.visible: containsMouse
               ToolTip.delay: 400
               ToolTip.text: modelData[0]
               required property var modelData
-              required property int index
               width: dock.cell
               height: dock.cell
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              readonly property var running: modelData[2] ? Hyprland.toplevels.values.find(w =>
-                w.workspace?.id > 0 && w.wayland?.appId === modelData[2]) : null
+              readonly property var running: Hyprland.toplevels.values.find(w =>
+                w.workspace?.id > 0 && desktop.matches(modelData, w.wayland?.appId))
               onClicked: {
                 if (running?.wayland) running.wayland.activate()
                 else desktop.run(modelData[3])
               }
               Rectangle {
-                visible: tile.index === 7
+                visible: tile.modelData[3] === "trash"
                 width: 1
                 height: parent.height * 0.76
                 anchors.verticalCenter: parent.verticalCenter

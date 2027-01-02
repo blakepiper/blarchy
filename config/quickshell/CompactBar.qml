@@ -39,7 +39,7 @@ Scope {
       function toggle(name) {
         control = control === name ? "" : name
         if (control === "battery" && bar.status.hasSettings) bar.status.refreshPowerMode()
-        if (["brightness", "controls"].includes(control) && bar.status.canSetNightlight) bar.status.refreshNightlight()
+        if (control === "brightness" && bar.status.canSetNightlight) bar.status.refreshNightlight()
       }
 
       Loader {
@@ -116,12 +116,12 @@ Scope {
         anchors.right: parent.right
         anchors.rightMargin: bar.hasMenus ? clockLabel.width + 14 : 10
         Repeater {
-          model: bar.hasMenus ? ["battery", "brightness", "audio", "wifi", "search", "controls"]
+          model: bar.hasMenus ? ["battery", "brightness", "audio", "wifi", "search"]
                               : ["battery", "brightness", "audio", "wifi"]
           PaperLabel {
             required property string modelData
             visible: (modelData !== "battery" || bar.status.battery !== "")
-              && (!bar.hasMenus || panel.width >= 500 || ["wifi", "controls"].includes(modelData))
+              && (!bar.hasMenus || panel.width >= 500 || modelData === "wifi")
             width: 32
             height: panel.height
             font.family: Theme.symbols
@@ -130,7 +130,6 @@ Scope {
             color: panel.control === modelData ? Theme.accent : bar.ink
             text: {
               if (modelData === "search") return ""
-              if (modelData === "controls") return "󰒓"
               if (modelData === "battery") {
                 if (bar.status.batteryStatus === "Charging") return ""
                 const level = Math.max(0, Math.min(4, Math.round(Number(bar.status.battery) / 25)))
@@ -305,11 +304,11 @@ Scope {
                 desktop: bar.status
               }
               VolumeMenu {
-                visible: panel.control === "audio" || panel.control === "controls"
+                visible: panel.control === "audio"
                 audio: bar.audio
               }
               BrightnessMenu {
-                visible: ["brightness", "controls"].includes(panel.control) && (desktop.brightness !== "" || desktop.canSetNightlight)
+                visible: panel.control === "brightness" && (desktop.brightness !== "" || desktop.canSetNightlight)
                 desktop: bar.status
               }
               Text {

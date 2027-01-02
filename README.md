@@ -228,9 +228,10 @@ Use the arrows to browse months or click the month heading to return to today.
 
 **[Torn Paper](themes/torn-paper/preview.jpg)** uses a cream desktop, olive
 frames and a full-width bar. Brackets mark the active workspace. The bar
-shows CPU usage, memory in MiB, volume, battery when present, and local date
-and 24-hour time (HHMM). Click a readout to open its settings or scroll over volume to adjust
-it. The tape at the left opens the launcher and the right opens session
+shows CPU usage, memory in MiB, battery when present, brightness, volume,
+and local date and time (HHMM). Click **b** for charge and power profiles,
+**☀** for brightness and night light, or **v** for volume and mute. Scroll
+over brightness or volume to adjust it directly. The tape at the left opens the launcher and the right opens session
 controls. **Super + O** makes the terminal, bar, launcher, settings and
 inactive windows solid. Press again to restore the subtle transparency.
 

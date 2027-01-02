@@ -45,7 +45,14 @@ Scope {
       color: "transparent"
       WlrLayershell.namespace: "desktop-paper-bar"
       readonly property int activeId: Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1
-      readonly property bool narrow: width < 660
+      readonly property bool narrow: width < 740
+
+      property string control: ""
+      function toggle(name) {
+        control = control === name ? "" : name
+        if (control === "battery" && bar.status.hasSettings) bar.status.refreshPowerMode()
+        if (control === "brightness" && bar.status.canSetNightlight) bar.status.refreshNightlight()
+      }
 
       // Keep the torn lip and tape still between telemetry updates.
       Canvas {
@@ -95,25 +102,47 @@ Scope {
             text: panel.activeId === number ? "[" + number + "]" : String(number)
             readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number)
             font.bold: (workspace?.toplevels.values.length ?? 0) > 0
-            visible: panel.width < 370 ? number === panel.activeId : number <= 5 || !!workspace
+            visible: number === panel.activeId || (readouts.x > 54 + 10 * width && (number <= 5 || !!workspace))
             onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
           }
         }
       }
       Row {
+        id: readouts
         anchors.right: parent.right
         anchors.rightMargin: 38
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 15
+        spacing: panel.narrow ? 7 : 15
         PaperLabel {
-          visible: !panel.narrow && panel.width > 790
+          visible: panel.width > 1020
           text: "c " + (bar.counters.cpu ?? "–") + "%  m " + (bar.counters.memory ?? "–") + "M"
           onClicked: bar.settings("about")
         }
         PaperLabel {
-          visible: !!bar.audio && panel.width > 520
+          id: battery
+          visible: bar.status.battery !== ""
+          text: "b " + bar.status.battery + "%"
+          font.bold: panel.control === "battery"
+          onClicked: panel.toggle("battery")
+        }
+        PaperLabel {
+          id: brightness
+          visible: bar.status.brightness !== "" || bar.status.canSetNightlight
+          text: bar.status.brightness !== "" ? "☀ " + bar.status.brightness + "%" : "☾"
+          font.bold: panel.control === "brightness"
+          onClicked: panel.toggle("brightness")
+          WheelHandler {
+            onWheel: event => {
+              if (bar.status.canSetBrightness) bar.status.stepBrightness(event.angleDelta.y > 0 ? "5%+" : "5%-")
+            }
+          }
+        }
+        PaperLabel {
+          id: volume
+          visible: !!bar.audio
           text: "v " + (bar.audio?.muted ? "off" : Math.round((bar.audio?.volume ?? 0) * 100) + "%")
-          onClicked: bar.settings("audio")
+          font.bold: panel.control === "volume"
+          onClicked: panel.toggle("volume")
           WheelHandler {
             onWheel: event => {
               if (bar.audio) bar.audio.volume = Math.max(0, Math.min(1, bar.audio.volume + Math.sign(event.angleDelta.y) * 0.05))
@@ -121,11 +150,7 @@ Scope {
           }
         }
         PaperLabel {
-          visible: bar.status.battery !== "" && panel.width > 460
-          text: "b " + bar.status.battery + "%"
-          onClicked: bar.settings("power")
-        }
-        PaperLabel {
+          visible: panel.width >= 400
           text: Qt.formatDateTime(bar.status.currentDate, panel.narrow ? "HHmm" : "yyyy-MM-dd  HHmm")
           onClicked: bar.settings("timezone")
         }
@@ -134,6 +159,55 @@ Scope {
         anchors.right: parent.right
         width: 30; height: parent.height
         onClicked: action.exec([Quickshell.env("HOME") + "/.local/bin/control-menu"])
+      }
+
+      HyprlandFocusGrab {
+        active: popup.visible
+        windows: [panel, popup]
+        onCleared: panel.control = ""
+      }
+      PanelWindow {
+        id: popup
+        readonly property var trigger: panel.control === "battery" ? battery
+          : panel.control === "brightness" ? brightness : volume
+        screen: panel.screen
+        visible: panel.control !== "" && trigger.visible
+        anchors { top: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        margins.top: panel.height + 6
+        margins.right: panel.margins.right + Math.max(0, Math.min(panel.width - implicitWidth,
+          panel.width - readouts.x - trigger.x - trigger.width / 2 - implicitWidth / 2))
+        WlrLayershell.namespace: "desktop-paper-controls"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        color: "transparent"
+        implicitWidth: Math.min(288, panel.width)
+        implicitHeight: menus.implicitHeight + 40
+        Rectangle {
+          anchors.fill: parent
+          color: Theme.surface
+          border.width: 4
+          border.color: Theme.glass
+          focus: true
+          Keys.onEscapePressed: panel.control = ""
+          Column {
+            id: menus
+            x: 20
+            y: 20
+            width: parent.width - 40
+            BatteryMenu {
+              visible: panel.control === "battery"
+              desktop: bar.status
+            }
+            BrightnessMenu {
+              visible: panel.control === "brightness"
+              desktop: bar.status
+            }
+            VolumeMenu {
+              visible: panel.control === "volume"
+              audio: bar.audio
+            }
+          }
+        }
       }
     }
   }

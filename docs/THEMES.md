@@ -156,7 +156,10 @@ theme so the smoke test can verify its system information.
   motion. Replace `Bar.qml` for a different layout. It receives `status`,
   `barHidden` and `barOpaque` and owns its per-screen windows. A replacement
   `Launcher.qml` exposes `visible` and `opaque`. Shared IPC, device monitoring
-  and both carousels live outside the replaceable bar.
+  and both carousels live outside the replaceable bar. Keep inline QML
+  component definitions in stable files like `quickshell/ControlCenter.qml`.
+  Adding them to a file replaced during a switch can break live reloads
+  even when the theme loads correctly at startup.
 - `hypr/appearance.lua` returns a normal gaps table and a Super + O callback.
   The callback controls compositor rules and sends the resulting opacity to
   Quickshell. A solid theme may return a no-op. Keep session startup, input,

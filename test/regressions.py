@@ -381,6 +381,12 @@ esac
       self.assertEqual(wallpaper.read_bytes(), (catalog / "macos/wallpaper.png").read_bytes())
       self.assertIn("desktop-coastal-dock", (core.config_home() / "quickshell/Bar.qml").read_text())
       self.assertIn("Coastal", (core.config_home() / "gtk-4.0/settings.ini").read_text())
+      # Inline types added to a previously loaded QML file can fail on hot reload.
+      for theme in themes.choices():
+        for relative in themes.FILES:
+          source = catalog / theme["id"] / "config" / relative
+          if source.suffix == ".qml" and source.is_file():
+            self.assertNotRegex(source.read_text(), r"(?m)^\s*component\s+\w+\s*:", str(source))
       widgets = ["ControlsBar.qml", "StatusButton.qml"]
       for widget in widgets:
         self.assertEqual((core.config_home() / "quickshell" / widget).read_bytes(),

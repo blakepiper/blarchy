@@ -7,6 +7,14 @@ import Quickshell.Hyprland
 PanelWindow {
   id: launcher
   property bool allPrograms: false
+  readonly property var webApps: [
+    ["ChatGPT", "openai", "https://chatgpt.com/"],
+    ["X", "x-com", "https://x.com/"],
+    ["YouTube", "youtube", "https://www.youtube.com/"]
+  ].map(([name, icon, url]) => ({
+    name, id: url, actions: [], command: ["chromium", "--app=" + url],
+    webIcon: "file://" + Quickshell.env("HOME") + "/.local/share/desktop-themes/macos/icons/" + icon + ".svg"
+  }))
   property bool opaque: false
   property var contextEntry: null
   property real contextTargetX: 0
@@ -42,6 +50,8 @@ PanelWindow {
     Qt.callLater(() => {
       if (desktopAction) {
         entry.execute()
+      } else if (entry.webIcon) {
+        Quickshell.execDetached(entry.command)
       } else if (entry.runInTerminal && entry.command.length) {
         Quickshell.execDetached({
           command: ["ghostty", "-e", ...entry.command],
@@ -255,9 +265,11 @@ PanelWindow {
         if (!q && !launcher.allPrograms) {
           const favorites = ["firefox", "chromium", "org.gnome.Nautilus", "com.mitchellh.ghostty",
             "org.gnome.Calculator", "org.gnome.TextEditor", "org.gnome.Loupe", "org.neovim.nvim", "btop"]
-          return favorites.map(id => entries.find(app => app.id === id)).filter(Boolean)
+          const apps = favorites.map(id => entries.find(app => app.id === id)).filter(Boolean)
+          apps.splice(4, 0, ...launcher.webApps)
+          return apps
         }
-        return entries.filter(app =>
+        return launcher.webApps.concat(Array.from(entries)).filter(app =>
           [app.name, app.genericName, app.id, ...(app.keywords || [])].join(" ").toLowerCase().includes(q)
         ).sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) -
           Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))
@@ -294,7 +306,7 @@ PanelWindow {
           sourceSize: Qt.size(68, 68)
           fillMode: Image.PreserveAspectFit
           mipmap: true
-          source: Quickshell.iconPath(result.modelData.icon || "", true)
+          source: result.modelData.webIcon || Quickshell.iconPath(result.modelData.icon || "", true)
         }
         Text {
           anchors.centerIn: icon
@@ -387,7 +399,7 @@ PanelWindow {
               items.push({})
               if (entry.command.length)
                 items.push({ label: "Copy Command", run: () => launcher.copyCommand(entry) })
-              items.push({ label: "Copy Application ID", run: () => launcher.copyEntryId(entry) })
+              items.push({ label: entry.webIcon ? "Copy URL" : "Copy Application ID", run: () => launcher.copyEntryId(entry) })
               return items
             }
             Rectangle {

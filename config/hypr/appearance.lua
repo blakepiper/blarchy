@@ -6,7 +6,8 @@ if hl.plugin.hyprglass then
   hg.config({
     enabled = false,
     default_theme = "dark",
-    default_preset = "desktop-glass",
+    -- Leave startup validation independent of the custom presets assigned below.
+    default_preset = "default",
     layers = { enabled = true },
   })
   hg.preset("desktop-glass", {

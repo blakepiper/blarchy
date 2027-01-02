@@ -13,6 +13,15 @@ local hl = {
   end,
   exec_cmd = function(command) table.insert(messages, command) end,
 }
+local presets = { default = true, pomme = true }
+hl.plugin.hyprglass = {
+  config = function(settings) assert(presets[settings.default_preset]) end,
+  preset = function(name, settings)
+    assert(presets[settings.inherits])
+    presets[name] = true
+  end,
+  layer = function(_, settings) assert(presets[settings.preset]) end,
+}
 local restore = false
 local env = {
   hl = hl, ipairs = ipairs, tostring = tostring,

@@ -128,7 +128,7 @@ Scope {
         PaperLabel {
           id: brightness
           visible: bar.status.brightness !== "" || bar.status.canSetNightlight
-          text: bar.status.brightness !== "" ? "☀ " + bar.status.brightness + "%" : "☾"
+          text: bar.status.brightness !== "" ? "br " + bar.status.brightness + "%" : "night"
           font.bold: panel.control === "brightness"
           onClicked: panel.toggle("brightness")
           WheelHandler {

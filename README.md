@@ -230,7 +230,7 @@ Use the arrows to browse months or click the month heading to return to today.
 frames and a full-width bar. Brackets mark the active workspace. The bar
 shows CPU usage, memory in MiB, battery when present, brightness, volume,
 and local date and time (HHMM). Click **b** for charge and power profiles,
-**☀** for brightness and night light, or **v** for volume and mute. Scroll
+**br** for brightness and night light, or **v** for volume and mute. Scroll
 over brightness or volume to adjust it directly. The tape at the left opens the launcher and the right opens session
 controls. **Super + O** makes the terminal, bar, launcher, settings and
 inactive windows solid. Press again to restore the subtle transparency.

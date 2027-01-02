@@ -226,8 +226,10 @@ Scope {
               cursorShape: Qt.PointingHandCursor
               onClicked: {
                 if (pin.running) {
-                  const next = pin.running.activated ? (pin.windows.indexOf(pin.running) + 1) % pin.windows.length : 0
-                  shell.activateTask(pin.windows[next], pin.windows.length > 1 ? "focus" : "toggle")
+                  const target = pin.running.activated && pin.windows.length > 1
+                    ? pin.windows[(pin.windows.indexOf(pin.running) + 1) % pin.windows.length]
+                    : pin.running
+                  shell.activateTask(target, "focus")
                 }
                 else Quickshell.execDetached([pin.modelData[2]])
               }

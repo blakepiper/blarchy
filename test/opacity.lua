@@ -48,6 +48,16 @@ restore = true
 loadAppearance()
 check(true)
 
+env.dofile = function(path)
+  assert(path == "/.local/share/desktop-themes/liquid-glass/config/hypr/appearance.lua")
+  return loadAppearance()
+end
+local loadMac = assert(loadfile("themes/macos/config/hypr/appearance.lua", "t", env))
+local _, macToggle = loadMac()
+check(true)
+macToggle()
+check(false)
+
 local loadPaper = assert(loadfile("themes/torn-paper/config/hypr/appearance.lua", "t", env))
 local gaps, paperToggle = loadPaper()
 assert(gaps.gaps_in == 8)

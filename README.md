@@ -212,8 +212,10 @@ theme. Liquid Glass ships with the aerial sunset wallpaper.
 **[macOS](themes/macos/preview.jpg)** pairs a mountain landscape with a
 translucent menu bar and a floating dock. Click the Apple symbol for system
 and session actions. The app name, File, Go and View menus provide desktop
-shortcuts. Click the magnifier to search, the sun for brightness and night
-light, the speaker for volume, or the date for the calendar. Dock icons
+shortcuts. The windows share Liquid Glass materials and the Super + O toggle.
+Click the speaker, battery, Bluetooth or Wi-Fi indicator for controls.
+The magnifier opens search, the two switches open Control Center for
+volume, brightness and night light, and the date opens the calendar. Dock icons
 focus an open window or launch the app. ChatGPT, X and YouTube use the
 same Chromium app windows as Super + C, Super + X and Super + Y. A dot marks running apps. The Trash shortcut
 opens the folder. The dock hides with the bar.

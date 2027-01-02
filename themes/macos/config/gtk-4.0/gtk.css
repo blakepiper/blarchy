@@ -1,7 +1,7 @@
 /* Match the shell palette only in Files windows. */
 nautilus-window, window.nautilus-window {
   /* Tint the window once so nested views don't stack dark backgrounds. */
-  --window-bg-color: rgba(28, 28, 32, 0.88);
+  --window-bg-color: rgba(28, 28, 32, 0.36);
   background-color: var(--window-bg-color);
   --window-fg-color: #ffffff;
   --view-bg-color: transparent;

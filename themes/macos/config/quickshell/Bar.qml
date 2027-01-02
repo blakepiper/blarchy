@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Networking
+import Quickshell.Bluetooth
 import Quickshell.Wayland
 
 CompactBar {
@@ -56,6 +58,147 @@ CompactBar {
     }
     Quickshell.execDetached(commands[action] ?? [localBin + "desktop-settings", "--page", action])
   }
+  statusStrip: Component {
+    Row {
+      id: indicators
+      readonly property var panel: parent.owner
+      readonly property bool small: panel.width < 920
+      spacing: small ? 2 : 7
+      Repeater {
+        model: ["audio", "battery", "bluetooth", "wifi", "search", "controls", "calendar"]
+        MouseArea {
+          id: button
+          required property string modelData
+          readonly property bool clock: modelData === "calendar"
+          readonly property bool battery: modelData === "battery"
+          readonly property bool volume: modelData === "audio"
+          readonly property bool selected: indicators.panel.control === modelData
+          visible: (!battery || desktop.status.battery !== "")
+            && (indicators.panel.width >= 520 || !["bluetooth", "search", "audio"].includes(modelData))
+          width: content.width + (clock ? 8 : 12)
+          height: indicators.height
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: {
+            if (modelData === "search") {
+              indicators.panel.control = ""
+              desktop.run("launcher")
+            } else indicators.panel.toggle(modelData)
+          }
+          WheelHandler {
+            enabled: button.volume || button.modelData === "controls"
+            onWheel: event => {
+              const up = event.angleDelta.y > 0
+              if (button.volume && desktop.audio)
+                desktop.audio.volume = Math.max(0, Math.min(1, desktop.audio.volume + (up ? 0.05 : -0.05)))
+              else if (!button.volume && desktop.status.canSetBrightness)
+                desktop.status.stepBrightness(up ? "5%+" : "5%-")
+            }
+          }
+          Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 3
+            anchors.bottomMargin: 3
+            radius: 7
+            color: button.selected ? Theme.selected : button.containsMouse ? Theme.hover : "transparent"
+          }
+          Row {
+            id: content
+            anchors.centerIn: parent
+            spacing: 5
+            Text {
+              visible: !button.clock && !button.battery && button.modelData !== "controls"
+              anchors.verticalCenter: parent.verticalCenter
+              color: desktop.ink
+              font.family: Theme.symbols
+              font.pixelSize: 16
+              text: {
+                if (button.modelData === "bluetooth") return Bluetooth.defaultAdapter?.enabled ? "" : "󰂲"
+                if (button.modelData === "wifi")
+                  return Networking.devices.values.some(d => d.type === DeviceType.Wifi && d.connected) ? "" : "󰤮"
+                if (button.modelData === "search") return ""
+                if (!desktop.audio || desktop.audio.muted || !desktop.audio.volume) return "󰝟"
+                return desktop.audio.volume < 0.5 ? "" : ""
+              }
+            }
+            Item {
+              visible: button.battery
+              anchors.verticalCenter: parent.verticalCenter
+              width: 21
+              height: 12
+              Rectangle {
+                width: 19
+                height: 12
+                radius: 3
+                border.color: "#ceffffff"
+                color: "transparent"
+                Rectangle {
+                  x: 2
+                  y: 2
+                  height: 8
+                  width: 15 * Number(desktop.status.battery) / 100
+                  radius: 1.5
+                  color: desktop.status.batteryStatus === "Charging" ? "#59df79"
+                    : Number(desktop.status.battery) < 15 ? "#ff6961" : desktop.ink
+                }
+                Text {
+                  visible: desktop.status.batteryStatus === "Charging"
+                  anchors.centerIn: parent
+                  font.family: Theme.symbols
+                  font.pixelSize: 12
+                  text: ""
+                  color: "white"
+                  style: Text.Outline
+                  styleColor: "#66333333"
+                }
+              }
+              Rectangle { x: 20; y: 4; width: 1; height: 4; color: desktop.ink }
+            }
+            Column {
+              visible: button.modelData === "controls"
+              anchors.verticalCenter: parent.verticalCenter
+              spacing: 2
+              Repeater {
+                model: 2
+                Rectangle {
+                  required property int index
+                  width: 16
+                  height: 6
+                  radius: 3
+                  color: index ? desktop.ink : "transparent"
+                  border.color: desktop.ink
+                  Rectangle {
+                    x: parent.index ? 10 : 2
+                    y: 1
+                    width: 4
+                    height: 4
+                    radius: 2
+                    color: parent.index ? Theme.surface : desktop.ink
+                  }
+                }
+              }
+            }
+            Text {
+              visible: button.clock || (!indicators.small && (button.volume || button.battery))
+              anchors.verticalCenter: parent.verticalCenter
+              color: desktop.ink
+              font.family: Theme.font
+              font.pixelSize: 15
+              font.weight: button.clock ? Font.DemiBold : Font.Medium
+              font.letterSpacing: 0.1
+              text: {
+                if (button.clock)
+                  return Qt.formatDateTime(desktop.status.currentDate, indicators.small ? "HH:mm" : "ddd d MMM HH:mm")
+                if (button.battery) return desktop.status.battery + "%"
+                return Math.round((desktop.audio?.volume ?? 0) * 100) + "%"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
   menuStrip: Component {
     Row {
       id: strip
@@ -65,7 +208,7 @@ CompactBar {
         Rectangle {
           required property int index
           required property string modelData
-          visible: index === 0 || (index === 1 && strip.panel.width >= 500) || strip.panel.width >= 920
+          visible: index === 0 || (index === 1 && strip.panel.width >= 500) || strip.panel.width >= 1080
           width: Math.min(136, label.implicitWidth + 20)
           height: 30
           y: 2
@@ -80,7 +223,7 @@ CompactBar {
             textFormat: Text.PlainText
             color: desktop.ink
             font.family: parent.index === 0 ? Theme.symbols : Theme.font
-            font.pixelSize: parent.index === 0 ? 18 : 14
+            font.pixelSize: parent.index === 0 ? 18 : 15
             font.bold: parent.index === 1
           }
           MouseArea {

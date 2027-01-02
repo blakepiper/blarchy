@@ -11,6 +11,7 @@ Scope {
   required property DesktopStatus status
   required property bool barHidden
   required property bool barOpaque
+  property Component statusStrip
   property Component menuStrip
   property Component menuContent
   readonly property bool hasMenus: menuStrip !== null
@@ -39,7 +40,7 @@ Scope {
       function toggle(name) {
         control = control === name ? "" : name
         if (control === "battery" && bar.status.hasSettings) bar.status.refreshPowerMode()
-        if (control === "brightness" && bar.status.canSetNightlight) bar.status.refreshNightlight()
+        if ((control === "brightness" || control === "controls") && bar.status.canSetNightlight) bar.status.refreshNightlight()
       }
 
       Loader {
@@ -54,7 +55,7 @@ Scope {
         anchors.left: bar.hasMenus ? undefined : parent.left
         anchors.horizontalCenter: bar.hasMenus ? parent.horizontalCenter : undefined
         anchors.leftMargin: bar.hasMenus ? 0 : 8
-        visible: !bar.hasMenus || panel.width >= 660
+        visible: !bar.hasMenus || panel.width >= 780
         PaperLabel {
           visible: !bar.hasMenus
           width: 32
@@ -79,7 +80,7 @@ Scope {
             readonly property bool current: panel.activeId === number
             readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number)
             readonly property bool occupied: (workspace?.toplevels.values.length ?? 0) > 0
-            visible: current || (!panel.compact && (number <= 5 || !!workspace))
+            visible: current || ((!bar.hasMenus || panel.width >= 1200) && !panel.compact && (number <= 5 || !!workspace))
             width: 28
             text: current ? "" : String(number)
             Rectangle {
@@ -98,30 +99,34 @@ Scope {
       }
 
       PaperLabel {
-        id: clockLabel
+        visible: !bar.statusStrip
         height: 34
         color: panel.control === "calendar" ? Theme.accent : bar.ink
         font.pixelSize: 14
         font.letterSpacing: 0
-        font.bold: !bar.hasMenus
-        anchors.horizontalCenter: bar.hasMenus ? undefined : parent.horizontalCenter
-        anchors.right: bar.hasMenus ? parent.right : undefined
-        anchors.rightMargin: bar.hasMenus ? 12 : 0
-        width: panel.compact ? 64 : bar.hasMenus ? 145 : 184
-        text: Qt.formatDateTime(bar.status.currentDate, panel.compact ? "HH:mm" : bar.hasMenus ? "ddd MMM d  HH:mm" : "dddd HH:mm")
+        font.bold: true
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: panel.compact ? 64 : 184
+        text: Qt.formatDateTime(bar.status.currentDate, panel.compact ? "HH:mm" : "dddd HH:mm")
         onClicked: panel.toggle("calendar")
       }
 
-      Row {
+      Loader {
+        readonly property var owner: panel
         anchors.right: parent.right
-        anchors.rightMargin: bar.hasMenus ? clockLabel.width + 14 : 10
+        anchors.rightMargin: 12
+        height: panel.height
+        sourceComponent: bar.statusStrip
+      }
+      Row {
+        visible: !bar.statusStrip
+        anchors.right: parent.right
+        anchors.rightMargin: 10
         Repeater {
-          model: bar.hasMenus ? ["battery", "brightness", "audio", "wifi", "search"]
-                              : ["battery", "brightness", "audio", "wifi"]
+          model: ["battery", "brightness", "audio", "wifi"]
           PaperLabel {
             required property string modelData
             visible: (modelData !== "battery" || bar.status.battery !== "")
-              && (!bar.hasMenus || panel.width >= 500 || modelData === "wifi")
             width: 32
             height: panel.height
             font.family: Theme.symbols
@@ -129,7 +134,6 @@ Scope {
             font.letterSpacing: 0
             color: panel.control === modelData ? Theme.accent : bar.ink
             text: {
-              if (modelData === "search") return ""
               if (modelData === "battery") {
                 if (bar.status.batteryStatus === "Charging") return ""
                 const level = Math.max(0, Math.min(4, Math.round(Number(bar.status.battery) / 25)))
@@ -171,12 +175,7 @@ Scope {
                 }
               }
             }
-            onClicked: {
-              if (modelData === "search") {
-                panel.control = ""
-                Quickshell.execDetached(["qs", "ipc", "call", "desktop", "launcher"])
-              } else panel.toggle(modelData)
-            }
+            onClicked: panel.toggle(modelData)
             WheelHandler {
               onWheel: event => {
                 const delta = Math.sign(event.angleDelta.y)
@@ -200,6 +199,7 @@ Scope {
         screen: panel.screen
         visible: panel.control !== ""
         readonly property bool calendarOpen: !bar.hasMenus && panel.control === "calendar"
+        readonly property bool radioOpen: panel.control === "wifi" || panel.control === "bluetooth"
         readonly property bool menuOpen: panel.control.startsWith("menu-")
         anchors { top: true; left: popup.menuOpen; right: !popup.calendarOpen && !popup.menuOpen }
         exclusionMode: ExclusionMode.Ignore
@@ -207,7 +207,7 @@ Scope {
         WlrLayershell.namespace: bar.controlsNamespace
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         color: "transparent"
-        implicitWidth: Math.min(panel.width - 20, panel.control === "wifi" ? 416 : 280)
+        implicitWidth: Math.min(panel.width - 20, popup.radioOpen ? 416 : 280)
         implicitHeight: Math.min(460, panel.screen.height - 60, content.implicitHeight + 32)
         Rectangle {
           anchors.fill: parent
@@ -304,11 +304,11 @@ Scope {
                 desktop: bar.status
               }
               VolumeMenu {
-                visible: panel.control === "audio"
+                visible: panel.control === "audio" || panel.control === "controls"
                 audio: bar.audio
               }
               BrightnessMenu {
-                visible: panel.control === "brightness" && (desktop.brightness !== "" || desktop.canSetNightlight)
+                visible: (panel.control === "brightness" || panel.control === "controls") && (desktop.brightness !== "" || desktop.canSetNightlight)
                 desktop: bar.status
               }
               Text {
@@ -319,11 +319,12 @@ Scope {
               }
               Loader {
                 width: parent.width
-                active: panel.control === "wifi"
+                active: popup.radioOpen
                 visible: active
-                sourceComponent: Component {
-                  RadioPage { page: "network" }
-                }
+                // Each radio page starts its own device session.
+                sourceComponent: panel.control === "bluetooth" ? bluetoothPage : networkPage
+                Component { id: bluetoothPage; RadioPage { page: "bluetooth" } }
+                Component { id: networkPage; RadioPage { page: "network" } }
               }
             }
           }

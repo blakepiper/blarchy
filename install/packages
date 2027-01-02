@@ -18,6 +18,7 @@ gnome-keyring
 dconf
 gsettings-desktop-schemas
 gnome-themes-extra
+adwaita-fonts
 adwaita-icon-theme
 
 # Desktop libraries and settings backend

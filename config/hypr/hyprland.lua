@@ -3,11 +3,30 @@ local exec = hl.dsp.exec_cmd
 
 local normalGaps, toggle_opacity, singleDesktop = dofile(home .. "/.config/hypr/appearance.lua")
 
+-- Undo only the layout changes made by Aero. Tags belong to the window,
+-- so closed clients and reused process IDs need no separate bookkeeping.
 if not singleDesktop then
   hl.on("config.reloaded", function()
-    for _, w in ipairs(hl.get_windows({ tag = "aero-managed" })) do
-      hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-managed" }))
-      if w.floating then hl.dispatch(hl.dsp.window.float({ window = w, action = "toggle" })) end
+    for _, w in ipairs(hl.get_windows()) do
+      local tiled, original = false, nil
+      for _, tag in ipairs(w.tags) do
+        if tag == "aero-managed" then tiled = true end
+        original = tonumber(tag:match("^aero%-desktop%-(%d+)$")) or original
+      end
+      local minimized = w.workspace and w.workspace.name == "special:aero-minimized"
+      if tiled and (w.fullscreen or 0) ~= 0 then
+        local mode = w.fullscreen == 1 and "maximized" or "fullscreen"
+        hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = mode, action = "unset" }))
+      end
+      if original or minimized then
+        local dest = original or (w.monitor and w.monitor.active_workspace or hl.get_active_workspace()).id
+        hl.dispatch(hl.dsp.window.move({ window = w, workspace = dest, silent = true }))
+        if original then hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-desktop-" .. original })) end
+      end
+      if tiled then
+        if w.floating then hl.dispatch(hl.dsp.window.float({ window = w, action = "toggle" })) end
+        hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-managed" }))
+      end
     end
   end)
 end

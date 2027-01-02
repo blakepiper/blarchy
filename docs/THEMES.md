@@ -13,6 +13,17 @@ taskbar and two-column Start menu use Quickshell. AeroFolders adapts the
 Nord folder drawings with gold gradients. The btop palette adapts the
 [Osaka Jade configuration](../themes/windows-7/LICENSE-btop).
 
+Aero uses a local adaptation of [Hyprbars](https://github.com/hyprwm/hyprland-plugins/tree/d2427d4d15b36df40468f5a58bbd67cdba19835d/hyprbars)
+under its [BSD license](../install/aero-bars/LICENSE). The installer builds it
+against the installed Hyprland headers. After a compositor ABI change, rerun
+the installer to rebuild it. Only Aero loads the decoration plugin. Drag the
+caption to move a window, double-click to maximize or restore, and drag the
+border to resize. The taskbar restores minimized windows.
+
+When leaving Aero, the compositor moves windows back to their saved workspace
+numbers and retiles windows that Aero floated. Native floating dialogs keep
+their floating state. The previous split tree and proportions are not saved.
+
 ## macOS
 
 The menu bar and dock take inspiration from

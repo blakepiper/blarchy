@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Networking
 import Quickshell.Bluetooth
@@ -13,6 +14,47 @@ Scope {
   required property bool barHidden
   required property bool barOpaque
   readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
+  // Special workspaces may be absent from the Wayland task list.
+  property var minimized: []
+  readonly property var tasksByWindow: Hyprland.toplevels.values
+    .filter(w => w.wayland && w.workspace?.id > 0).concat(minimized)
+  Process {
+    id: clients
+    command: ["hyprctl", "-j", "clients"]
+    running: true
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (!text.trim()) return
+        shell.minimized = JSON.parse(text)
+          .filter(w => w.workspace?.name === "special:aero-minimized")
+          .map(w => ({ address: w.address, title: w.title, appId: w.class, minimized: true, activated: false }))
+      }
+    }
+  }
+  Timer {
+    id: refresh
+    interval: 60
+    onTriggered: {
+      if (clients.running) restart()
+      else clients.running = true
+    }
+  }
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (["movewindowv2", "closewindow"].includes(event.name)) refresh.restart()
+    }
+  }
+  function activateTask(w) {
+    if (!w.minimized) {
+      w.wayland?.activate()
+      return
+    }
+    const workspace = Hyprland.focusedWorkspace?.id
+    if (/^0x[a-f0-9]+$/i.test(w.address) && workspace > 0) {
+      Hyprland.dispatch('hl.dsp.window.move({window="' + w.address + '",workspace=' + workspace + '})')
+    }
+  }
   readonly property var pins: [
     ["Files", "org.gnome.Nautilus", "nautilus", "▣"],
     ["Firefox", "firefox", "firefox", "◉"],
@@ -119,7 +161,7 @@ Scope {
             id: pin
             required property var modelData
             required property int index
-            readonly property var windows: Hyprland.toplevels.values.filter(w => w.wayland && w.workspace?.id > 0 && w.wayland.appId === modelData[1])
+            readonly property var windows: shell.tasksByWindow.filter(w => (w.wayland?.appId ?? w.appId) === modelData[1])
             readonly property var running: windows.find(w => w.activated) ?? windows[0]
             width: 58
             height: 44
@@ -170,9 +212,9 @@ Scope {
               ToolTip.delay: 500
               ToolTip.text: pin.modelData[0]
               onClicked: {
-                if (pin.running?.wayland) {
+                if (pin.running) {
                   const next = pin.running.activated ? (pin.windows.indexOf(pin.running) + 1) % pin.windows.length : 0
-                  pin.windows[next].wayland.activate()
+                  shell.activateTask(pin.windows[next])
                 }
                 else Quickshell.execDetached([pin.modelData[2]])
               }
@@ -181,8 +223,7 @@ Scope {
         }
         Repeater {
           id: tasks
-          model: Hyprland.toplevels.values.filter(w => w.wayland && w.workspace?.id > 0
-            && !shell.pins.some(pin => pin[1] === w.wayland.appId))
+          model: shell.tasksByWindow.filter(w => !shell.pins.some(pin => pin[1] === (w.wayland?.appId ?? w.appId)))
             .slice(0, Math.max(0, Math.floor((taskbar.width - 485) / 60)))
           Rectangle {
             required property var modelData
@@ -195,7 +236,7 @@ Scope {
             Text {
               id: title
               anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 8; verticalCenter: parent.verticalCenter }
-              text: modelData.title || modelData.wayland.appId
+              text: modelData.title || modelData.wayland?.appId || modelData.appId
               color: "white"
               font.family: "Sans"
               font.pixelSize: 13
@@ -206,7 +247,7 @@ Scope {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onClicked: modelData.wayland?.activate()
+              onClicked: shell.activateTask(modelData)
             }
           }
         }

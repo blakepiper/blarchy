@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+dest="$HOME/.local/lib/desktop"
+mkdir -p "$dest"
+output=$(mktemp "$dest/.bars.XXXXXX")
+trap 'rm -f "$output"' EXIT
+flags=$(pkg-config --cflags pixman-1 libdrm hyprland libinput libudev wayland-server xkbcommon)
+read -ra includes <<< "$flags"
+g++ -O1 -shared -fPIC -std=c++23 -fno-gnu-unique "${includes[@]}" \
+  main.cpp barDeco.cpp BarPassElement.cpp -o "$output"
+install -m 644 LICENSE "$dest/aero-bars.LICENSE"
+mv -fT "$output" "$dest/aero-bars.so"

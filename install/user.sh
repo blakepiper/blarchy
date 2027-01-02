@@ -115,6 +115,11 @@ seed_tree() {
 
 seed_tree "$repo/config" "$HOME/.config"
 if [[ -d $repo/themes && ! -L $HOME/.config && ! -L $HOME/.config/desktop-settings ]]; then
+  # Compile against the installed compositor headers. An incompatible
+  # plugin must not prevent the other desktop themes from installing.
+  if [[ -d $repo/themes/windows-7 ]]; then
+    bash "$repo/install/aero-bars/build" || echo "Aero title bars could not be built." >&2
+  fi
   catalog="$HOME/.local/share/desktop-themes"
   engine="$repo/config/hypr/desktop-settings/themes.py"
   seed_tree "$repo/themes" "$catalog"

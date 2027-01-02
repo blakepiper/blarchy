@@ -1,0 +1,14 @@
+font=Adwaita Sans Bold 10
+background-color=#0b1d37f2
+text-color=#e7f3ff
+border-color=#63b5f5
+border-size=2
+border-radius=8
+padding=12
+default-timeout=5000
+max-visible=5
+layer=overlay
+
+[urgency=critical]
+background-color=#8f2637
+text-color=#f5fbff

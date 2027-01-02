@@ -210,6 +210,10 @@ Press **Super + D** or open **Super + S → Themes** to choose a
 Enter to apply, and Escape to cancel. The check mark identifies the active
 theme. Liquid Glass ships with the aerial sunset wallpaper.
 
+**[Windows 7 Aero](themes/windows-7/preview.jpg)** moves the taskbar to the
+bottom. Click the Start orb or press Super + Space to search applications,
+open personal folders or reach the Control Panel and power menu.
+
 **[macOS](themes/macos/preview.jpg)** pairs a mountain landscape with a
 translucent menu bar and a floating dock. Click the Apple symbol for system
 and session actions. File, Edit and View adapt to Files, Ghostty and supported browsers.

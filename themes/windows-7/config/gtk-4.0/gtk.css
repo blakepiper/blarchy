@@ -1,0 +1,39 @@
+/* Match the shell palette only in Files windows. */
+nautilus-window, window.nautilus-window {
+  /* Tint the window once so nested views don't stack dark backgrounds. */
+  --window-bg-color: rgba(11, 29, 55, 0.36);
+  background-color: var(--window-bg-color);
+  --window-fg-color: #f5fbff;
+  --view-bg-color: transparent;
+  --view-fg-color: #f5fbff;
+  --headerbar-bg-color: rgba(99, 181, 245, 0.12);
+  --headerbar-fg-color: #f5fbff;
+  --sidebar-bg-color: rgba(11, 29, 55, 0.24);
+  --sidebar-backdrop-color: var(--sidebar-bg-color);
+  --sidebar-fg-color: #63b5f5;
+  --accent-bg-color: #63b5f5;
+  --accent-fg-color: #0b1d37;
+  --accent-color: #63b5f5;
+}
+nautilus-window headerbar button, window.nautilus-window headerbar button,
+nautilus-window entry, window.nautilus-window entry {
+  border-radius: 6px;
+}
+.nautilus-list-view row:selected,
+.nautilus-grid-view child:selected {
+  background-color: #63b5f5;
+  color: #0b1d37;
+}
+
+/* Keep native button actions and reveal their symbols on hover. */
+nautilus-window windowcontrols button > image {
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 50%;
+  padding: 0;
+  color: transparent;
+}
+nautilus-window windowcontrols button.close > image { background: #ff5f57; }
+nautilus-window windowcontrols button.minimize > image { background: #f5d66a; }
+nautilus-window windowcontrols button.maximize > image { background: #75d7bb; }
+nautilus-window windowcontrols:hover button > image { color: #0b1d37; }

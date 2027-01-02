@@ -6,6 +6,13 @@ stores a clean copy of each themeable file in
 of truth for the default desktop. The theme picker reads the installed
 catalog, so the checkout can be removed after installation.
 
+## Windows 7 Aero
+
+The blue wallpaper and four-color flag are original illustrations. The
+taskbar and two-column Start menu use Quickshell. AeroFolders adapts the
+Nord folder drawings with gold gradients. The btop palette adapts the
+[Osaka Jade configuration](../themes/windows-7/LICENSE-btop).
+
 ## macOS
 
 The menu bar and dock take inspiration from
@@ -83,7 +90,7 @@ theme so the smoke test can verify its system information.
 
 - [ ] **Catalog** — name, swatches, full-resolution wallpaper, crop or fill,
   16∶10 desktop preview, source credits and licenses. Show the complete
-  top bar over the default wallpaper in every Super + D preview. Refresh
+  top bar or bottom taskbar over the default wallpaper in every Super + D preview. Refresh
   the preview after changes to the bar or wallpaper.
 - [ ] **Interface** — light or dark preference, GTK theme, icon set, cursor
   and size, interface, document and monospace fonts in `theme.json`.

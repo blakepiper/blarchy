@@ -1,0 +1,21 @@
+{
+  "name": "Windows 7 Aero",
+  "palette": [
+    "#0b1d37",
+    "#15365b",
+    "#287dd1",
+    "#63b5f5",
+    "#9bd8ff",
+    "#f5fbff"
+  ],
+  "interface": {
+    "color-scheme": "prefer-dark",
+    "gtk-theme": "Adwaita-dark",
+    "icon-theme": "AeroFolders",
+    "font-name": "Adwaita Sans 11",
+    "document-font-name": "Adwaita Sans 11",
+    "monospace-font-name": "JetBrainsMono Nerd Font Mono 11",
+    "cursor-theme": "capitaine-cursors",
+    "cursor-size": 24
+  }
+}

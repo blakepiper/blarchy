@@ -1,0 +1,33 @@
+font-family = "JetBrainsMono Nerd Font Mono"
+font-size = 13
+background-opacity = 0.36
+background-blur = true
+window-padding-x = 10
+window-padding-y = 8
+selection-background = #204a76
+selection-foreground = #f5fbff
+# primary
+background = #0b1d37
+foreground = #e7f3ff
+cursor-color = #e7f3ff
+cursor-text = #0b1d37
+
+# normal colors
+palette = 0=#15365b
+palette = 1=#ff6b68
+palette = 2=#75d7bb
+palette = 3=#f5d66a
+palette = 4=#63b5f5
+palette = 5=#72a9e8
+palette = 6=#9bd8ff
+palette = 7=#d8eafa
+
+# bright colors
+palette = 8=#32628e
+palette = 9=#ff6b68
+palette = 10=#75d7bb
+palette = 11=#f5d66a
+palette = 12=#63b5f5
+palette = 13=#72a9e8
+palette = 14=#88d7ff
+palette = 15=#f5fbff

@@ -87,10 +87,9 @@ Settings, the launcher and [Nautilus](config/gtk-4.0/gtk.css) match Ghostty’s
 36% background opacity and glass preset. Nautilus adds a darker sidebar and
 a subtle header tint. The [Frost icon theme](etc/icons/Frost) uses translucent
 silver folders. Switching to Osaka Jade selects green folders, and Torn Paper
-selects kraft paper folders. Nord uses frost blue folders. All four inherit
-other icons from Adwaita.
-The installer preserves
-existing GTK styles.
+selects kraft paper folders. Nord uses frost blue folders, and macOS uses
+blue gradient folders. All five inherit other icons from Adwaita. The
+installer preserves existing GTK styles.
 
 Press **Super + Space** to search installed applications by name,
 keyword, or desktop ID. Use the arrow keys and Enter to launch, or Escape to dismiss.
@@ -210,12 +209,20 @@ Press **Super + D** or open **Super + S → Themes** to choose a
 Enter to apply, and Escape to cancel. The check mark identifies the active
 theme. Liquid Glass ships with the aerial sunset wallpaper.
 
+**[macOS](themes/macos/preview.jpg)** pairs a mountain landscape with a
+translucent menu bar and a floating dock. Click the Apple symbol for system
+and session actions. The app name, File, Go and View menus provide desktop
+shortcuts. Click the magnifier to search, the gear for volume, brightness
+and night light, or the date for the calendar. Dock icons focus an open
+window or launch the app. A dot marks running apps. The Trash shortcut
+opens the folder. The dock hides with the bar.
+
 **[Nord](themes/nord/preview.jpg)** pairs the City View wallpaper with a
 blue-gray bar, square window borders and the standard Fastfetch layout.
 
-Bold workspace numbers indicate open windows in every theme. Nord and
-Osaka Jade mark the active workspace with a filled square when occupied
-and an outlined square when empty. On Nord and Osaka Jade, click the
+Bold workspace numbers indicate open windows in every theme. Nord,
+Osaka Jade and macOS mark the active workspace with a filled square when occupied
+and an outlined square when empty. On these themes, click the
 battery icon to see charge, estimated time and available power profiles.
 The icon appears only on systems with a battery.
 

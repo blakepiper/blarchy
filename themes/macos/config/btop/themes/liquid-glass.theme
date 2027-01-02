@@ -1,0 +1,86 @@
+# Main background
+theme[main_bg]="#1c1c20"
+
+# Main text color
+theme[main_fg]="#f2f2f7"
+
+# Title color for boxes
+theme[title]="#e5e5ea"
+
+# Highlight color for keyboard shortcuts
+theme[hi_fg]="#d08770"
+
+# Background color of selected items
+theme[selected_bg]="#3a3a40"
+
+# Foreground color of selected items
+theme[selected_fg]="#ffffff"
+
+# Color of inactive/disabled text
+theme[inactive_fg]="#8e8e93"
+
+# Color of text appearing on top of graphs
+theme[graph_text]="#f2f2f7"
+
+# Misc colors for processes box
+theme[proc_misc]="#f2f2f7"
+
+# Cpu box outline color
+theme[cpu_box]="#bf85ff"
+
+# Memory/disks box outline color
+theme[mem_box]="#55d980"
+
+# Net up/down box outline color
+theme[net_box]="#ff6961"
+
+# Processes box outline color
+theme[proc_box]="#64d2ff"
+
+# Box divider line and small boxes line color
+theme[div_line]="#64b5ff"
+
+# Temperature graph colors
+theme[temp_start]="#55d980"
+theme[temp_mid]="#ffd60a"
+theme[temp_end]="#ff6961"
+
+# CPU graph colors
+theme[cpu_start]="#0a84ff"
+theme[cpu_mid]="#64b5ff"
+theme[cpu_end]="#64d2ff"
+
+# Mem/Disk free meter
+theme[free_start]="#0a84ff"
+theme[free_mid]="#64b5ff"
+theme[free_end]="#64d2ff"
+
+# Mem/Disk cached meter
+theme[cached_start]="#0a84ff"
+theme[cached_mid]="#64b5ff"
+theme[cached_end]="#64d2ff"
+
+# Mem/Disk available meter
+theme[available_start]="#0a84ff"
+theme[available_mid]="#64b5ff"
+theme[available_end]="#64d2ff"
+
+# Mem/Disk used meter
+theme[used_start]="#0a84ff"
+theme[used_mid]="#64b5ff"
+theme[used_end]="#64d2ff"
+
+# Download graph colors
+theme[download_start]="#bf85ff"
+theme[download_mid]="#64b5ff"
+theme[download_end]="#0a84ff"
+
+# Upload graph colors
+theme[upload_start]="#0a84ff"
+theme[upload_mid]="#55d980"
+theme[upload_end]="#55d980"
+
+# Process box color gradient for threads, mem and cpu usage
+theme[process_start]="#5ac8fa"
+theme[process_mid]="#ffd60a"
+theme[process_end]="#ff6961"

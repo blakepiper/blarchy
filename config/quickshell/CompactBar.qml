@@ -11,6 +11,9 @@ Scope {
   required property DesktopStatus status
   required property bool barHidden
   required property bool barOpaque
+  property Component menuStrip
+  property Component menuContent
+  readonly property bool hasMenus: menuStrip !== null
   required property color ink
   required property string barNamespace
   required property string controlsNamespace
@@ -25,15 +28,35 @@ Scope {
       screen: modelData
       anchors { top: true; left: true; right: true }
       implicitHeight: 34
-      color: Theme.raised
+      color: bar.hasMenus && !bar.barOpaque ? Theme.glass : Theme.raised
       WlrLayershell.namespace: bar.barNamespace
       readonly property int activeId: Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1
       readonly property bool compact: width < 760
 
-      Row {
+      property string control: ""
+      property int menuOffset: 0
+      onControlChanged: scroll.contentY = 0
+      function toggle(name) {
+        control = control === name ? "" : name
+        if (control === "battery" && bar.status.hasSettings) bar.status.refreshPowerMode()
+        if (["brightness", "controls"].includes(control) && bar.status.canSetNightlight) bar.status.refreshNightlight()
+      }
+
+      Loader {
+        id: strip
+        readonly property var owner: panel
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: 10
+        height: panel.height
+        sourceComponent: bar.menuStrip
+      }
+      Row {
+        anchors.left: bar.hasMenus ? undefined : parent.left
+        anchors.horizontalCenter: bar.hasMenus ? parent.horizontalCenter : undefined
+        anchors.leftMargin: bar.hasMenus ? 0 : 8
+        visible: !bar.hasMenus || panel.width >= 660
         PaperLabel {
+          visible: !bar.hasMenus
           width: 32
           height: panel.height
           font.family: Theme.symbols
@@ -75,33 +98,30 @@ Scope {
       }
 
       PaperLabel {
+        id: clockLabel
         height: 34
         color: panel.control === "calendar" ? Theme.accent : bar.ink
         font.pixelSize: 14
         font.letterSpacing: 0
-        font.bold: true
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: panel.compact ? 64 : 184
-        text: Qt.formatDateTime(bar.status.currentDate, panel.compact ? "HH:mm" : "dddd HH:mm")
+        font.bold: !bar.hasMenus
+        anchors.horizontalCenter: bar.hasMenus ? undefined : parent.horizontalCenter
+        anchors.right: bar.hasMenus ? parent.right : undefined
+        anchors.rightMargin: bar.hasMenus ? 12 : 0
+        width: panel.compact ? 64 : bar.hasMenus ? 145 : 184
+        text: Qt.formatDateTime(bar.status.currentDate, panel.compact ? "HH:mm" : bar.hasMenus ? "ddd MMM d  HH:mm" : "dddd HH:mm")
         onClicked: panel.toggle("calendar")
-      }
-
-      property string control: ""
-      onControlChanged: scroll.contentY = 0
-      function toggle(name) {
-        control = control === name ? "" : name
-        if (control === "battery" && bar.status.hasSettings) bar.status.refreshPowerMode()
-        if (control === "brightness" && bar.status.canSetNightlight) bar.status.refreshNightlight()
       }
 
       Row {
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: bar.hasMenus ? clockLabel.width + 14 : 10
         Repeater {
-          model: ["battery", "brightness", "audio", "wifi"]
+          model: bar.hasMenus ? ["battery", "brightness", "audio", "wifi", "search", "controls"]
+                              : ["battery", "brightness", "audio", "wifi"]
           PaperLabel {
             required property string modelData
-            visible: modelData !== "battery" || bar.status.battery !== ""
+            visible: (modelData !== "battery" || bar.status.battery !== "")
+              && (!bar.hasMenus || panel.width >= 500 || ["wifi", "controls"].includes(modelData))
             width: 32
             height: panel.height
             font.family: Theme.symbols
@@ -109,6 +129,8 @@ Scope {
             font.letterSpacing: 0
             color: panel.control === modelData ? Theme.accent : bar.ink
             text: {
+              if (modelData === "search") return ""
+              if (modelData === "controls") return "󰒓"
               if (modelData === "battery") {
                 if (bar.status.batteryStatus === "Charging") return ""
                 const level = Math.max(0, Math.min(4, Math.round(Number(bar.status.battery) / 25)))
@@ -150,7 +172,12 @@ Scope {
                 }
               }
             }
-            onClicked: panel.toggle(modelData)
+            onClicked: {
+              if (modelData === "search") {
+                panel.control = ""
+                Quickshell.execDetached(["qs", "ipc", "call", "desktop", "launcher"])
+              } else panel.toggle(modelData)
+            }
             WheelHandler {
               onWheel: event => {
                 const delta = Math.sign(event.angleDelta.y)
@@ -173,10 +200,11 @@ Scope {
         id: popup
         screen: panel.screen
         visible: panel.control !== ""
-        readonly property bool calendarOpen: panel.control === "calendar"
-        anchors { top: true; right: !popup.calendarOpen }
+        readonly property bool calendarOpen: !bar.hasMenus && panel.control === "calendar"
+        readonly property bool menuOpen: panel.control.startsWith("menu-")
+        anchors { top: true; left: popup.menuOpen; right: !popup.calendarOpen && !popup.menuOpen }
         exclusionMode: ExclusionMode.Ignore
-        margins { top: panel.height + 6; right: popup.calendarOpen ? 0 : 10 }
+        margins { top: panel.height + 6; left: popup.menuOpen ? Math.min(panel.width - popup.implicitWidth, 10 + panel.menuOffset) : 0; right: popup.calendarOpen || popup.menuOpen ? 0 : 10 }
         WlrLayershell.namespace: bar.controlsNamespace
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         color: "transparent"
@@ -185,7 +213,7 @@ Scope {
         Rectangle {
           anchors.fill: parent
           radius: Theme.radius
-          color: panel.color
+          color: Theme.raised
           border.color: Theme.border
           focus: true
           Keys.onEscapePressed: panel.control = ""
@@ -202,7 +230,7 @@ Scope {
               width: parent.width
               Column {
                 id: calendar
-                visible: popup.calendarOpen
+                visible: panel.control === "calendar"
                 width: parent.width
                 spacing: 8
                 property date month: new Date()
@@ -265,16 +293,23 @@ Scope {
                   }
                 }
               }
+              Loader {
+                readonly property var owner: panel
+                width: parent.width
+                active: popup.menuOpen
+                visible: active
+                sourceComponent: bar.menuContent
+              }
               BatteryMenu {
                 visible: panel.control === "battery"
                 desktop: bar.status
               }
               VolumeMenu {
-                visible: panel.control === "audio"
+                visible: panel.control === "audio" || panel.control === "controls"
                 audio: bar.audio
               }
               BrightnessMenu {
-                visible: panel.control === "brightness" && (desktop.brightness !== "" || desktop.canSetNightlight)
+                visible: ["brightness", "controls"].includes(panel.control) && (desktop.brightness !== "" || desktop.canSetNightlight)
                 desktop: bar.status
               }
               Text {
@@ -286,6 +321,7 @@ Scope {
               Loader {
                 width: parent.width
                 active: panel.control === "wifi"
+                visible: active
                 sourceComponent: Component {
                   RadioPage { page: "network" }
                 }

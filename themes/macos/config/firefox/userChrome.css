@@ -1,0 +1,11 @@
+@media (prefers-color-scheme: dark) {
+  /* Keep web content and extension controls independent of the toolbar. */
+  #navigator-toolbox {
+    --toolbar-bgcolor: #1c1c20;
+    --toolbar-color: #f2f2f7;
+    --toolbar-field-background-color: #2c2c30;
+    --toolbar-field-color: #ffffff;
+    --tab-selected-bgcolor: #3a3a40;
+    font-family: "Noto Sans", monospace;
+  }
+}

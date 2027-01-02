@@ -6,6 +6,23 @@ stores a clean copy of each themeable file in
 of truth for the default desktop. The theme picker reads the installed
 catalog, so the checkout can be removed after installation.
 
+## macOS
+
+The menu bar and dock take inspiration from
+[Lickintosh](https://github.com/kelian-4/lickintosh). The wallpaper is
+[Daniel Leone’s mountain photograph](https://github.com/kelian-4/lickintosh/blob/ed0076965f241b7ac398f2e52c498eb23b391c6e/src/assets/wallpapers/daniel-leone.jpg)
+converted to PNG. The [upstream license](../themes/macos/LICENSE) is
+included. The icons are a subset of Vince Liuice’s
+[MacTahoe icon theme](https://github.com/vinceliuice/MacTahoe-icon-theme/tree/839848b9a8a38a92a6936e30c4abe35cc6f2546d)
+under [GPLv3](../themes/macos/icons/COPYING). Dock artwork lives in
+`themes/macos/icons/` and folder icons in `etc/icons/Coastal/`. The btop
+palette adapts the [Osaka Jade configuration](../themes/macos/LICENSE-btop).
+
+The theme uses the existing Quickshell launcher, settings and device controls.
+Menu actions are desktop shortcuts shared across apps. The dock, hover
+magnification and running indicators live in the theme’s Bar.qml. GTK
+window controls depend on application support for client-side decorations.
+
 ## Nord
 
 [Nord in the gallery](https://omarchy.gallery/themes/nord) supplied the
@@ -99,7 +116,7 @@ theme so the smoke test can verify its system information.
 
 ## Component contracts
 
-- Nord and Osaka Jade use `config/quickshell/CompactBar.qml` for the shared
+- Nord, Osaka Jade and macOS use `config/quickshell/CompactBar.qml` for the shared
   layout, workspace indicators, calendar and controls. Their `Bar.qml`
   files supply the theme colors and layer namespaces.
 

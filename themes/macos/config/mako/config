@@ -1,0 +1,14 @@
+font=Noto Sans Bold 10
+background-color=#1c1c20f2
+text-color=#f2f2f7
+border-color=#64b5ff
+border-size=2
+border-radius=8
+padding=12
+default-timeout=5000
+max-visible=5
+layer=overlay
+
+[urgency=critical]
+background-color=#ac3541
+text-color=#ffffff

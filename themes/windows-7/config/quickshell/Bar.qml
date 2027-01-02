@@ -16,6 +16,7 @@ Scope {
   readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
   // Special workspaces may be absent from the Wayland task list.
   property var tasksByWindow: []
+  property string activeAddress: ""
   Process {
     id: clients
     command: ["hyprctl", "-j", "clients"]
@@ -23,11 +24,16 @@ Scope {
     stdout: StdioCollector {
       onStreamFinished: {
         if (!text.trim()) return
-        shell.tasksByWindow = JSON.parse(text)
+        const tasks = JSON.parse(text)
           .filter(w => w.mapped && (w.workspace?.id > 0 || w.workspace?.name === "special:aero-minimized"))
-          .map(w => ({ address: w.address, title: w.title, appId: w.class,
-                       minimized: w.workspace.name === "special:aero-minimized",
-                       activated: w.workspace.name !== "special:aero-minimized" && w.focusHistoryID === 0 }))
+        shell.activeAddress = tasks.find(w => w.workspace.id > 0 && w.focusHistoryID === 0)?.address ?? ""
+        // Hyprland reorders clients when focus changes. Keep buttons in place.
+        const previous = shell.tasksByWindow
+        const order = new Map(previous.map((w, i) => [w.address, i]))
+        tasks.sort((a, b) => (order.get(a.address) ?? previous.length) - (order.get(b.address) ?? previous.length))
+        if (tasks.length !== previous.length || tasks.some((w, i) =>
+            w.address !== previous[i].address || w.class !== previous[i].appId))
+          shell.tasksByWindow = tasks.map(w => ({ address: w.address, appId: w.class }))
       }
     }
   }
@@ -42,14 +48,12 @@ Scope {
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (["movewindow", "movewindowv2", "openwindow", "closewindow", "activewindowv2", "windowtitlev2"].includes(event.name)) refresh.restart()
+      if (["movewindow", "movewindowv2", "openwindow", "closewindow", "activewindowv2"].includes(event.name)) refresh.start()
     }
   }
-  function activateTask(w, action = "toggle") {
-    if (/^0x[a-f0-9]+$/i.test(w.address)) {
-      const selector = "address:" + w.address
-      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("' + selector + '","' + action + '")'])
-    }
+  function toggleTask(address) {
+    if (/^0x[a-f0-9]+$/i.test(address))
+      Quickshell.execDetached(["hyprctl", "eval", 'aero_task("address:' + address + '","toggle")'])
   }
   readonly property var pins: [
     ["Files", "org.gnome.Nautilus", "nautilus", "▣"],
@@ -161,17 +165,27 @@ Scope {
             onClicked: Quickshell.execDetached(["qs", "ipc", "call", "desktop", "launcher"])
           }
         }
-        Repeater {
-          model: shell.pins.concat(shell.tasksByWindow
-            .filter(w => !shell.pins.some(pin => pin[1] === w.appId))
-            .slice(0, Math.max(0, Math.floor((taskbar.width - 490) / 61)))
-            .map(w => [w.title || w.appId, w.appId, "", "▣", w.address]))
-          Rectangle {
+        ListView {
+          width: Math.max(0, indicators.x - 72)
+          height: 38
+          orientation: ListView.Horizontal
+          spacing: 2
+          clip: true
+          boundsBehavior: Flickable.StopAtBounds
+          // Give each window a restore target, even for multiple terminals.
+          model: {
+            const remaining = shell.tasksByWindow.slice()
+            const buttons = shell.pins.map(pin => {
+              const i = remaining.findIndex(w => w.appId === pin[1])
+              return { appId: pin[1], command: pin[2], fallback: pin[3],
+                       task: i < 0 ? null : remaining.splice(i, 1)[0] }
+            })
+            return buttons.concat(remaining.map(w => ({ appId: w.appId, fallback: "▣", task: w })))
+          }
+          delegate: Rectangle {
             id: pin
             required property var modelData
-            required property int index
-            readonly property var windows: shell.tasksByWindow.filter(w => modelData[4] ? w.address === modelData[4] : w.appId === modelData[1])
-            readonly property var running: windows.find(w => w.activated) ?? windows.find(w => w.minimized) ?? windows[0]
+            readonly property var running: modelData.task
             width: 59
             height: 38
             radius: 5
@@ -188,7 +202,7 @@ Scope {
               anchors.centerIn: parent
               width: 30
               height: 30
-              source: Quickshell.iconPath(DesktopEntries.byId(pin.modelData[1])?.icon || pin.modelData[1], true)
+              source: Quickshell.iconPath(DesktopEntries.byId(pin.modelData.appId)?.icon || pin.modelData.appId, true)
               sourceSize: Qt.size(64, 64)
               smooth: true
               visible: status === Image.Ready
@@ -196,10 +210,10 @@ Scope {
             Text {
               anchors.centerIn: parent
               visible: pinIcon.status !== Image.Ready
-              text: pin.modelData[3]
+              text: pin.modelData.fallback
               color: "white"
-              font.family: pin.index === 2 ? "monospace" : "Sans"
-              font.pixelSize: pin.index === 2 ? 17 : 24
+              font.family: pin.modelData.fallback === ">_" ? "monospace" : "Sans"
+              font.pixelSize: pin.modelData.fallback === ">_" ? 17 : 24
               font.bold: true
               style: Text.Outline
               styleColor: "#aa123052"
@@ -219,7 +233,7 @@ Scope {
               width: parent.width - 9
               height: 3
               radius: 2
-              visible: !!pin.running?.activated || hit.containsMouse
+              visible: pin.running?.address === shell.activeAddress || hit.containsMouse
               color: hit.containsMouse ? "#b9f7ff" : "#8ac9f7"
             }
             MouseArea {
@@ -228,10 +242,13 @@ Scope {
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
               onClicked: {
-                if (pin.running) {
-                  shell.activateTask(pin.running, pin.running.activated ? "minimize" : "focus")
-                }
-                else Quickshell.execDetached([pin.modelData[2]])
+                if (pin.running) shell.toggleTask(pin.running.address)
+                else Quickshell.execDetached([pin.modelData.command])
+              }
+              onWheel: wheel => {
+                const list = pin.ListView.view
+                const limit = Math.max(0, list.contentWidth - list.width)
+                list.contentX = Math.max(0, Math.min(limit, list.contentX - Math.sign(wheel.angleDelta.y) * 61))
               }
             }
           }

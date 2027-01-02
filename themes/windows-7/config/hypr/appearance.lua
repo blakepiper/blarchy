@@ -20,14 +20,25 @@ hl.config({
   },
 })
 
--- Resolve the target at click time. A minimized window is still a running
--- task, even when the foreign-toplevel protocol stops reporting it.
+local minimizedSpace = "special:aero-minimized"
+
+-- A silent move can still open the special workspace over the desktop.
+local function hide_minimized(monitor)
+  local special = monitor and monitor.active_special_workspace
+  if special and special.name == minimizedSpace then
+    monitor:set_special_workspace(nil)
+  end
+end
+
 local function minimize_window(w)
+  local monitor = w.monitor
   if w.fullscreen == 1 then
     hl.dispatch(hl.dsp.window.tag({ window = w, tag = "+aero-maximized" }))
     hl.dispatch(hl.dsp.window.fullscreen({ window = w, mode = "maximized", action = "unset" }))
   end
-  hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:aero-minimized", silent = true }))
+  hl.dispatch(hl.dsp.window.move({ window = w, workspace = minimizedSpace, silent = true }))
+  hide_minimized(monitor)
+  if w.monitor and (not monitor or w.monitor.id ~= monitor.id) then hide_minimized(w.monitor) end
 end
 
 local function restore_window(w)
@@ -47,7 +58,7 @@ end
 function aero_task(selector, action)
   local w = hl.get_window(selector)
   if not w or not w.mapped or not w.workspace then return end
-  local minimized = w.workspace.name == "special:aero-minimized"
+  local minimized = w.workspace.name == minimizedSpace
   if not minimized and (w.workspace.id or 0) <= 0 then return end
   if action == "close" then
     hl.dispatch(hl.dsp.window.close({ window = w }))
@@ -64,12 +75,22 @@ function aero_task(selector, action)
   end
 end
 
+-- Some clients draw their own minimize button alongside the Aero caption.
+hl.on("window.minimize", function(w, requested)
+  if not w or not w.mapped or not w.workspace then return end
+  if requested and (w.workspace.id or 0) > 0 then
+    minimize_window(w)
+  elseif requested == false and w.workspace.name == minimizedSpace then
+    restore_window(w)
+  end
+end)
+
 local hiddenByDesktop = {}
 function aero_desktop()
   if next(hiddenByDesktop) then
     for _, selector in ipairs(hiddenByDesktop) do
       local w = hl.get_window(selector)
-      if w and w.workspace and w.workspace.name == "special:aero-minimized" then
+      if w and w.workspace and w.workspace.name == minimizedSpace then
         aero_task(selector, "focus")
       end
     end
@@ -119,7 +140,9 @@ if hl.plugin.hyprbars then
 end
 
 hl.on("window.active", function(w)
-  if w and w.floating then hl.dispatch(hl.dsp.window.bring_to_top()) end
+  if w and w.floating and w.workspace and not w.workspace.special then
+    hl.dispatch(hl.dsp.window.bring_to_top())
+  end
 end)
 
 for _, layer in ipairs({ "desktop-aero-taskbar", "desktop-aero-tray", "desktop-aero-calendar" }) do

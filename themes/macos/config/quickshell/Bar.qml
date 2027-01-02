@@ -17,7 +17,7 @@ CompactBar {
     ["Files", "file-manager", "org.gnome.Nautilus", "files"],
     ["Applications", "view-app-grid", "", "launcher"],
     ["Firefox", "firefox", "firefox", "firefox"],
-    ["Terminal", "com.mitchellh.ghostty", "com.mitchellh.ghostty", "terminal"],
+    ["Ghostty", "com.mitchellh.ghostty", "com.mitchellh.ghostty", "terminal"],
     ["Calculator", "calc", "org.gnome.Calculator", "calculator"],
     ["ChatGPT", "openai", "", "https://chatgpt.com/"],
     ["X", "x-com", "", "https://x.com/"],
@@ -35,10 +35,28 @@ CompactBar {
     return pins.find(pin => matches(pin, id))?.[0] || DesktopEntries.byId(id)?.name || id.split(".").pop() || "Desktop"
   }
   readonly property var active: Hyprland.activeToplevel
+  readonly property var firefoxActions: [
+    ["New Window", "firefoxWindow"], ["New Private Window", "privateWindow"],
+    ["New Tab", "firefoxTab"]
+  ]
+  readonly property var terminalActions: [
+    ["New Window", "terminal"], ["New Tab", "Ctrl+Shift+T"],
+    ["Split Right", "Ctrl+Shift+O"], ["Split Down", "Ctrl+Shift+E"]
+  ]
+  function dockActions(pin, running) {
+    if (pin[3] === "firefox") return [...firefoxActions, ["Profile Manager…", "profiles"],
+      ...(running ? [[], ["Quit Firefox", "Ctrl+Q"]] : [])]
+    if (pin[3] === "terminal") return running
+      ? [...terminalActions, [], ["Command Palette…", "Ctrl+Shift+P"], ["Settings…", "Ctrl+comma"],
+         ["Reload Configuration", "Ctrl+Shift+comma"], [], ["Quit Ghostty", "Ctrl+Shift+Q"]]
+      : [terminalActions[0]]
+    return [["Open " + pin[0], pin[3]]]
+  }
   readonly property var menus: {
     const id = active?.wayland?.appId ?? ""
     const files = id === "org.gnome.Nautilus"
     const terminal = id === "com.mitchellh.ghostty"
+    const firefox = id === "firefox"
     const browser = /^(firefox|chromium|google-chrome|chrome-)/i.test(id)
     const windows = Hyprland.toplevels.values.filter(w => w.wayland && w.workspace?.id > 0)
     const zoom = [["Zoom In", "Ctrl+="], ["Zoom Out", "Ctrl+-"], ["Actual Size", "Ctrl+0"]]
@@ -46,10 +64,11 @@ CompactBar {
       ["New Window", "Ctrl+N"], ["New Tab", "Ctrl+T"], ["New Folder", "Ctrl+Shift+N"], [],
       ["Open", "Return"], ["Rename…", "F2"], ["Get Info", "Alt+Return"], [], ["Close Tab", "Ctrl+W"]
     ] : terminal ? [
-      ["New Window", "Ctrl+Shift+N"], ["New Tab", "Ctrl+Shift+T"], [],
-      ["Split Right", "Ctrl+Shift+O"], ["Split Down", "Ctrl+Shift+E"], [], ["Close Tab", "Ctrl+Shift+W"]
+      ["New Window", "Ctrl+Shift+N"], ...terminalActions.slice(1), [], ["Close Tab", "Ctrl+Shift+W"]
     ] : browser ? [
-      ["New Window", "Ctrl+N"], ["New Tab", "Ctrl+T"], ["Reopen Closed Tab", "Ctrl+Shift+T"], [],
+      ["New Window", "Ctrl+N"], firefox ? ["New Private Window", "Ctrl+Shift+P"] : ["New Incognito Window", "Ctrl+Shift+N"],
+      ["New Tab", "Ctrl+T"],
+      ["Reopen Closed Tab", "Ctrl+Shift+T"], [],
       ["Open File…", "Ctrl+O"], ["Save Page As…", "Ctrl+S"], ["Print…", "Ctrl+P"], [], ["Close Tab", "Ctrl+W"]
     ] : [["New Files Window", "files"], ["New Terminal", "terminal"]]
     const edit = terminal ? [
@@ -62,6 +81,7 @@ CompactBar {
       ["As List", "Ctrl+1"], ["As Icons", "Ctrl+2"], [], ...zoom, [],
       ["Show Hidden Files", "Ctrl+H"], ["Reload", "Ctrl+R"]
     ] : terminal || browser ? [...zoom] : [["Display Settings…", "display"], ["Change Wallpaper…", "wallpaper"]]
+    if (terminal) view.push([], ["Zoom Split", "Ctrl+Shift+Return"], ["Command Palette…", "Ctrl+Shift+P"])
     if (browser) view.push([], ["Reload Page", "Ctrl+R"], ["View Page Source", "Ctrl+U"])
     if (active?.wayland) {
       file.push([], ["Close Window", "close"])
@@ -71,13 +91,20 @@ CompactBar {
     if (files || browser) go.push(["Back", "Alt+Left"], ["Forward", "Alt+Right"])
     if (files) go.push(["Enclosing Folder", "Alt+Up"], ["Go to Folder…", "Ctrl+L"])
     if (browser) go.push(["Open Location…", "Ctrl+L"], ["History", "Ctrl+H"])
-    if (go.length) go.push([])
-    go.push(["Home", "home"], ["Desktop", "Desktop"], ["Documents", "Documents"],
+    if (firefox) go.push(["Downloads", "Ctrl+Shift+Y"], ["Bookmarks", "Ctrl+B"], ["Bookmark This Page…", "Ctrl+D"])
+    if (terminal) go.push(["Previous Tab", "Ctrl+Page_Up"], ["Next Tab", "Ctrl+Page_Down"],
+      [], ["Split to Left", "Ctrl+Alt+Left"], ["Split to Right", "Ctrl+Alt+Right"],
+      ["Split Above", "Ctrl+Alt+Up"], ["Split Below", "Ctrl+Alt+Down"])
+    if (!terminal && !firefox && go.length) go.push([])
+    if (!terminal && !firefox) go.push(["Home", "home"], ["Desktop", "Desktop"], ["Documents", "Documents"],
       ["Downloads", "Downloads"], ["Pictures", "Pictures"], ["Applications", "launcher"], [], ["Trash", "trash"])
     const app = []
-    if (terminal) app.push(["Settings…", "Ctrl+comma"], ["Reload Configuration", "Ctrl+Shift+comma"], [])
+    if (terminal) app.push(["Settings…", "Ctrl+comma"], ["Reload Configuration", "Ctrl+Shift+comma"],
+      ["Command Palette…", "Ctrl+Shift+P"], [], ["Quit Ghostty", "Ctrl+Shift+Q"])
+    if (firefox) app.push(["Settings…", "firefoxSettings"], ["Add-ons and Themes", "Ctrl+Shift+A"],
+      ["Profile Manager…", "profiles"], [], ["Quit Firefox", "Ctrl+Q"])
     if (files) app.push(["Preferences…", "Ctrl+comma"], [])
-    app.push(["Applications…", "launcher"], ["Keyboard Shortcuts…", "shortcuts"])
+    if (!terminal && !firefox) app.push(["Applications…", "launcher"], ["Keyboard Shortcuts…", "shortcuts"])
     return [
       [["About This Computer", "about"], [], ["System Settings…", "display"], ["Appearance…", "themes"], [], ["Session…", "session"]],
       app, file, edit, view, go,
@@ -120,7 +147,12 @@ CompactBar {
       launcher: ["qs", "ipc", "call", "desktop", "launcher"],
       session: [localBin + "control-menu"],
       files: ["nautilus", "--new-window"],
-      terminal: ["ghostty"],
+      terminal: ["ghostty", "--gtk-single-instance=true"],
+      firefoxWindow: ["firefox", "--new-window", "about:newtab"],
+      privateWindow: ["firefox", "--private-window"],
+      firefoxTab: ["firefox", "--new-tab", "about:newtab"],
+      firefoxSettings: ["firefox", "--new-tab", "about:preferences"],
+      profiles: ["firefox", "--ProfileManager"],
       calculator: ["gnome-calculator"],
       firefox: ["firefox"],
       home: ["nautilus", Quickshell.env("HOME")],
@@ -230,10 +262,12 @@ CompactBar {
               || (strip.panel.width >= 1080 && (index < 6 || strip.panel.width >= 1280)
                   && (index !== 3 || /^(firefox|chromium|google-chrome|chrome-|com[.]mitchellh[.]ghostty|org[.]gnome[.]Nautilus)/i.test(desktop.active?.wayland?.appId ?? "")))
           width: Math.min(136, label.implicitWidth + 20)
-          height: 30
-          y: 2
+          readonly property bool opened: strip.panel.control === "menu-" + index
+          height: strip.panel.height
           radius: 7
-          color: strip.panel.control === "menu-" + index || hit.containsMouse ? Theme.selected : "transparent"
+          bottomLeftRadius: opened ? 0 : radius
+          bottomRightRadius: opened ? 0 : radius
+          color: opened ? Theme.raised : hit.containsMouse ? Theme.selected : "transparent"
           Text {
             id: label
             anchors.centerIn: parent
@@ -418,30 +452,37 @@ CompactBar {
                     anchors.fill: parent
                     anchors.margins: 6
                     spacing: 2
-                    Rectangle {
-                      width: parent.width
-                      height: 32
-                      radius: 7
-                      color: openArea.containsMouse ? Theme.hover : "transparent"
-                      Text {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        verticalAlignment: Text.AlignVCenter
-                        textFormat: Text.PlainText
-                        color: Theme.text
-                        font.family: Theme.font
-                        font.pixelSize: 14
-                        text: "Open " + tile.modelData[0]
-                        elide: Text.ElideRight
-                      }
-                      MouseArea {
-                        id: openArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                          dock.openMenuIndex = -1
-                          desktop.run(tile.modelData[3])
+                    Repeater {
+                      model: desktop.dockActions(tile.modelData, tile.running)
+                      Rectangle {
+                        id: option
+                        required property var modelData
+                        width: menuRows.width
+                        height: modelData.length ? 30 : 1
+                        radius: 6
+                        color: !modelData.length ? Theme.border : openArea.containsMouse ? "#087df1" : "transparent"
+                        Text {
+                          anchors.left: parent.left
+                          anchors.leftMargin: 10
+                          anchors.verticalCenter: parent.verticalCenter
+                          textFormat: Text.PlainText
+                          color: Theme.text
+                          font.family: Theme.font
+                          font.pixelSize: 14
+                          text: option.modelData[0] ?? ""
+                        }
+                        MouseArea {
+                          id: openArea
+                          anchors.fill: parent
+                          enabled: option.modelData.length > 0
+                          hoverEnabled: true
+                          cursorShape: Qt.PointingHandCursor
+                          onClicked: {
+                            const target = tile.windows.find(w => w.activated) ?? tile.running
+                            const action = option.modelData
+                            dock.openMenuIndex = -1
+                            desktop.perform(action, target)
+                          }
                         }
                       }
                     }

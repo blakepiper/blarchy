@@ -222,6 +222,15 @@ Scope {
         Rectangle {
           anchors.fill: parent
           radius: popup.custom ? 20 : Theme.radius
+          topLeftRadius: popup.menuOpen ? 0 : radius
+          topRightRadius: popup.menuOpen ? 0 : radius
+          Rectangle {
+            visible: popup.menuOpen
+            x: 1
+            width: parent.width - 2
+            height: 1
+            color: parent.color
+          }
           color: popup.custom && !bar.barOpaque ? "#e1252730" : Theme.raised
           border.color: Theme.border
           focus: true

@@ -47,7 +47,7 @@ CompactBar {
     if (pin[3] === "firefox") return [...firefoxActions, ["Profile Manager…", "profiles"],
       ...(running ? [[], ["Quit Firefox", "Ctrl+Q"]] : [])]
     if (pin[3] === "terminal") return running
-      ? [...terminalActions, [], ["Command Palette…", "Ctrl+Shift+P"], ["Settings…", "Ctrl+comma"],
+      ? [...terminalActions, [], ["Command Palette…", "Ctrl+Shift+P"], ["Settings…", "terminalSettings"],
          ["Reload Configuration", "Ctrl+Shift+comma"], [], ["Quit Ghostty", "Ctrl+Shift+Q"]]
       : [terminalActions[0]]
     return [["Open " + pin[0], pin[3]]]
@@ -64,7 +64,7 @@ CompactBar {
       ["New Window", "Ctrl+N"], ["New Tab", "Ctrl+T"], ["New Folder", "Ctrl+Shift+N"], [],
       ["Open", "Return"], ["Rename…", "F2"], ["Get Info", "Alt+Return"], [], ["Close Tab", "Ctrl+W"]
     ] : terminal ? [
-      ["New Window", "Ctrl+Shift+N"], ...terminalActions.slice(1), [], ["Close Tab", "Ctrl+Shift+W"]
+      ...terminalActions, [], ["Close Tab", "Ctrl+Shift+W"]
     ] : browser ? [
       ["New Window", "Ctrl+N"], firefox ? ["New Private Window", "Ctrl+Shift+P"] : ["New Incognito Window", "Ctrl+Shift+N"],
       ["New Tab", "Ctrl+T"],
@@ -99,7 +99,7 @@ CompactBar {
     if (!terminal && !firefox) go.push(["Home", "home"], ["Desktop", "Desktop"], ["Documents", "Documents"],
       ["Downloads", "Downloads"], ["Pictures", "Pictures"], ["Applications", "launcher"], [], ["Trash", "trash"])
     const app = []
-    if (terminal) app.push(["Settings…", "Ctrl+comma"], ["Reload Configuration", "Ctrl+Shift+comma"],
+    if (terminal) app.push(["Settings…", "terminalSettings"], ["Reload Configuration", "Ctrl+Shift+comma"],
       ["Command Palette…", "Ctrl+Shift+P"], [], ["Quit Ghostty", "Ctrl+Shift+Q"])
     if (firefox) app.push(["Settings…", "firefoxSettings"], ["Add-ons and Themes", "Ctrl+Shift+A"],
       ["Profile Manager…", "profiles"], [], ["Quit Firefox", "Ctrl+Q"])
@@ -127,8 +127,13 @@ CompactBar {
     if (!address || !/^[a-f0-9]+$/i.test(address)) return
     const parts = action.split("+")
     const key = parts.pop().replace("=", "equal").replace("-", "minus")
-    const mods = parts.join(" + ").toUpperCase()
-    Hyprland.dispatch('hl.dsp.send_shortcut({mods="' + mods + '", key="' + key + '", window="address:0x' + address + '"})')
+    const mods = parts.join(" ").toUpperCase()
+    // Let the popup release its grab before delivering keys to the chosen window.
+    const selector = "address:0x" + address
+    Qt.callLater(() => Quickshell.execDetached(["hyprctl", "eval",
+      'local w = hl.get_window("' + selector + '") ' +
+      'if w and w.mapped then hl.dispatch(hl.dsp.focus({window=w})) ' +
+      'hl.dispatch(hl.dsp.send_shortcut({mods="' + mods + '", key="' + key + '", window=w})) end']))
   }
   function run(action) {
     if (action.startsWith("https://")) {
@@ -140,7 +145,7 @@ CompactBar {
       Downloads: StandardPaths.DownloadLocation, Pictures: StandardPaths.PicturesLocation
     }
     if (action in folders) {
-      Qt.openUrlExternally(StandardPaths.writableLocation(folders[action]))
+      Quickshell.execDetached(["nautilus", StandardPaths.writableLocation(folders[action])])
       return
     }
     const commands = {
@@ -148,6 +153,7 @@ CompactBar {
       session: [localBin + "control-menu"],
       files: ["nautilus", "--new-window"],
       terminal: ["ghostty", "--gtk-single-instance=true"],
+      terminalSettings: ["ghostty", "-e", "nvim", (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ghostty/config"],
       firefoxWindow: ["firefox", "--new-window", "about:newtab"],
       privateWindow: ["firefox", "--private-window"],
       firefoxTab: ["firefox", "--new-tab", "about:newtab"],
@@ -438,7 +444,7 @@ CompactBar {
                 }
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.namespace: "desktop-coastal-dock-menu-" + tile.index
-                WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
                 color: "transparent"
                 implicitWidth: 244
                 implicitHeight: menuRows.implicitHeight + 12

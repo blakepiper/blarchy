@@ -43,7 +43,8 @@ palette adapts the [Osaka Jade configuration](../themes/macos/LICENSE-btop).
 
 The theme uses the existing Quickshell launcher, settings and device controls.
 File, Edit and View use app-specific shortcuts for Files, Ghostty and
-browsers. Other apps get desktop and window actions. These menus do not
+browsers. Ghostty Settings opens the installed config in Neovim.
+Other apps get desktop and window actions. These menus do not
 import arbitrary application menus. The dock, hover
 magnification and running indicators live in the theme’s Bar.qml. GTK
 window controls depend on application support for client-side decorations.

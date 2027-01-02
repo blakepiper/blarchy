@@ -215,7 +215,7 @@ Scope {
                 panel.width - panel.controlCenter - popup.implicitWidth / 2)) : 10
         }
         WlrLayershell.namespace: bar.controlsNamespace
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        WlrLayershell.keyboardFocus: popup.menuOpen ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand
         color: "transparent"
         implicitWidth: Math.min(panel.width - 20, popup.custom ? 336 : popup.radioOpen ? 416 : popup.menuOpen ? 300 : 280)
         implicitHeight: Math.min(popup.custom ? 540 : 460, panel.screen.height - 60, content.implicitHeight + 2 * inset)

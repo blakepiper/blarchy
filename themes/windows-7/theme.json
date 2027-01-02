@@ -9,8 +9,8 @@
     "#f5fbff"
   ],
   "interface": {
-    "color-scheme": "prefer-dark",
-    "gtk-theme": "Adwaita-dark",
+    "color-scheme": "prefer-light",
+    "gtk-theme": "Adwaita",
     "icon-theme": "AeroFolders",
     "font-name": "Adwaita Sans 11",
     "document-font-name": "Adwaita Sans 11",

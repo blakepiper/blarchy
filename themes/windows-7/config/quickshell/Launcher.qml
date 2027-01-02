@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 
 PanelWindow {
   id: launcher
+  property bool allPrograms: false
   property bool opaque: false
   property var contextEntry: null
   property real contextTargetX: 0
@@ -28,6 +29,7 @@ PanelWindow {
   }
   onVisibleChanged: {
     contextEntry = null
+    allPrograms = false
     search.clear()
     results.currentIndex = 0
     if (visible) search.forceActiveFocus()
@@ -97,11 +99,21 @@ PanelWindow {
       y: 16
       width: launcher.rail - 6
       spacing: 3
-      Image {
+      Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 54
-        height: 54
-        source: "file:///usr/share/icons/Adwaita/scalable/status/avatar-default.svg"
+        width: 58
+        height: 58
+        radius: 7
+        border.color: "#c5edff"
+        gradient: Gradient {
+          GradientStop { position: 0; color: "#99cde8" }
+          GradientStop { position: 1; color: "#295684" }
+        }
+        Image {
+          anchors.fill: parent
+          anchors.margins: 4
+          source: "file:///usr/share/icons/Adwaita/scalable/status/avatar-default.svg"
+        }
       }
       Repeater {
         model: [
@@ -172,6 +184,7 @@ PanelWindow {
       color: "#142437"
       font.pixelSize: 13
       placeholderText: "Search programs"
+      font.italic: !text.length
       placeholderTextColor: "#607084"
       background: Rectangle { color: "white"; border.color: "#7498b6" }
       onTextChanged: {
@@ -186,19 +199,53 @@ PanelWindow {
       Keys.onUpPressed: results.decrementCurrentIndex()
       onAccepted: launcher.launch(results.model[results.currentIndex])
     }
+    Rectangle {
+      id: programs
+      visible: !search.text.length
+      x: 11
+      y: search.y - 43
+      width: results.width
+      height: 32
+      radius: 3
+      color: programsHit.containsMouse ? "#d8edff" : "#ffffff"
+      border.color: programsHit.containsMouse ? "#80bce7" : "#ebeff2"
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        x: 10
+        text: launcher.allPrograms ? "◀   Back" : "▶   All Programs"
+        font.family: Theme.font
+        font.pixelSize: 13
+        color: "#152438"
+      }
+      MouseArea {
+        id: programsHit
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: {
+          launcher.allPrograms = !launcher.allPrograms
+          search.forceActiveFocus()
+        }
+      }
+    }
     ListView {
       id: results
       x: 11
       y: 12
       width: parent.width - launcher.rail - 22
-      height: search.y - y - 12
+      height: programs.visible ? programs.y - y - 3 : search.y - y - 12
       clip: true
       keyNavigationWraps: true
       highlightMoveDuration: Theme.quick
       model: {
         if (!launcher.visible) return []
         const q = search.text.trim().toLowerCase()
-        return DesktopEntries.applications.values.filter(app =>
+        const entries = DesktopEntries.applications.values
+        if (!q && !launcher.allPrograms) {
+          const favorites = ["firefox", "chromium", "org.gnome.Nautilus", "com.mitchellh.ghostty",
+            "org.gnome.Calculator", "org.gnome.TextEditor", "org.gnome.Loupe", "org.neovim.nvim", "btop"]
+          return favorites.map(id => entries.find(app => app.id === id)).filter(Boolean)
+        }
+        return entries.filter(app =>
           [app.name, app.genericName, app.id, ...(app.keywords || [])].join(" ").toLowerCase().includes(q)
         ).sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) -
           Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))

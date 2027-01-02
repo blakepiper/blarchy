@@ -1,7 +1,16 @@
 local home = os.getenv("HOME") or ""
 local exec = hl.dsp.exec_cmd
 
-local normalGaps, toggle_opacity = dofile(home .. "/.config/hypr/appearance.lua")
+local normalGaps, toggle_opacity, singleDesktop = dofile(home .. "/.config/hypr/appearance.lua")
+
+if not singleDesktop then
+  hl.on("config.reloaded", function()
+    for _, w in ipairs(hl.get_windows({ tag = "aero-managed" })) do
+      hl.dispatch(hl.dsp.window.tag({ window = w, tag = "-aero-managed" }))
+      if w.floating then hl.dispatch(hl.dsp.window.float({ window = w, action = "toggle" })) end
+    end
+  end)
+end
 
 hl.config({
   -- Composite the pointer into each frame so docks cannot retain a stale cursor plane.
@@ -128,7 +137,9 @@ hl.bind("SUPER + SHIFT + code:24", function()
 end, { description = "Switch to TTY6" })
 hl.bind("SUPER + P", hl.dsp.window.float(), { description = "Toggle floating window" })
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen" })
-hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }), { description = "Switch to previous workspace" })
+if not singleDesktop then
+  hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "e-1" }), { description = "Switch to previous workspace" })
+end
 hl.bind("SUPER + N", exec(home .. "/.local/bin/session-controls nightlight-cycle"), { description = "Cycle night light" })
 hl.bind("SUPER + L", exec(home .. "/.local/bin/control-menu lock"), { description = "Lock screen" })
 hl.bind("switch:on:Lid Switch", exec("loginctl lock-session"), { description = "Lock when lid closes" })
@@ -188,6 +199,7 @@ for _, pair in ipairs({ { "Left", "-1" }, { "Right", "+1" } }) do
 end
 -- XKB codes 10–19 are the number row (1–9, 0), independent of Shift.
 for i = 1, 10 do
+  if singleDesktop then break end
   local key = "code:" .. (9 + i)
   hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), { description = "Switch to workspace " .. i })
   hl.bind("SUPER + SHIFT + " .. key, function()

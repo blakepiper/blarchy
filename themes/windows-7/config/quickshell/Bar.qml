@@ -48,10 +48,11 @@ Scope {
         anchors.fill: parent
         opacity: shell.barOpaque ? 1 : 0.92
         gradient: Gradient {
-          GradientStop { position: 0.0; color: "#e8d7eaff" }
-          GradientStop { position: 0.12; color: "#d9607ea2" }
-          GradientStop { position: 0.52; color: "#d02a4265" }
-          GradientStop { position: 1.0; color: "#ed182d4f" }
+          GradientStop { position: 0.0; color: "#e0ecfaff" }
+          GradientStop { position: 0.12; color: "#aa769abe" }
+          GradientStop { position: 0.48; color: "#9867829a" }
+          GradientStop { position: 0.5; color: "#a32a4265" }
+          GradientStop { position: 1.0; color: "#cf182d4f" }
         }
         border.width: 1
         border.color: "#d8c8edff"
@@ -65,9 +66,9 @@ Scope {
 
       Row {
         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 8
+        spacing: 3
         Item {
-          width: 52
+          width: 46
           height: 44
           Rectangle {
             anchors.centerIn: parent
@@ -91,9 +92,9 @@ Scope {
           }
           Image {
             anchors.centerIn: parent
-            width: 39
-            height: 39
-            source: "file://" + Quickshell.env("HOME") + "/.local/share/desktop-themes/windows-7/flag.svg"
+            width: 30
+            height: 30
+            source: "arch-white.png"
             sourceSize: Qt.size(96, 96)
             smooth: true
           }
@@ -120,10 +121,15 @@ Scope {
             required property int index
             readonly property var windows: Hyprland.toplevels.values.filter(w => w.wayland && w.workspace?.id > 0 && w.wayland.appId === modelData[1])
             readonly property var running: windows.find(w => w.activated) ?? windows[0]
-            width: 48
-            height: 38
+            width: 58
+            height: 44
             radius: 5
-            color: hit.containsMouse ? "#604c83b7" : running ? "#53426b9e" : "transparent"
+            gradient: Gradient {
+              GradientStop { position: 0; color: hit.containsMouse ? "#a4e6ffff" : pin.running ? "#72ffffff" : "transparent" }
+              GradientStop { position: 0.48; color: pin.running ? "#49b8e4ff" : "transparent" }
+              GradientStop { position: 0.5; color: pin.running ? "#40162e4b" : "transparent" }
+              GradientStop { position: 1; color: hit.containsMouse ? "#bd68d5ff" : pin.running ? "#6874b1ec" : "transparent" }
+            }
             border.width: running ? 1 : 0
             border.color: "#a7d9f4ff"
             Image {
@@ -148,14 +154,12 @@ Scope {
               styleColor: "#aa123052"
             }
             Rectangle {
-              visible: pin.windows.length > 0
-              anchors.horizontalCenter: parent.horizontalCenter
-              anchors.bottom: parent.bottom
-              anchors.bottomMargin: 2
-              width: 5
-              height: 3
-              radius: 2
-              color: "#d8f7ff"
+              anchors.fill: parent
+              anchors.margins: 2
+              radius: 4
+              visible: !!pin.running
+              color: "transparent"
+              border.color: "#50ffffff"
             }
             MouseArea {
               id: hit
@@ -166,7 +170,10 @@ Scope {
               ToolTip.delay: 500
               ToolTip.text: pin.modelData[0]
               onClicked: {
-                if (pin.running?.wayland) pin.running.wayland.activate()
+                if (pin.running?.wayland) {
+                  const next = pin.running.activated ? (pin.windows.indexOf(pin.running) + 1) % pin.windows.length : 0
+                  pin.windows[next].wayland.activate()
+                }
                 else Quickshell.execDetached([pin.modelData[2]])
               }
             }
@@ -176,11 +183,11 @@ Scope {
           id: tasks
           model: Hyprland.toplevels.values.filter(w => w.wayland && w.workspace?.id > 0
             && !shell.pins.some(pin => pin[1] === w.wayland.appId))
-            .slice(0, Math.max(0, Math.floor((taskbar.width - 580) / 60)))
+            .slice(0, Math.max(0, Math.floor((taskbar.width - 485) / 60)))
           Rectangle {
             required property var modelData
-            width: Math.min(160, (taskbar.width - 580) / Math.max(1, tasks.count) - 8)
-            height: 36
+            width: Math.min(160, (taskbar.width - 485) / Math.max(1, tasks.count) - 8)
+            height: 44
             radius: 5
             color: modelData.activated ? "#69527db4" : taskMouse.containsMouse ? "#504c83b7" : "#28406086"
             border.width: modelData.activated ? 1 : 0
@@ -200,33 +207,6 @@ Scope {
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
               onClicked: modelData.wayland?.activate()
-            }
-          }
-        }
-      }
-
-      Row {
-        visible: taskbar.width >= 640
-        anchors { right: indicators.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
-        Repeater {
-          model: 5
-          Rectangle {
-            required property int index
-            readonly property var space: Hyprland.workspaces.values.find(w => w.id === index + 1)
-            width: 23
-            height: 26
-            radius: 3
-            color: Hyprland.monitorFor(taskbar.screen)?.activeWorkspace?.id === index + 1 ? "#66bfeaff" : "transparent"
-            Text {
-              anchors.centerIn: parent
-              text: parent.index + 1
-              color: "white"
-              font.bold: (parent.space?.toplevels.values.length ?? 0) > 0
-              font.pixelSize: 13
-            }
-            MouseArea {
-              anchors.fill: parent
-              onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + (parent.index + 1) + " })")
             }
           }
         }

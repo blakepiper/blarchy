@@ -1,5 +1,6 @@
 font-family = "JetBrainsMono Nerd Font Mono"
 font-size = 13
+window-decoration = auto
 background-opacity = 0.36
 background-blur = true
 window-padding-x = 10

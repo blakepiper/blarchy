@@ -6,6 +6,9 @@ import Quickshell.Hyprland
 PanelWindow {
   id: launcher
   property bool opaque: false
+  property var contextEntry: null
+  property real contextTargetX: 0
+  property real contextTargetY: 0
   visible: false
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
   implicitWidth: Math.min(570, screen.width - 32)
@@ -20,14 +23,33 @@ PanelWindow {
     onCleared: launcher.visible = false
   }
   onVisibleChanged: {
+    contextEntry = null
     search.clear()
     results.currentIndex = 0
     if (visible) search.forceActiveFocus()
   }
   function launch(entry) {
     if (!entry) return
+    contextEntry = null
     visible = false
     entry.execute()
+  }
+  function showContext(entry, x, y) {
+    contextEntry = entry
+    contextTargetX = x
+    contextTargetY = y
+  }
+  function copyCommand(entry) {
+    if (!entry || !entry.command || !entry.command.length) return
+    Quickshell.clipboardText = entry.command.map(argument =>
+      "'" + String(argument).replace(/'/g, "'\"'\"'") + "'"
+    ).join(" ")
+    contextEntry = null
+  }
+  function copyEntryId(entry) {
+    if (!entry) return
+    Quickshell.clipboardText = entry.id
+    contextEntry = null
   }
   Rectangle {
     id: glass
@@ -61,8 +83,14 @@ PanelWindow {
       placeholderText: "Search applications"
       placeholderTextColor: Theme.placeholder
       background: Item {}
-      onTextChanged: results.currentIndex = 0
-      Keys.onEscapePressed: launcher.visible = false
+      onTextChanged: {
+        launcher.contextEntry = null
+        results.currentIndex = 0
+      }
+      Keys.onEscapePressed: {
+        if (launcher.contextEntry) launcher.contextEntry = null
+        else launcher.visible = false
+      }
       Keys.onDownPressed: results.incrementCurrentIndex()
       Keys.onUpPressed: results.decrementCurrentIndex()
       onAccepted: launcher.launch(results.model[results.currentIndex])
@@ -97,6 +125,7 @@ PanelWindow {
       delegate: Rectangle {
         id: result
         required property var modelData
+        required property int index
         readonly property bool current: ListView.isCurrentItem
         width: results.width
         height: 58
@@ -153,8 +182,89 @@ PanelWindow {
           id: mouse
           anchors.fill: parent
           hoverEnabled: true
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
           cursorShape: Qt.PointingHandCursor
-          onClicked: launcher.launch(result.modelData)
+          onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+              results.currentIndex = index
+              const position = result.mapToItem(glass, mouse.x, mouse.y)
+              launcher.showContext(result.modelData, position.x, position.y)
+            } else {
+              launcher.launch(result.modelData)
+            }
+          }
+        }
+      }
+    }
+    MouseArea {
+      anchors.fill: parent
+      z: 10
+      visible: launcher.contextEntry !== null
+      onClicked: launcher.contextEntry = null
+    }
+    Rectangle {
+      id: contextMenu
+      z: 11
+      x: Math.max(12, Math.min(launcher.contextTargetX, glass.width - width - 12))
+      y: Math.max(12, Math.min(launcher.contextTargetY, glass.height - height - 12))
+      width: Math.min(256, glass.width - 24)
+      height: Math.min(glass.height - 24, menuContents.implicitHeight + 14)
+      radius: 14
+      color: Theme.surface
+      border.color: Theme.launcherBorder
+      visible: launcher.contextEntry !== null
+      Flickable {
+        anchors.fill: parent
+        anchors.margins: 7
+        clip: true
+        contentHeight: menuContents.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        onVisibleChanged: contentY = 0
+        Column {
+          id: menuContents
+          width: parent.width
+          spacing: 2
+          Repeater {
+            model: {
+              const entry = launcher.contextEntry
+              if (!entry) return []
+              const items = [{ label: "Open", run: () => launcher.launch(entry) }]
+              for (const action of entry.actions) {
+                items.push({ label: action.name, run: () => launcher.launch(action) })
+              }
+              items.push({})
+              if (entry.command.length)
+                items.push({ label: "Copy Command", run: () => launcher.copyCommand(entry) })
+              items.push({ label: "Copy Application ID", run: () => launcher.copyEntryId(entry) })
+              return items
+            }
+            Rectangle {
+              required property var modelData
+              width: menuContents.width
+              height: modelData.run ? 32 : 1
+              radius: Theme.radius
+              color: !modelData.run ? Theme.line : itemMouse.containsMouse ? Theme.selected : "transparent"
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 10
+                width: parent.width - 20
+                text: modelData.label ?? ""
+                textFormat: Text.PlainText
+                color: Theme.text
+                font.family: Theme.font
+                font.pixelSize: 14
+                elide: Text.ElideRight
+              }
+              MouseArea {
+                id: itemMouse
+                anchors.fill: parent
+                enabled: !!modelData.run
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: modelData.run()
+              }
+            }
+          }
         }
       }
     }

@@ -203,6 +203,9 @@ def reload_desktop(opaque):
     errors = core.command("hyprctl", "configerrors").strip()
     if errors:
       raise core.SettingsError(errors)
+    # Remove the compositor's successful-reload popup. Config errors above
+    # remain visible so a broken reload is still reported.
+    core.command("hyprctl", "dismissnotify", "-1")
   finally:
     marker.unlink(missing_ok=True)
   reload_ghostty()

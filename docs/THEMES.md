@@ -22,9 +22,11 @@ the installer to rebuild it. Only Aero loads the decoration plugin. Drag the
 caption to move a window, double-click to maximize or restore, and drag the
 border to resize. Release a title bar at the left or right edge for a half
 screen, in a corner for a quarter, or at the top to maximize. Each app has
-one taskbar button. Click to bring its last window forward, minimize the
-active window, or restore a minimized window. Right-click to cycle through
-the app’s windows. Scroll over the buttons to reach more apps. The narrow glass
+one taskbar button. For one window, click to focus, minimize or restore it.
+For several windows, hover or click to see previews. Click a preview to
+restore or focus that window, or use its minus button to minimize it.
+Scroll through long groups. Right-click the app button to cycle through
+its windows. The narrow glass
 strip beside the clock hides and restores the desktop’s windows.
 
 When leaving Aero, the compositor moves windows back to their saved workspace

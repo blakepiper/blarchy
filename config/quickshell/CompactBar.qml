@@ -11,6 +11,7 @@ Scope {
   required property DesktopStatus status
   required property bool barHidden
   required property bool barOpaque
+  property Component statusContent
   property Component statusStrip
   property Component menuStrip
   property Component menuContent
@@ -35,6 +36,7 @@ Scope {
       readonly property bool compact: width < 760
 
       property string control: ""
+      property real controlCenter: width
       property int menuOffset: 0
       onControlChanged: scroll.contentY = 0
       function toggle(name) {
@@ -198,28 +200,36 @@ Scope {
         id: popup
         screen: panel.screen
         visible: panel.control !== ""
+        readonly property bool custom: !!bar.statusContent && !menuOpen
+        readonly property int inset: menuOpen ? 6 : custom ? 12 : 16
         readonly property bool calendarOpen: !bar.hasMenus && panel.control === "calendar"
         readonly property bool radioOpen: panel.control === "wifi" || panel.control === "bluetooth"
         readonly property bool menuOpen: panel.control.startsWith("menu-")
         anchors { top: true; left: popup.menuOpen; right: !popup.calendarOpen && !popup.menuOpen }
         exclusionMode: ExclusionMode.Ignore
-        margins { top: panel.height + (popup.menuOpen ? 0 : 6); left: popup.menuOpen ? Math.min(panel.width - popup.implicitWidth, 10 + panel.menuOffset) : 0; right: popup.calendarOpen || popup.menuOpen ? 0 : 10 }
+        margins {
+          top: panel.height + (popup.menuOpen ? 0 : 6)
+          left: popup.menuOpen ? Math.min(panel.width - popup.implicitWidth, 10 + panel.menuOffset) : 0
+          right: popup.calendarOpen || popup.menuOpen ? 0 : popup.custom
+            ? Math.max(10, Math.min(panel.width - popup.implicitWidth - 10,
+                panel.width - panel.controlCenter - popup.implicitWidth / 2)) : 10
+        }
         WlrLayershell.namespace: bar.controlsNamespace
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         color: "transparent"
-        implicitWidth: Math.min(panel.width - 20, popup.radioOpen ? 416 : popup.menuOpen ? 300 : 280)
-        implicitHeight: Math.min(460, panel.screen.height - 60, content.implicitHeight + (popup.menuOpen ? 12 : 32))
+        implicitWidth: Math.min(panel.width - 20, popup.custom ? 336 : popup.radioOpen ? 416 : popup.menuOpen ? 300 : 280)
+        implicitHeight: Math.min(popup.custom ? 540 : 460, panel.screen.height - 60, content.implicitHeight + 2 * inset)
         Rectangle {
           anchors.fill: parent
-          radius: Theme.radius
-          color: Theme.raised
+          radius: popup.custom ? 20 : Theme.radius
+          color: popup.custom && !bar.barOpaque ? "#e1252730" : Theme.raised
           border.color: Theme.border
           focus: true
           Keys.onEscapePressed: panel.control = ""
           Flickable {
             id: scroll
             anchors.fill: parent
-            anchors.margins: popup.menuOpen ? 6 : 16
+            anchors.margins: popup.inset
             clip: true
             contentHeight: content.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
@@ -227,9 +237,16 @@ Scope {
             Column {
               id: content
               width: parent.width
+              Loader {
+                readonly property var owner: panel
+                width: parent.width
+                active: popup.custom && popup.visible
+                visible: active
+                sourceComponent: bar.statusContent
+              }
               Column {
                 id: calendar
-                visible: panel.control === "calendar"
+                visible: !popup.custom && panel.control === "calendar"
                 width: parent.width
                 spacing: 8
                 property date month: new Date()
@@ -300,26 +317,26 @@ Scope {
                 sourceComponent: bar.menuContent
               }
               BatteryMenu {
-                visible: panel.control === "battery"
+                visible: !popup.custom && panel.control === "battery"
                 desktop: bar.status
               }
               VolumeMenu {
-                visible: panel.control === "audio" || panel.control === "controls"
+                visible: !popup.custom && panel.control === "audio"
                 audio: bar.audio
               }
               BrightnessMenu {
-                visible: (panel.control === "brightness" || panel.control === "controls") && (desktop.brightness !== "" || desktop.canSetNightlight)
+                visible: !popup.custom && panel.control === "brightness" && (desktop.brightness !== "" || desktop.canSetNightlight)
                 desktop: bar.status
               }
               Text {
-                visible: panel.control === "brightness" && bar.status.brightness === "" && !bar.status.canSetNightlight
+                visible: !popup.custom && panel.control === "brightness" && bar.status.brightness === "" && !bar.status.canSetNightlight
                 text: "Brightness unavailable"
                 font.family: Theme.font
                 color: bar.ink
               }
               Loader {
                 width: parent.width
-                active: popup.radioOpen
+                active: !popup.custom && popup.radioOpen
                 visible: active
                 // Each radio page starts its own device session.
                 sourceComponent: panel.control === "bluetooth" ? bluetoothPage : networkPage

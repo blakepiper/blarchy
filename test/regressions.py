@@ -381,7 +381,14 @@ esac
       self.assertEqual(wallpaper.read_bytes(), (catalog / "macos/wallpaper.png").read_bytes())
       self.assertIn("desktop-coastal-dock", (core.config_home() / "quickshell/Bar.qml").read_text())
       self.assertIn("Coastal", (core.config_home() / "gtk-4.0/settings.ini").read_text())
+      widgets = ["ControlsBar.qml", "StatusButton.qml"]
+      for widget in widgets:
+        self.assertEqual((core.config_home() / "quickshell" / widget).read_bytes(),
+                         (catalog / "macos/config/quickshell" / widget).read_bytes())
       themes.apply("nord", live=False)
+      for widget in widgets:
+        self.assertEqual((core.config_home() / "quickshell" / widget).read_bytes(),
+                         (REPO / "config/quickshell" / widget).read_bytes())
       self.assertNotIn("Coastal", (core.config_home() / "gtk-4.0/settings.ini").read_text())
       self.assertEqual(wallpaper.read_bytes(), (catalog / "nord/wallpaper.png").read_bytes())
       self.assertIn("#2e3440", (core.config_home() / "ghostty/appearance").read_text())

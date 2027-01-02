@@ -128,6 +128,12 @@ CompactBar {
     }
     Quickshell.execDetached(commands[action] ?? [localBin + "desktop-settings", "--page", action])
   }
+  statusContent: Component {
+    ControlsBar {
+      panel: parent.owner
+      shell: desktop
+    }
+  }
   statusStrip: Component {
     Row {
       id: indicators
@@ -153,7 +159,10 @@ CompactBar {
             if (modelData === "search") {
               indicators.panel.control = ""
               desktop.run("launcher")
-            } else indicators.panel.toggle(modelData)
+            } else {
+              indicators.panel.controlCenter = mapToItem(indicators.panel.contentItem, width / 2, 0).x
+              indicators.panel.toggle(modelData)
+            }
           }
           WheelHandler {
             enabled: button.volume || button.modelData === "controls"
@@ -176,77 +185,16 @@ CompactBar {
             id: content
             anchors.centerIn: parent
             spacing: 5
-            Text {
-              visible: !button.clock && !button.battery && button.modelData !== "controls"
+            StatusButton {
+              visible: !button.clock
               anchors.verticalCenter: parent.verticalCenter
-              color: desktop.ink
-              font.family: Theme.symbols
-              font.pixelSize: 16
-              text: {
-                if (button.modelData === "bluetooth") return Bluetooth.defaultAdapter?.enabled ? "" : "󰂲"
-                if (button.modelData === "wifi")
-                  return Networking.devices.values.some(d => d.type === DeviceType.Wifi && d.connected) ? "" : "󰤮"
-                if (button.modelData === "search") return ""
-                if (!desktop.audio || desktop.audio.muted || !desktop.audio.volume) return "󰝟"
-                return desktop.audio.volume < 0.5 ? "" : ""
-              }
-            }
-            Item {
-              visible: button.battery
-              anchors.verticalCenter: parent.verticalCenter
-              width: 21
-              height: 12
-              Rectangle {
-                width: 19
-                height: 12
-                radius: 3
-                border.color: "#ceffffff"
-                color: "transparent"
-                Rectangle {
-                  x: 2
-                  y: 2
-                  height: 8
-                  width: 15 * Number(desktop.status.battery) / 100
-                  radius: 1.5
-                  color: desktop.status.batteryStatus === "Charging" ? "#59df79"
-                    : Number(desktop.status.battery) < 15 ? "#ff6961" : desktop.ink
-                }
-                Text {
-                  visible: desktop.status.batteryStatus === "Charging"
-                  anchors.centerIn: parent
-                  font.family: Theme.symbols
-                  font.pixelSize: 12
-                  text: ""
-                  color: "white"
-                  style: Text.Outline
-                  styleColor: "#66333333"
-                }
-              }
-              Rectangle { x: 20; y: 4; width: 1; height: 4; color: desktop.ink }
-            }
-            Column {
-              visible: button.modelData === "controls"
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: 2
-              Repeater {
-                model: 2
-                Rectangle {
-                  required property int index
-                  width: 16
-                  height: 6
-                  radius: 3
-                  color: index ? desktop.ink : "transparent"
-                  border.color: desktop.ink
-                  Rectangle {
-                    x: parent.index ? 10 : 2
-                    y: 1
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: parent.index ? Theme.surface : desktop.ink
-                  }
-                }
-              }
+              kind: button.modelData
+              level: button.battery ? Number(desktop.status.battery) / 100 : button.volume ? (desktop.audio?.volume ?? 0) : 1
+              charging: desktop.status.batteryStatus === "Charging"
+              inactive: button.volume ? !desktop.audio || desktop.audio.muted
+                : kind === "bluetooth" ? !Bluetooth.defaultAdapter?.enabled
+                : kind === "wifi" && !Networking.wifiEnabled
+              connected: kind !== "wifi" || Networking.devices.values.some(d => d.type === DeviceType.Wifi && d.connected)
             }
             Text {
               visible: button.clock || (!indicators.small && (button.volume || button.battery))

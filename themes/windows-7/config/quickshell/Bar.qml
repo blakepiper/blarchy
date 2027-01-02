@@ -142,8 +142,10 @@ Scope {
             smooth: true
           }
           Rectangle {
-            anchors.fill: parent
-            radius: 22
+            anchors.centerIn: parent
+            width: 37
+            height: 37
+            radius: 19
             color: startMouse.pressed ? "#704a8bc4" : startMouse.containsMouse ? "#607fafff" : "transparent"
             border.color: startMouse.containsMouse ? "#d8f5ffff" : "transparent"
             border.width: 1
@@ -222,9 +224,6 @@ Scope {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              ToolTip.visible: containsMouse
-              ToolTip.delay: 500
-              ToolTip.text: pin.modelData[0]
               onClicked: {
                 if (pin.running) {
                   const next = pin.running.activated ? (pin.windows.indexOf(pin.running) + 1) % pin.windows.length : 0

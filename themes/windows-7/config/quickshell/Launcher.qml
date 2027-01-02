@@ -34,11 +34,23 @@ PanelWindow {
     results.currentIndex = 0
     if (visible) search.forceActiveFocus()
   }
-  function launch(entry) {
+  function launch(entry, desktopAction = false) {
     if (!entry) return
     contextEntry = null
     visible = false
-    entry.execute()
+    // Release the launcher's exclusive keyboard grab before starting a client.
+    Qt.callLater(() => {
+      if (desktopAction) {
+        entry.execute()
+      } else if (entry.runInTerminal && entry.command.length) {
+        Quickshell.execDetached({
+          command: ["ghostty", "-e", ...entry.command],
+          workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
+        })
+      } else {
+        Quickshell.execDetached(["gtk-launch", "--", entry.id])
+      }
+    })
   }
   function showContext(entry, x, y) {
     contextEntry = entry
@@ -146,7 +158,7 @@ PanelWindow {
             onClicked: {
               const dest = parent.modelData[1]
               launcher.visible = false
-              if (dest.endsWith("Location")) Qt.openUrlExternally(StandardPaths.writableLocation(StandardPaths[dest]))
+              if (dest.endsWith("Location")) Quickshell.execDetached(["nautilus", StandardPaths.writableLocation(StandardPaths[dest])])
               else if (dest.includes("://")) Quickshell.execDetached(["nautilus", dest])
               else Quickshell.execDetached(["qs", "ipc", "call", "desktop", "settings", dest])
             }
@@ -170,7 +182,7 @@ PanelWindow {
         hoverEnabled: true
         onClicked: {
           launcher.visible = false
-          Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/control-menu"])
+          Qt.callLater(() => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/control-menu"]))
         }
       }
     }
@@ -370,7 +382,7 @@ PanelWindow {
               if (!entry) return []
               const items = [{ label: "Open", run: () => launcher.launch(entry) }]
               for (const action of entry.actions) {
-                items.push({ label: action.name, run: () => launcher.launch(action) })
+                items.push({ label: action.name, run: () => launcher.launch(action, true) })
               }
               items.push({})
               if (entry.command.length)
